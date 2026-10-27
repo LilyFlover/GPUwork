@@ -53,3 +53,13 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+/build*/
+/data/
+/model/
+/runs/
+/work/
+/output/
+__pycache__/
+*.zip
+*.tar.gz
