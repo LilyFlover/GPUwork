@@ -2,6 +2,8 @@
 
 目标：官方 MNIST 10000 张测试集准确率 ≥96%，随后优化 NVIDIA H20 整批推理。**目标不是已验证结果**；实际状态见 REPORT.md。未实测时不提供虚构 result.png 或准确率。
 
+已完成的真实检查：[CUDA 12.6 编译 + 6 项 CPU 工具测试通过](https://github.com/LilyFlover/GPUwork/actions/runs/40569376986)。CI 没有 GPU，H20 数值测试、全量准确率和耗时仍待执行。
+
 ## 实现与接口
 
 只链接 CUDA Runtime，不调用 cuDNN/cuBLAS/cuFFT，不使用深度学习框架。

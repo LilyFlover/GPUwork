@@ -29,15 +29,20 @@ Python 单元测试中的 IDX 为明确标注的合成夹具，仅验证格式�
 
 CUDA CNN、train/infer、CPU/GPU 数值测试、数据准备、准确率评测、结果图渲染、提交打包和 Windows/SCP/H20 文档均已实现。GitHub Actions 配置使用 CUDA 12.6.3 开发镜像编译 sm_90 并执行 CPU 工具测试。CI 的真实运行结论应以对应提交的 Actions 日志为准。
 
-当前云执行环境仍在启动，无法读写本地文件、运行 nvcc/Python 或访问 H20。代码通过 GitHub 连接写入仓库。**截至首次提交，尚无编译通过、GPU 数值测试通过、MNIST 准确率 ≥96% 或 H20 推理耗时的实测结论**。不提供 result.png 或虚构权重；最终提交包必须等真实评测完成后生成。
+云执行环境未能启动，无法使用本地 shell 或访问 H20；代码通过 GitHub 连接写入仓库，并已改用 GitHub Actions 完成可执行的验证。
+
+[真实 CI 运行 40569376986](https://github.com/LilyFlover/GPUwork/actions/runs/40569376986) 针对代码提交 08c74fb01ee498acafda18d2005614535ac70601：Ubuntu 22.04.5、GCC 11.4.0、nvcc 12.6.85、CMake 3.22.1 下 sm_90 的 train/infer/cuda_tests 全部编译链接成功；Python 语法检查通过；6 项 CPU 工具测试全部通过（2.737 秒）；源码传输 ZIP 成功生成，27530 bytes、13 个文件，并通过体积、白名单、符号链接和 CRC 检查。以上是编译/工具测试结果，不是 GPU 运行或 MNIST 准确率证据。
+
+尚未执行 GPU 数值检查、MNIST 全量训练或 H20 计时；**没有准确率 ≥96% 的实测结论**。不提供 result.png 或虚构权重；最终提交包必须等待真实评测。
 
 ## H20 实测记录（待执行并填写）
 
 | 项目 | 实测值 |
 |---|---|
 | GPU/驱动/nvcc/CMake | 未验证 |
-| CUDA 12.6 编译 | 未验证 |
-| CTest 数值检查 | 未验证 |
+| CUDA 12.6 编译 | CI 已通过：nvcc 12.6.85 / sm_90，三个目标均编译链接成功 |
+| CPU 工具测试 | CI 6/6 通过；语法检查和源包生成通过 |
+| CTest GPU 数值检查 | 未验证，CI 无 GPU |
 | 真实 64 张 smoke | 未验证 |
 | 训练数据/模型 SHA256 | 未生成 |
 | 最后一轮训练 loss/accuracy | 未测试 |
@@ -55,4 +60,4 @@ CUDA events 测量全部 N 张的 H2D、网络前向、argmax、D2H，包括主�
 
 初版采用直接卷积和串行内积，不能声称已优化 H20。性能改进前先确认真实准确率门槛和数值正确性，再做 tiled/shared-memory 内核、算子融合、CUDA Graph 和 pinned staging；自写 Tensor Core/混合精度应在最后尝试并重新核验准确率。
 
-尚未验证的主要风险为 CUDA 编译兼容性、GPU 梯度正确性、全量训练收敛与 96% 门槛、H20 运行时/内存/吞吐。不能由架构选择推导出已达到目标。
+CUDA 12.6 的编译兼容性已由 CI 验证；尚未验证的主要风险为 GPU 梯度正确性、全量训练收敛与 96% 门槛、H20 运行时/内存/吞吐。不能由架构选择推导出已达到目标。
