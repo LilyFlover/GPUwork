@@ -29,20 +29,53 @@ Python 单元测试中的 IDX 为明确标注的合成夹具，仅验证格式�
 
 CUDA CNN、train/infer、CPU/GPU 数值测试、数据准备、准确率评测、结果图渲染、提交打包和 Windows/SCP/H20 文档均已实现。GitHub Actions 配置使用 CUDA 12.6.3 开发镜像编译 sm_90 并执行 CPU 工具测试。CI 的真实运行结论应以对应提交的 Actions 日志为准。
 
-云执行环境未能启动，无法使用本地 shell 或访问 H20；代码通过 GitHub 连接写入仓库，并已改用 GitHub Actions 完成可执行的验证。
+首次开发时云执行环境尚未启动，代码通过 GitHub 连接写入仓库，先使用 GitHub Actions 验证。随后云工作区已可用，并完成下述本地命令检查；仍无可用 NVIDIA GPU 或 H20 连接。
 
 [真实 CI 运行 40569376986](https://github.com/LilyFlover/GPUwork/actions/runs/40569376986) 针对代码提交 08c74fb01ee498acafda18d2005614535ac70601：Ubuntu 22.04.5、GCC 11.4.0、nvcc 12.6.85、CMake 3.22.1 下 sm_90 的 train/infer/cuda_tests 全部编译链接成功；Python 语法检查通过；6 项 CPU 工具测试全部通过（2.737 秒）；源码传输 ZIP 成功生成，27530 bytes、13 个文件，并通过体积、白名单、符号链接和 CRC 检查。以上是编译/工具测试结果，不是 GPU 运行或 MNIST 准确率证据。
 
-尚未执行 GPU 数值检查、MNIST 全量训练或 H20 计时；**没有准确率 ≥96% 的实测结论**。不提供 result.png 或虚构权重；最终提交包必须等待真实评测。
+### Codex 云端实际检查（2026-10-28）
+
+同步到提交 3debdf1 后，在云工作区实际执行：
+
+原始命令输出保存在 [tests/CLOUD_VALIDATION.md](tests/CLOUD_VALIDATION.md)。
+
+| 检查 | 真实结果 |
+|---|---|
+| Python 3.12.14 语法检查 | scripts、tests 全部通过 |
+| Python 工具单元测试 | 6/6 通过，4.152 秒；IDX 使用合成格式夹具 |
+| 源码打包 | 通过；加入真实云端日志后共 14 个文件，排除数据和编译产物 |
+| 缺少真实评测时最终打包 | 按预期拒绝，未生成提交 ZIP |
+| Ubuntu 22.04 / GCC 11.4 / nvcc 12.6.85 / CMake 3.22.1 | sm_90 的 train、infer、cuda_tests 全部编译链接成功 |
+| 动态链接依赖检查 | train、infer 未链接 cuDNN、cuBLAS、cuFFT |
+| 实际启动 CTest | 退出码 8；唯一 CUDA 测试在设备初始化失败，未进入数值检查 |
+| 实际启动 infer | 退出码 1，stdout 为 0 bytes；设备初始化失败，未进入模型加载或前向 |
+
+CPU 检查命令：
+
+```bash
+python3 -m compileall -q scripts tests
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+python3 scripts/pack.py --source-only --output output/gpu-hw1-source.zip
+```
+
+云宿主没有 nvcc、nvidia-smi 或 /dev/nvidia*。完整 CUDA 开发镜像曾耗尽磁盘，已清理；宿主的新 glibc 也不适合直接使用 CUDA 12.6。因此最终使用小型 Ubuntu 22.04 容器和 NVIDIA 官方精简工具包（nvcc、cudart、CCCL，均校验 SHA256）完成编译；工具及容器文件不加入提交包，未修改项目源码来绕过环境兼容性问题。
+
+CTest 与 infer 的真实错误均为：
+
+```text
+error: cudaGetDeviceCount(&count): CUDA driver version is insufficient for CUDA runtime version
+```
+
+上述失败不能记为 GPU 测试通过。尚未完成 GPU 数值检查、MNIST 全量训练或 H20 计时；**没有准确率 ≥96% 的实测结论**。不提供 result.png 或虚构权重；最终提交包必须等待真实评测。
 
 ## H20 实测记录（待执行并填写）
 
 | 项目 | 实测值 |
 |---|---|
 | GPU/驱动/nvcc/CMake | 未验证 |
-| CUDA 12.6 编译 | CI 已通过：nvcc 12.6.85 / sm_90，三个目标均编译链接成功 |
-| CPU 工具测试 | CI 6/6 通过；语法检查和源包生成通过 |
-| CTest GPU 数值检查 | 未验证，CI 无 GPU |
+| CUDA 12.6 编译 | CI 与 Codex 云端均通过：nvcc 12.6.85 / sm_90，三个目标均编译链接成功 |
+| CPU 工具测试 | CI 与云端均 6/6 通过；语法检查和源包生成通过 |
+| CTest GPU 数值检查 | 云端已尝试，CUDA 初始化失败；H20 数值检查待执行 |
 | 真实 64 张 smoke | 未验证 |
 | 训练数据/模型 SHA256 | 未生成 |
 | 最后一轮训练 loss/accuracy | 未测试 |
