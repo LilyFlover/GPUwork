@@ -1,5 +1,15 @@
 # 实验报告：从零 CUDA CNN 识别 MNIST
 
+## 2026-11-04：V0 已有成绩与本轮候选状态
+
+用户提供的真实 H20 V0 结果为：官方测试 10000 张，9894 正确、98.94%；完整 H2D+Forward+D2H 中位 82.769 ms；进程中位 1804.615 ms。该结果来自用户提供的截图/说明，云端没有原 model/model.bin、result.png、完整 metrics.json，不能声称已在云端复制了缺失文件或复测了该成绩。
+
+已用 Git 标签 v0-before-infer-optimization-20261104 保留原提交，并保留原始 v0/main.cu，可独立构建 infer_v0。新增 preserve_v0.py 用于在学校 H20 先备份真实模型/原图/原始 JSON。当前默认仍为 v0/512；lean、specialized、fused 均为待 H20 实测的候选，未更改网络、权重、数据或重新训练原模型。最终流程和每项改动见 FINAL_VALIDATION.md。
+
+已核对用户提供的课程统一接口：没有定义 Test Time 起止点。最终展示采用明确记录的完整 10000 张 CUDA events H2D+Forward+argmax+D2H 中位时间；teacher_specified=false。Process Time 继续保留但不放到最终图片。图片仅两行，输出 result_final.png；打包映射到根目录 result.png，原图不变。
+
+本轮候选加速比、最终准确率、是否达到 20 ms 均未在 H20 复测，不填写推测值。 本轮云端实际验证：CUDA 12.6.85 / GCC 11.4 / sm_90 下四个目标全部编译成功；13 项 CPU 工具测试通过（6.785 秒）。CTest 已实际启动，因无可用 CUDA 驱动在初始化时退出 8，未进入 GPU 数值检查。缺少真实 V0/最终指标时，finalize.py 和 pack.py 均已实测拒绝执行，未生成最终图片/提交包，默认配置未改变。原始日志见 tests/FINAL_CLOUD_VALIDATION.md。以下保留首轮实现与历史云端检查记录，历史的“未验证”不否定用户后来提供的 V0 成绩；正式提交包还会在 report 开头写入 finalize.py 实际生成的最终结果。
+
 ## 仓库检查与约束
 
 2026-10-28 检查 LilyFlover/GPUwork：原仓库只有 README.md 与 .gitignore，无课程完整说明、代码或 AGENTS.md。实现依据用户给定的 train/infer 接口与禁止库要求。输入范围、训练预算、模型交付位置、平台计时口径和截图形式仍需对照课程完整说明。

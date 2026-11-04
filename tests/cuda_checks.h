@@ -39,7 +39,28 @@ double test_loss(Net& net,int n) {
     net.forward(n); net.objective(n,true);
     auto v=net.loss.get(n); return std::accumulate(v.begin(),v.end(),0.0)/n;
 }
+void inference_checks() {
+    for(int n:{1,3,17,129}) {
+        Net ref(n,123); std::mt19937 rng(17); std::uniform_real_distribution<float> d(0,1);
+        std::vector<float> input(n*784); for(float& x:input) x=d(rng);
+        // Include constant inputs and ReLU/max-pool ties as well as random images.
+        std::fill_n(input.begin(),784,0.f);
+        if(n>1) std::fill_n(input.begin()+784,784,1.f);
+        ref.raw.put(input); ref.forward(n); ref.objective(n,false);
+        auto expected=ref.z.get(n*10); auto preds=ref.pred.get(n);
+        InferenceNet fast(n); fast.w.put(weights(ref)); fast.raw.put(input);
+        for(const char* backend:{"lean","specialized","fused"}) {
+            fast.forward(n,backend); CUDA(cudaDeviceSynchronize());
+            close_arrays(fast.p1.get(n*1152),ref.p1.get(n*1152),backend);
+            close_arrays(fast.p2.get(n*256),ref.p2.get(n*256),backend);
+            close_arrays(fast.z.get(n*10),expected,backend);
+            require(fast.pred.get(n)==preds,"candidate predictions differ from reference");
+        }
+    }
+    std::cerr<<"inference candidate checks passed for N=1,3,17,129\n";
+}
 void self_test() {
+    inference_checks();
     constexpr int n=3; Net net(n,123);
     std::mt19937 random(4); std::uniform_real_distribution<float> d(0,1);
     std::vector<float> input(n*784); for(float& x:input) x=d(random);

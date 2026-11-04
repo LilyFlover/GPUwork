@@ -19,6 +19,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "inference_config.h"
 
 namespace fs = std::filesystem;
 #define CUDA(call) do { cudaError_t e=(call); if(e!=cudaSuccess) \
@@ -251,18 +252,21 @@ void save(Net& net,const fs::path& dir) {
     f.write(reinterpret_cast<char*>(w.data()),w.size()*sizeof(float)); f.close();
     require(bool(f),"model write failed"); fs::rename(dir/"model.bin.tmp",dir/"model.bin");
 }
-void load(Net& net,const fs::path& dir) {
+std::vector<float> read_model(const fs::path& dir) {
     std::ifstream f(dir/"model.bin",std::ios::binary);
     require(bool(f),"cannot open model.bin in "+dir.string());
     char magic[8]; uint32_t h[3]={};
     f.read(magic,8); f.read(reinterpret_cast<char*>(h),sizeof(h));
-    size_t count=0; for(auto p:net.params) count+=p->count;
+    constexpr size_t count=20522;
     require(bool(f) && std::memcmp(magic,"MNCUDA01",8)==0 && h[0]==1 && h[1]==count,"model format/architecture mismatch");
     std::vector<float> w(count); f.read(reinterpret_cast<char*>(w.data()),count*sizeof(float));
     require(bool(f) && f.peek()==EOF,"truncated model or trailing bytes");
     require(checksum(w)==h[2],"model checksum mismatch");
     for(float x:w) require(std::isfinite(x),"nonfinite model parameter");
-    assign(net,w);
+    return w;
+}
+void load(Net& net,const fs::path& dir) {
+    assign(net,read_model(dir));
 }
 template<class V> std::vector<V> read_binary(const fs::path& p,size_t count) {
     require(fs::file_size(p)==count*sizeof(V),"wrong file size: "+p.string());
@@ -283,7 +287,9 @@ float env_lr() {
     require(pos==std::strlen(v) && std::isfinite(f) && f>0 && f<=1,"invalid CNN_LR"); return f;
 }
 void check_images(const std::vector<float>& x) {
-    for(float v:x) require(std::isfinite(v) && v>=0 && v<=1,"images must be finite float32 in [0,1]; prepare with scripts/prepare_mnist.py");
+    // Construct the diagnostic only on failure, rather than once per pixel.
+    for(float v:x) if(!std::isfinite(v) || v<0 || v>1)
+        throw std::runtime_error("images must be finite float32 in [0,1]; prepare with scripts/prepare_mnist.py");
 }
 void check_platform() {
     uint32_t one=1; require(*reinterpret_cast<unsigned char*>(&one)==1 && sizeof(float)==4 && sizeof(int)==4,"requires little-endian float32/int32 host");
@@ -294,6 +300,10 @@ struct Events {
     Events() { CUDA(cudaEventCreate(&begin)); CUDA(cudaEventCreate(&end)); }
     ~Events() { cudaEventDestroy(begin); cudaEventDestroy(end); }
 };
+#include "optimized_infer.cuh"
+std::string inference_device() {
+    cudaDeviceProp prop{}; CUDA(cudaGetDeviceProperties(&prop,0)); return prop.name;
+}
 void train_app(char** argv,int n) {
     auto images=read_binary<float>(argv[1],size_t(n)*784); check_images(images);
     auto labels=read_binary<int>(argv[2],n);
@@ -329,15 +339,19 @@ void train_app(char** argv,int n) {
     std::ofstream meta(dir/"training_config.json");
     meta<<"{\"epochs\":"<<epochs<<",\"batch\":"<<batch<<",\"seed\":"<<seed<<",\"lr\":"<<lr<<",\"samples\":"<<n<<"}\n";
 }
-void infer_app(char** argv,int n) {
+void infer_app_v0(char** argv,int n) {
     const char* dir=std::getenv("COURSE_MODEL_DIR"); require(dir && *dir,"COURSE_MODEL_DIR is required");
     auto input=read_binary<float>(argv[1],size_t(n)*784); check_images(input);
-    int batch=std::min(n,env_int("CNN_INFER_BATCH",512,1,10000));
+    int batch=std::min(n,env_int("CNN_INFER_BATCH",CNN_DEFAULT_INFER_BATCH,1,10000));
     Net net(batch); load(net,dir);
-    // One unmeasured real batch warms kernels; measured interval covers all N samples.
-    int warm=std::min(batch,n);
-    CUDA(cudaMemcpy(net.raw.p,input.data(),size_t(warm)*784*sizeof(float),cudaMemcpyHostToDevice));
-    net.forward(warm); net.objective(warm,false); CUDA(cudaDeviceSynchronize());
+    // Fixed sample count across batch configurations; independent of batch size.
+    int warm=std::min(512,n);
+    for(int base=0;base<warm;base+=batch) {
+        int b=std::min(batch,warm-base);
+        CUDA(cudaMemcpy(net.raw.p,input.data()+size_t(base)*784,size_t(b)*784*sizeof(float),cudaMemcpyHostToDevice));
+        net.forward(b); net.objective(b,false);
+    }
+    CUDA(cudaDeviceSynchronize());
     Events timer; std::vector<int> result(n);
     CUDA(cudaEventRecord(timer.begin));
     for(int base=0;base<n;base+=batch) {
@@ -349,8 +363,44 @@ void infer_app(char** argv,int n) {
     CUDA(cudaEventRecord(timer.end)); CUDA(cudaEventSynchronize(timer.end));
     float ms; CUDA(cudaEventElapsedTime(&ms,timer.begin,timer.end));
     std::cerr<<std::setprecision(9)<<"{\"samples\":"<<n<<",\"batch\":"<<batch
+             <<",\"backend\":\"v0\",\"device_name\":\""<<inference_device()<<"\",\"warmup_samples\":"<<warm
              <<",\"h2d_forward_d2h_ms\":"<<ms<<"}\n";
     std::ostringstream out; for(int p:result) out<<p<<"\n"; std::cout<<out.str();
+    require(bool(std::cout),"prediction stdout write failed");
+}
+void infer_app(char** argv,int n) {
+    const char* setting=std::getenv("CNN_BACKEND");
+    std::string backend=setting?setting:CNN_DEFAULT_BACKEND;
+    require(backend=="v0" || backend=="lean" || backend=="specialized" || backend=="fused","invalid CNN_BACKEND");
+    if(backend=="v0") { infer_app_v0(argv,n); return; }
+    const char* dir=std::getenv("COURSE_MODEL_DIR"); require(dir && *dir,"COURSE_MODEL_DIR is required");
+    auto input=read_binary<float>(argv[1],size_t(n)*784); check_images(input);
+    int batch=std::min(n,env_int("CNN_INFER_BATCH",CNN_DEFAULT_INFER_BATCH,1,10000));
+    InferenceNet net(batch); net.w.put(read_model(dir));
+    Pinned<float> host_input(input.size()); Pinned<int> result(n);
+    std::copy(input.begin(),input.end(),host_input.p);
+    InferenceStream queue; auto stream=queue.stream;
+    int warm=std::min(512,n);
+    for(int base=0;base<warm;base+=batch) {
+        int b=std::min(batch,warm-base);
+        CUDA(cudaMemcpyAsync(net.raw.p,host_input.p+size_t(base)*784,size_t(b)*784*sizeof(float),cudaMemcpyHostToDevice,stream));
+        net.forward(b,backend,stream);
+    }
+    CUDA(cudaStreamSynchronize(stream));
+    Events timer;
+    CUDA(cudaEventRecord(timer.begin,stream));
+    for(int base=0;base<n;base+=batch) {
+        int b=std::min(batch,n-base);
+        CUDA(cudaMemcpyAsync(net.raw.p,host_input.p+size_t(base)*784,size_t(b)*784*sizeof(float),cudaMemcpyHostToDevice,stream));
+        net.forward(b,backend,stream);
+        CUDA(cudaMemcpyAsync(result.p+base,net.pred.p,b*sizeof(int),cudaMemcpyDeviceToHost,stream));
+    }
+    CUDA(cudaEventRecord(timer.end,stream)); CUDA(cudaEventSynchronize(timer.end));
+    float ms; CUDA(cudaEventElapsedTime(&ms,timer.begin,timer.end));
+    std::cerr<<std::setprecision(9)<<"{\"samples\":"<<n<<",\"batch\":"<<batch
+             <<",\"backend\":\""<<backend<<"\",\"device_name\":\""<<inference_device()<<"\",\"warmup_samples\":"<<warm
+             <<",\"h2d_forward_d2h_ms\":"<<ms<<"}\n";
+    std::ostringstream out; for(int i=0;i<n;++i) out<<result.p[i]<<"\n"; std::cout<<out.str();
     require(bool(std::cout),"prediction stdout write failed");
 }
 #ifdef APP_TEST

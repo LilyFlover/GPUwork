@@ -60,6 +60,8 @@ dkms.conf
 /runs/
 /work/
 /output/
+/baselines/
+/result_final.png
 __pycache__/
 *.zip
 *.tar.gz

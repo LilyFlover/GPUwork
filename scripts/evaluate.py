@@ -5,6 +5,7 @@ import array
 import datetime
 import hashlib
 import json
+import math
 import os
 import pathlib
 import platform
@@ -37,10 +38,34 @@ def read_labels(path, n):
         raise ValueError("label outside [0,9]")
     return list(a)
 
-def run_infer(exe, images, model, n, batch):
+def timing_record(stderr, n):
+    metrics = []
+    for line in stderr.decode(errors='replace').splitlines():
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(item, dict) and item.get('samples') == n and 'h2d_forward_d2h_ms' in item:
+            metrics.append(item)
+    if len(metrics) != 1:
+        raise ValueError('missing/unexpected inference timing record')
+    gpu_ms = metrics[0]['h2d_forward_d2h_ms']
+    if type(gpu_ms) not in (float, int) or not math.isfinite(gpu_ms) or gpu_ms <= 0:
+        raise ValueError('invalid inference timing')
+    return metrics[0]
+
+def run_infer(exe, images, model, n, batch, backend=None, use_defaults=False):
     env = os.environ.copy()
     env["COURSE_MODEL_DIR"] = str(model.resolve())
-    env["CNN_INFER_BATCH"] = str(batch)
+    if use_defaults:
+        env.pop('CNN_INFER_BATCH', None)
+        env.pop('CNN_BACKEND', None)
+    else:
+        env['CNN_INFER_BATCH'] = str(batch)
+        if backend is not None:
+            env['CNN_BACKEND'] = backend
+        else:
+            env.pop('CNN_BACKEND', None)
     start = time.perf_counter()
     r = subprocess.run([str(exe.resolve()), str(images.resolve()), str(n), "1", "28", "28", "10"],
                        env=env, capture_output=True)
@@ -48,19 +73,7 @@ def run_infer(exe, images, model, n, batch):
     if r.returncode:
         raise RuntimeError(f"infer failed ({r.returncode}): {r.stderr.decode(errors='replace')}")
     predictions = parse_predictions(r.stdout, n)
-    metrics = []
-    for line in r.stderr.decode(errors="replace").splitlines():
-        try:
-            item = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(item, dict) and item.get("samples") == n and "h2d_forward_d2h_ms" in item:
-            metrics.append(item)
-    if len(metrics) != 1:
-        raise ValueError("missing/unexpected inference timing record")
-    gpu_ms = metrics[0]["h2d_forward_d2h_ms"]
-    if not isinstance(gpu_ms, (float, int)) or not 0 < gpu_ms < float("inf"):
-        raise ValueError("invalid inference timing")
+    gpu_ms = timing_record(r.stderr, n)['h2d_forward_d2h_ms']
     return predictions, r.stdout, r.stderr, elapsed, gpu_ms
 
 def verify_manifest(path, images, labels, n):
@@ -108,6 +121,104 @@ def render_result(metrics, path):
                f"{i}: " + " ".join(str(v) for v in row), font=small, fill="#cbd5e1")
     image.save(path)
 
+def measurement_id(metrics):
+    keys = ('N', 'correct', 'accuracy', 'backend', 'batch', 'model_sha256', 'images_sha256',
+            'labels_sha256', 'infer_sha256', 'predictions_sha256', 'test_time', 'timing_protocol')
+    core = {k: metrics[k] for k in keys}
+    return hashlib.sha256(json.dumps(core, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+def final_lines(metrics):
+    if (metrics.get('measurement_origin') != 'live_infer_subprocess' or metrics.get('N') != 10000
+            or not metrics.get('official_test_verified') or not metrics.get('passed')):
+        raise ValueError('final image requires a successful live full official test evaluation')
+    accuracy, elapsed = metrics['accuracy'], metrics['test_time']['value_ms']
+    if not math.isfinite(accuracy) or accuracy < .96 or accuracy != metrics['correct'] / 10000:
+        raise ValueError('inconsistent final accuracy')
+    if not math.isfinite(elapsed) or elapsed <= 0 or elapsed != statistics.median(metrics['batch_ms']):
+        raise ValueError('inconsistent final time')
+    return [f'Test Accuracy: {accuracy * 100:.2f}%', f'Test Time: {elapsed:.3f} ms']
+
+def render_final(metrics, path):
+    from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
+    path = pathlib.Path(path)
+    lines = final_lines(metrics)
+    if path.exists():
+        raise ValueError('refusing to overwrite existing result image: ' + str(path))
+    image = Image.new('RGB', (1000, 260), '#ffffff')
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.load_default(size=43)
+    for y, line in zip((48, 150), lines):
+        draw.text((48, y), line, fill='#152238', font=font)
+    metadata = PngImagePlugin.PngInfo()
+    metadata.add_text('measurement_id', measurement_id(metrics))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(path, pnginfo=metadata)
+    return digest(path)
+
+def evaluate_run(exe, images, labels_path, manifest, model, out_dir, n=10000, batch=512,
+                 warmups=1, repeats=5, threshold=.96, backend=None, use_defaults=False):
+    if n <= 0 or repeats < 1 or warmups < 0 or not 1 <= batch <= 10000 or not 0 <= threshold <= 1:
+        raise ValueError('invalid evaluation settings')
+    if images.stat().st_size != n * 784 * 4:
+        raise ValueError('image file size mismatch')
+    for name in ('metrics.json', 'predictions.txt', 'infer.stderr.log'):
+        if (out_dir / name).exists():
+            raise ValueError('refusing to overwrite evaluation: ' + str(out_dir))
+    labels = read_labels(labels_path, n)
+    official = verify_manifest(manifest, images, labels_path, n)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    model_hash, exe_hash = digest(model / 'model.bin'), digest(exe)
+    timings, processes, records, expected, logs = [], [], [], None, []
+    for i in range(warmups + repeats):
+        preds, raw, stderr, process_ms, batch_ms = run_infer(exe, images, model, n, batch, backend, use_defaults)
+        if expected is not None and preds != expected:
+            raise ValueError('predictions changed across repeated inference')
+        expected = preds
+        record = timing_record(stderr, n)
+        if backend is not None and record.get('backend', 'v0') != backend:
+            raise ValueError('executed backend differs from requested backend')
+        if not use_defaults and record['batch'] != min(batch, n):
+            raise ValueError('executed batch differs from requested batch')
+        logs.append(stderr)
+        if i >= warmups:
+            timings.append(batch_ms); processes.append(process_ms); records.append(record)
+    if digest(model / 'model.bin') != model_hash or digest(exe) != exe_hash:
+        raise ValueError('model/executable changed during evaluation')
+    actual = records[-1]
+    if any((r.get('backend', 'v0'), r['batch']) != (actual.get('backend', 'v0'), actual['batch']) for r in records):
+        raise ValueError('inference configuration changed during evaluation')
+    correct = sum(x == y for x, y in zip(expected, labels))
+    confusion = [[0] * 10 for _ in range(10)]
+    for label, pred in zip(labels, expected):
+        confusion[label][pred] += 1
+    try:
+        gpu = subprocess.check_output(['nvidia-smi', '--query-gpu=name,driver_version', '--format=csv,noheader'], text=True).strip().replace('\n', '; ')
+    except (OSError, subprocess.CalledProcessError):
+        gpu = 'unavailable'
+    metrics = {'schema_version': 2, 'measurement_origin': 'live_infer_subprocess',
+        'timestamp_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'N': n, 'correct': correct, 'accuracy': correct / n, 'passed': correct / n >= threshold,
+        'threshold': threshold, 'official_test_verified': official, 'gpu': actual.get('device_name', gpu),
+        'gpu_driver_query': gpu, 'platform': platform.platform(),
+        'backend': actual.get('backend', 'v0'), 'batch': actual['batch'], 'repeats': repeats,
+        'batch_ms': timings, 'process_ms': processes, 'batch_median_ms': statistics.median(timings),
+        'process_median_ms': statistics.median(processes), 'model_sha256': model_hash,
+        'images_sha256': digest(images), 'labels_sha256': digest(labels_path), 'infer_sha256': exe_hash,
+        'predictions_sha256': hashlib.sha256(raw).hexdigest(), 'confusion_matrix': confusion,
+        'test_time': {'value_ms': statistics.median(timings), 'unit': 'ms', 'statistic': 'median',
+            'metric': 'h2d_forward_d2h_ms', 'teacher_specified': False,
+            'definition': 'CUDA events enclose all N H2D copies, forward/argmax kernels and D2H copies; includes host dispatch gaps',
+            'excludes': ['process startup', 'CUDA initialization', 'file I/O', 'model loading',
+                         'allocation', 'host staging', 'warmup', 'stdout']},
+        'timing_protocol': {'process_warmups': warmups, 'measured_processes': repeats,
+            'inner_warmup_samples': actual.get('warmup_samples', min(n, batch)),
+            'full_dataset_each_repeat': True, 'sample_order': 'original', 'config_from_header': use_defaults}}
+    metrics['measurement_id'] = measurement_id(metrics)
+    (out_dir / 'predictions.txt').write_bytes(raw)
+    (out_dir / 'infer.stderr.log').write_bytes(b'\n'.join(logs))
+    (out_dir / 'metrics.json').write_text(json.dumps(metrics, indent=2, allow_nan=False) + '\n')
+    return metrics
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--infer", type=pathlib.Path, default=pathlib.Path("build/infer"))
@@ -122,49 +233,23 @@ def main():
     p.add_argument("--repeats", type=int, default=5)
     p.add_argument("--require-accuracy", type=float, default=.96)
     p.add_argument("--result-image", type=pathlib.Path)
+    p.add_argument('--final-image', type=pathlib.Path)
+    p.add_argument('--backend', choices=('v0', 'lean', 'specialized', 'fused'))
+    p.add_argument('--use-default-config', action='store_true')
     a = p.parse_args()
     if a.n <= 0 or a.repeats < 1 or a.warmups < 0 or not 1 <= a.batch <= 10000 or not 0 <= a.require_accuracy <= 1:
         p.error("invalid evaluation counts/accuracy/batch")
-    if a.images.stat().st_size != a.n * 784 * 4:
-        raise ValueError("image file size mismatch")
-    labels = read_labels(a.labels, a.n)
-    official = verify_manifest(a.manifest, a.images, a.labels, a.n)
-    a.out_dir.mkdir(parents=True, exist_ok=True)
-    timings, processes, expected, raw, stderr = [], [], None, None, None
-    for i in range(a.warmups + a.repeats):
-        preds, raw, stderr, process_ms, batch_ms = run_infer(a.infer, a.images, a.model_dir, a.n, a.batch)
-        if expected is not None and preds != expected:
-            raise ValueError("predictions changed across repeated model reload/inference")
-        expected = preds
-        if i >= a.warmups:
-            timings.append(batch_ms)
-            processes.append(process_ms)
-    correct = sum(x == y for x, y in zip(expected, labels))
-    confusion = [[0] * 10 for _ in range(10)]
-    for label, pred in zip(labels, expected):
-        confusion[label][pred] += 1
-    try:
-        gpu = subprocess.check_output(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"],
-                                      text=True).strip().replace("\n", "; ")
-    except (OSError, subprocess.CalledProcessError):
-        gpu = "unavailable"
-    metrics = {"timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "N": a.n, "correct": correct, "accuracy": correct / a.n,
-        "passed": correct / a.n >= a.require_accuracy, "threshold": a.require_accuracy,
-        "official_test_verified": official, "gpu": gpu, "platform": platform.platform(),
-        "batch": a.batch, "repeats": a.repeats, "batch_ms": timings, "process_ms": processes,
-        "batch_median_ms": statistics.median(timings), "process_median_ms": statistics.median(processes),
-        "model_sha256": digest(a.model_dir / "model.bin"),
-        "images_sha256": digest(a.images), "labels_sha256": digest(a.labels),
-        "infer_sha256": digest(a.infer), "confusion_matrix": confusion}
-    (a.out_dir / "predictions.txt").write_bytes(raw)
-    (a.out_dir / "infer.stderr.log").write_bytes(stderr)
-    (a.out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+    metrics = evaluate_run(a.infer, a.images, a.labels, a.manifest, a.model_dir, a.out_dir,
+                           a.n, a.batch, a.warmups, a.repeats, a.require_accuracy, a.backend, a.use_default_config)
     if a.result_image:
-        a.result_image.parent.mkdir(parents=True, exist_ok=True)
+        if a.result_image.exists():
+            raise ValueError('refusing to overwrite existing result image')
         render_result(metrics, a.result_image)
+    if a.final_image:
+        metrics['result_image_sha256'] = render_final(metrics, a.final_image)
+        (a.out_dir / 'metrics.json').write_text(json.dumps(metrics, indent=2) + '\n')
     print(json.dumps(metrics, indent=2))
-    return 0 if metrics["passed"] else 2
+    return 0 if metrics['passed'] else 2
 
 if __name__ == "__main__":
     sys.exit(main())

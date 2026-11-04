@@ -4,6 +4,12 @@
 
 已完成的真实检查：[CUDA 12.6 编译 + 6 项 CPU 工具测试通过](https://github.com/LilyFlover/GPUwork/actions/runs/40569376986)。CI 没有 GPU，H20 数值测试、全量准确率和耗时仍待执行。
 
+## 提交前最后一轮（2026-11-04）
+
+用户已提供 H20 V0 成绩：98.94%、82.769 ms（完整 GPU 路径）、1804.615 ms（进程）。请先按 [FINAL_VALIDATION.md](FINAL_VALIDATION.md) 在学校服务器备份模型/原图/原始 JSON，再更新代码并运行 scripts/finalize.py。该脚本不重新训练，按 batch 与候选 kernel 实测选择；默认仍保留 v0/512，未在 H20 验证不会启用优化。最终图片写 result_final.png，提交包内映射为 result.png，原图不覆盖。
+
+教师提供的统一接口摘录见 [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md)；未规定 Test Time 起止点，本项目明确记录自己选择的完整 H2D+Forward+D2H 定义。Python 只在提交前使用，train/infer 不依赖 Python。
+
 ## 实现与接口
 
 只链接 CUDA Runtime，不调用 cuDNN/cuBLAS/cuFFT，不使用深度学习框架。
@@ -29,7 +35,7 @@ infer images.f32 N C H W K
 
 每个 epoch 原子替换 work_dir/model.bin；包含格式版本、参数数目和 FNV-1a 校验和，仅保存权重，不恢复 Adam 状态。infer 用 COURSE_MODEL_DIR 加载。成功时 stdout 恰好 N 个整数，每行一个；日志/错误/计时只写 stderr，错误非零退出。
 
-环境变量：CNN_EPOCHS、CNN_BATCH、CNN_LR、CNN_SEED；CNN_INFER_BATCH 默认 512，上限 10000。
+环境变量：CNN_EPOCHS、CNN_BATCH、CNN_LR、CNN_SEED；CNN_BACKEND 可选 v0/lean/specialized/fused，CNN_INFER_BATCH 上限 10000；默认值由 inference_config.h 固定，初始为 v0/512。
 
 ## H20 编译和测试
 
@@ -47,7 +53,7 @@ cat runs/checks/ctest.log
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ~~~
 
-nvcc 不在 PATH 时加 -DCMAKE_CUDA_COMPILER=/usr/local/cuda-12.6/bin/nvcc。生成 train、infer、cuda_tests。不使用 --use_fast_math。无 CUDA Toolkit 也能单独跑 Python 测试。
+nvcc 不在 PATH 时加 -DCMAKE_CUDA_COMPILER=/usr/local/cuda-12.6/bin/nvcc。生成 train、infer、cuda_tests、infer_v0。不使用 --use_fast_math。无 CUDA Toolkit 也能单独跑 Python 测试。
 
 CTest 在 GPU 检查逐层 CPU/GPU 对照、各参数张量有限差分、极端 logits 稳定性、小批次训练下降、模型保存加载和分块一致性。Python 合成 IDX 夹具仅验证工具，不能作为 MNIST 准确率证据。
 
@@ -168,25 +174,17 @@ py -3 -c "import sys,json,pathlib; sys.path.insert(0,'scripts'); from evaluate i
 scp -P $SshPort .\result.png "$($Remote):$RemoteRoot/"
 ~~~
 
-## 最终打包
+## 最终验收和打包
 
-将 H20 真实结果填写 REPORT.md，然后：
+请使用 [FINAL_VALIDATION.md](FINAL_VALIDATION.md) 的完整流程，先备份，之后：
 
 ~~~bash
 cd /gemini/code/gpu-hw1
-python3 scripts/pack.py --output output/gpu-hw1-submission.zip
-python3 -m zipfile -l output/gpu-hw1-submission.zip
+python3 scripts/finalize.py --repeats 5 --confirm-repeats 10
+python3 scripts/pack.py --output output/gpu-hw1-submission-final.zip
 ~~~
 
-最终包要求真实完整官方 10000 张测试 ≥96%、模型哈希一致、PNG、预测和日志齐全，否则拒绝。白名单排除数据集/build/Dockerfile/符号链接；检查压缩 ≤100,000,000 bytes、解压 ≤300,000,000 bytes 和 CRC。源传输包不要求结果；最终包包含模型，不含可执行文件，平台通过 CMake 构建。模型交付目录仍需核实课程说明。
-
-退出 SSH 后在 PowerShell 下载：
-
-~~~powershell
-scp -P $SshPort "$($Remote):$RemoteRoot/runs/full/metrics.json" .\output\
-scp -P $SshPort "$($Remote):$RemoteRoot/result.png" .\output\
-scp -P $SshPort "$($Remote):$RemoteRoot/output/gpu-hw1-submission.zip" .\output\
-~~~
+最终打包需要 runs/final 的真实验收指标和 result_final.png，旧 runs/full 或一张截图不能替代本轮验收。原始 result.png、runs/full、model/model.bin 保持不变。原图不会进入 ZIP 根目录；result_final.png 在包内改名为 result.png，evaluation.json 保持不变。包内报告为 report，同时保留 REPORT.md 与全部实验记录。Python 依赖只用于提交前离线评测/打包。
 
 ## 后续优化和待核实事项
 

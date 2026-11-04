@@ -80,6 +80,7 @@ class ToolTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root = pathlib.Path(t)
             for name in pack.FILES:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_text("fixture", encoding="utf-8")
             (root / "scripts").mkdir(); (root / "tests").mkdir()
             try:
