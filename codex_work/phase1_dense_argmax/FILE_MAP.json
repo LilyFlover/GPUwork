@@ -1,0 +1,20 @@
+{
+  "codex_work/phase1_dense_argmax/.gitignore": "codex_work/phase1_dense_argmax/.gitignore",
+  "codex_work/phase1_dense_argmax/CMakeLists.txt": "codex_work/phase1_dense_argmax/CMakeLists.txt",
+  "codex_work/phase1_dense_argmax/DESIGN.md": "codex_work/phase1_dense_argmax/DESIGN.md",
+  "codex_work/phase1_dense_argmax/README.md": "codex_work/phase1_dense_argmax/README.md",
+  "codex_work/phase1_dense_argmax/SOURCE_BASELINE.json": "codex_work/phase1_dense_argmax/SOURCE_BASELINE.json",
+  "codex_work/phase1_dense_argmax/VALIDATION.md": "codex_work/phase1_dense_argmax/VALIDATION.md",
+  "codex_work/phase1_dense_argmax/baseline/inference_config.h": "codex_work/phase1_dense_argmax/baseline/inference_config.h",
+  "codex_work/phase1_dense_argmax/baseline/main.cu": "codex_work/phase1_dense_argmax/baseline/main.cu",
+  "codex_work/phase1_dense_argmax/baseline/optimized_infer.cuh": "codex_work/phase1_dense_argmax/baseline/optimized_infer.cuh",
+  "codex_work/phase1_dense_argmax/baseline/tests/cuda_checks.h": "codex_work/phase1_dense_argmax/baseline/tests/cuda_checks.h",
+  "codex_work/phase1_dense_argmax/changes.patch": "codex_work/phase1_dense_argmax/changes.patch",
+  "codex_work/phase1_dense_argmax/dense_argmax.cuh": "codex_work/phase1_dense_argmax/dense_argmax.cuh",
+  "codex_work/phase1_dense_argmax/export.py": "codex_work/phase1_dense_argmax/export.py",
+  "codex_work/phase1_dense_argmax/main.cu": "codex_work/phase1_dense_argmax/main.cu",
+  "codex_work/phase1_dense_argmax/run_experiment.py": "codex_work/phase1_dense_argmax/run_experiment.py",
+  "codex_work/phase1_dense_argmax/statistics_tools.py": "codex_work/phase1_dense_argmax/statistics_tools.py",
+  "codex_work/phase1_dense_argmax/test_phase1.py": "codex_work/phase1_dense_argmax/test_phase1.py",
+  "codex_work/phase1_dense_argmax/tests.cuh": "codex_work/phase1_dense_argmax/tests.cuh"
+}

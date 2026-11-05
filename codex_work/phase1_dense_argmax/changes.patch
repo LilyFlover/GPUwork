@@ -1,0 +1,1834 @@
+diff --git a/codex_work/phase1_dense_argmax/.gitignore b/codex_work/phase1_dense_argmax/.gitignore
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/.gitignore
+@@ -0,0 +1,5 @@
++build/
++build-*/
++runs/
++output/
++__pycache__/
+diff --git a/codex_work/phase1_dense_argmax/CMakeLists.txt b/codex_work/phase1_dense_argmax/CMakeLists.txt
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/CMakeLists.txt
+@@ -0,0 +1,21 @@
++cmake_minimum_required(VERSION 3.18)
++if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
++  set(CMAKE_CUDA_ARCHITECTURES 90 CACHE STRING "CUDA architecture")
++endif()
++project(phase1_dense_argmax LANGUAGES CXX CUDA)
++set(CMAKE_CXX_STANDARD 17)
++set(CMAKE_CUDA_STANDARD 17)
++set(CMAKE_CXX_STANDARD_REQUIRED ON)
++set(CMAKE_CUDA_STANDARD_REQUIRED ON)
++add_compile_options("$<$<COMPILE_LANGUAGE:CUDA>:-O3;--expt-relaxed-constexpr;-lineinfo;--ptxas-options=-v>")
++add_executable(infer_reference main.cu)
++target_compile_definitions(infer_reference PRIVATE APP_INFER PHASE1_DEFAULT_VARIANT="reference")
++add_executable(infer_dense_argmax main.cu)
++target_compile_definitions(infer_dense_argmax PRIVATE APP_INFER PHASE1_DEFAULT_VARIANT="dense_argmax")
++add_executable(phase1_cuda_tests main.cu)
++target_compile_definitions(phase1_cuda_tests PRIVATE APP_INFER PHASE1_TEST)
++add_executable(baseline_cuda_tests baseline/main.cu)
++target_compile_definitions(baseline_cuda_tests PRIVATE APP_TEST)
++enable_testing()
++add_test(NAME frozen_baseline_numerics COMMAND baseline_cuda_tests)
++add_test(NAME dense_argmax_correctness COMMAND phase1_cuda_tests)
+diff --git a/codex_work/phase1_dense_argmax/main.cu b/codex_work/phase1_dense_argmax/main.cu
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/main.cu
+@@ -0,0 +1,77 @@
++// Independent research executable; never edits root source/config/model/results.
++#define main phase1_frozen_entry
++#include "baseline/main.cu"
++#undef main
++#include "dense_argmax.cuh"
++
++struct Phase1Result {
++    std::vector<int> predictions;
++    float gpu_ms;
++};
++Phase1Result phase1_pipeline(const std::vector<float>& input,const std::vector<float>& weights,
++                            int n,int batch,bool candidate) {
++    require(n>0 && input.size()==size_t(n)*784,"invalid phase1 input");
++    require(batch>0 && batch<=10000,"invalid phase1 batch");
++    batch=std::min(batch,n);
++    Phase1Net net(batch); net.state.w.put(weights);
++    Pinned<float> host_input(input.size()); Pinned<int> result(n);
++    std::copy(input.begin(),input.end(),host_input.p);
++    InferenceStream queue; auto stream=queue.stream;
++    int warm=std::min(512,n);
++    for(int base=0;base<warm;base+=batch) {
++        int b=std::min(batch,warm-base);
++        CUDA(cudaMemcpyAsync(net.state.raw.p,host_input.p+size_t(base)*784,size_t(b)*784*sizeof(float),cudaMemcpyHostToDevice,stream));
++        net.forward(b,candidate,stream);
++    }
++    CUDA(cudaStreamSynchronize(stream));
++    Events timer;
++    CUDA(cudaEventRecord(timer.begin,stream));
++    for(int base=0;base<n;base+=batch) {
++        int b=std::min(batch,n-base);
++        CUDA(cudaMemcpyAsync(net.state.raw.p,host_input.p+size_t(base)*784,size_t(b)*784*sizeof(float),cudaMemcpyHostToDevice,stream));
++        net.forward(b,candidate,stream);
++        CUDA(cudaMemcpyAsync(result.p+base,net.state.pred.p,b*sizeof(int),cudaMemcpyDeviceToHost,stream));
++    }
++    CUDA(cudaEventRecord(timer.end,stream)); CUDA(cudaEventSynchronize(timer.end));
++    float ms; CUDA(cudaEventElapsedTime(&ms,timer.begin,timer.end));
++    return {std::vector<int>(result.p,result.p+n),ms};
++}
++
++#ifdef PHASE1_TEST
++#include "tests.cuh"
++#endif
++
++int main(int argc,char** argv) {
++    try {
++        check_platform();
++#ifdef PHASE1_TEST
++        require(argc==1 || argc==2,"usage: phase1_cuda_tests [model_dir]");
++        phase1_tests(argc==2?argv[1]:nullptr);
++#else
++        require(argc==7,"usage: infer images.f32 N C H W K");
++        int n=integer(argv[2],1,1000000,"N");
++        require(integer(argv[3],1,1,"C")==1 && integer(argv[4],28,28,"H")==28 &&
++                integer(argv[5],28,28,"W")==28 && integer(argv[6],10,10,"K")==10,"MNIST shape required");
++        const char* backend=std::getenv("CNN_BACKEND");
++        require(!backend || std::string(backend)=="fused","Phase 1 fixes CNN_BACKEND=fused");
++        const char* dir=std::getenv("COURSE_MODEL_DIR"); require(dir && *dir,"COURSE_MODEL_DIR is required");
++        const char* override_variant=std::getenv("PHASE1_VARIANT");
++        std::string variant=override_variant?override_variant:PHASE1_DEFAULT_VARIANT;
++        require(variant=="reference" || variant=="dense_argmax","invalid PHASE1_VARIANT");
++        int batch=std::min(n,env_int("CNN_INFER_BATCH",1024,1,10000));
++        auto input=read_binary<float>(argv[1],size_t(n)*784); check_images(input);
++        auto result=phase1_pipeline(input,read_model(dir),n,batch,variant=="dense_argmax");
++        cudaDeviceProp prop{}; CUDA(cudaGetDeviceProperties(&prop,0));
++        std::cerr<<std::setprecision(9)<<"{\"phase1_schema\":1,\"samples\":"<<n
++                 <<",\"backend\":\"fused\",\"variant\":\""<<variant<<"\",\"batch\":"<<batch
++                 <<",\"warmup_samples\":"<<std::min(512,n)<<",\"h2d_forward_d2h_ms\":"<<result.gpu_ms
++                 <<",\"device_name\":\""<<prop.name<<"\",\"sm_count\":"<<prop.multiProcessorCount
++                 <<",\"visible_memory_bytes\":"<<prop.totalGlobalMem<<",\"async_engine_count\":"<<prop.asyncEngineCount
++                 <<",\"concurrent_kernels\":"<<prop.concurrentKernels<<",\"kernels_per_batch\":"
++                 <<(variant=="dense_argmax"?4:5)<<"}\n";
++        std::ostringstream out; for(int prediction:result.predictions) out<<prediction<<"\n";
++        std::cout<<out.str(); require(bool(std::cout),"prediction stdout write failed");
++#endif
++        return 0;
++    } catch(const std::exception& e) { std::cerr<<"error: "<<e.what()<<"\n"; return 1; }
++}
+diff --git a/codex_work/phase1_dense_argmax/dense_argmax.cuh b/codex_work/phase1_dense_argmax/dense_argmax.cuh
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/dense_argmax.cuh
+@@ -0,0 +1,57 @@
++#pragma once
++#include <climits>
++#include <math_constants.h>
++
++// 16 lanes/sample, 16 samples/CTA. Ten lanes compute the ten ordered FP32 dots;
++// invalid classes are -inf/INT_MAX. No lane returns before the shared barrier or
++// shuffles, including partial CTAs. Ties always select the smaller class index.
++template<bool STORE_LOGITS>
++__global__ void phase1_dense_argmax(const float* __restrict__ x,
++                                  const float* __restrict__ weights,
++                                  const float* __restrict__ bias,
++                                  int* __restrict__ prediction,
++                                  float* __restrict__ debug_logits,int n) {
++    __shared__ float w[10][65];
++    for(int j=threadIdx.x;j<640;j+=blockDim.x)
++        w[j/64][j%64]=weights[j];
++    __syncthreads();
++    const int lane=threadIdx.x&15;
++    const int sample=blockIdx.x*16+threadIdx.x/16;
++    float value=-CUDART_INF_F;
++    int index=INT_MAX;
++    if(sample<n && lane<10) {
++        value=bias[lane]; index=lane;
++        #pragma unroll
++        for(int k=0;k<64;++k) value+=x[sample*64+k]*w[lane][k];
++        if(STORE_LOGITS) debug_logits[sample*10+lane]=value;
++    }
++    #pragma unroll
++    for(int delta=8;delta>0;delta/=2) {
++        float other=__shfl_down_sync(0xffffffffu,value,delta,16);
++        int other_index=__shfl_down_sync(0xffffffffu,index,delta,16);
++        if(lane+delta<16 && (other>value || (other==value && other_index<index))) {
++            value=other; index=other_index;
++        }
++    }
++    if(sample<n && lane==0) prediction[sample]=index;
++}
++
++struct Phase1Net {
++    // Keep exactly the same allocations as the frozen fused reference. Removing
++    // unused buffers is a different experiment and is deliberately not combined.
++    InferenceNet state;
++    explicit Phase1Net(int capacity):state(capacity) {}
++    void forward(int n,bool candidate,cudaStream_t stream) {
++        auto& s=state;
++        // One common host/GPU prefix for both variants, identical to frozen fused.
++        fused_conv_pool<1,28,8,1,true><<<dim3(8,n),128,0,stream>>>(s.raw.p,s.w.p,s.w.p+200,s.p1.p); LAUNCH();
++        fused_conv_pool<8,12,16,4,false><<<dim3(4,n),64,0,stream>>>(s.p1.p,s.w.p+208,s.w.p+3408,s.p2.p); LAUNCH();
++        tiled_dense<256,64,true><<<dim3(4,(n+15)/16),dim3(16,16),0,stream>>>(s.p2.p,s.w.p+3424,s.w.p+19808,s.f1.p,n); LAUNCH();
++        if(candidate) {
++            phase1_dense_argmax<false><<<(n+15)/16,256,0,stream>>>(s.f1.p,s.w.p+19872,s.w.p+20512,s.pred.p,nullptr,n); LAUNCH();
++        } else {
++            tiled_dense<64,10,false><<<dim3(1,(n+15)/16),dim3(16,16),0,stream>>>(s.f1.p,s.w.p+19872,s.w.p+20512,s.z.p,n); LAUNCH();
++            inference_argmax<<<blocks(n),T,0,stream>>>(s.z.p,s.pred.p,n); LAUNCH();
++        }
++    }
++};
+diff --git a/codex_work/phase1_dense_argmax/tests.cuh b/codex_work/phase1_dense_argmax/tests.cuh
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/tests.cuh
+@@ -0,0 +1,71 @@
++#pragma once
++// GPU correctness tests only. Timing values produced here are not benchmarks.
++void phase1_compare(const std::vector<float>& a,const std::vector<float>& b) {
++    require(a.size()==b.size(),"logit size mismatch");
++    for(size_t i=0;i<a.size();++i)
++        require(std::isfinite(a[i]) && std::isfinite(b[i]) && std::abs(a[i]-b[i])<=2e-5f*(1+std::abs(a[i])),"dense logits mismatch");
++}
++void phase1_head_tests() {
++    std::mt19937 rng(934); std::uniform_real_distribution<float> d(-.5f,.5f);
++    for(int n:{1,2,3,15,16,17,31,32,129,784,1024,1031}) {
++        Device<float> x(n*64),w(640),b(10),ref_z(n*10),test_z(n*10+16);
++        Device<int> ref_p(n),test_p(n+16);
++        std::vector<float> hx(n*64),hw(640),hb(10);
++        for(float& a:hx) a=d(rng); for(float& a:hw) a=d(rng); for(float& a:hb) a=d(rng);
++        x.put(hx);
++        for(int scenario=0;scenario<5;++scenario) {
++            if(scenario>0) {
++                std::fill(hw.begin(),hw.end(),0.f); std::fill(hb.begin(),hb.end(),0.f);
++                if(scenario==2) { hb[3]=1; hb[9]=1; }
++                if(scenario==3) { hb[3]=1; hb[8]=std::nextafter(1.f,2.f); }
++                if(scenario==4) { std::fill(hb.begin(),hb.end(),-2.f); hb[9]=-1; }
++            }
++            w.put(hw); b.put(hb); test_p.put(std::vector<int>(n+16,123456789));
++            test_z.put(std::vector<float>(n*10+16,-7777.f));
++            tiled_dense<64,10,false><<<dim3(1,(n+15)/16),dim3(16,16)>>>(x.p,w.p,b.p,ref_z.p,n); LAUNCH();
++            inference_argmax<<<blocks(n),T>>>(ref_z.p,ref_p.p,n); LAUNCH();
++            phase1_dense_argmax<true><<<(n+15)/16,256>>>(x.p,w.p,b.p,test_p.p,test_z.p,n); LAUNCH();
++            auto z=test_z.get(n*10+16); auto predictions=test_p.get(n+16);
++            phase1_compare(ref_z.get(n*10),std::vector<float>(z.begin(),z.begin()+n*10));
++            require(std::vector<int>(predictions.begin(),predictions.begin()+n)==ref_p.get(n),"dense argmax mismatch");
++            for(int j=n;j<n+16;++j) require(predictions[j]==123456789,"prediction guard overwritten");
++            for(int j=n*10;j<n*10+16;++j) require(z[j]==-7777.f,"logit guard overwritten");
++            if(scenario>0) {
++                int wanted=scenario==1?0:scenario==2?3:scenario==3?8:9;
++                for(int j=0;j<n;++j) require(predictions[j]==wanted,"tie-break/near-tie failed");
++            }
++            // Production specialization must agree without writing debug logits.
++            phase1_dense_argmax<false><<<(n+15)/16,256>>>(x.p,w.p,b.p,test_p.p,nullptr,n); LAUNCH();
++            auto production=test_p.get(n);
++            require(production==ref_p.get(n),"production dense argmax mismatch");
++        }
++    }
++}
++void phase1_tests(const char* model_dir) {
++    phase1_head_tests();
++    Net initialized(1,123);
++    auto parameters=model_dir?read_model(model_dir):weights(initialized);
++    std::mt19937 rng(47); std::uniform_real_distribution<float> d(0,1);
++    for(int n:{1,3,17,129,784,1024}) {
++        std::vector<float> input(n*784); for(float& a:input) a=d(rng);
++        std::fill_n(input.begin(),784,0.f);
++        if(n>1) std::fill_n(input.begin()+784,784,1.f);
++        Phase1Net ref(n),candidate(n); InferenceNet original(n);
++        ref.state.w.put(parameters); candidate.state.w.put(parameters);
++        ref.state.raw.put(input); candidate.state.raw.put(input);
++        original.w.put(parameters); original.raw.put(input); original.forward(n,"fused");
++        ref.forward(n,false,0); candidate.forward(n,true,0);
++        CUDA(cudaDeviceSynchronize());
++        phase1_compare(ref.state.f1.get(n*64),candidate.state.f1.get(n*64));
++        phase1_compare(original.f1.get(n*64),ref.state.f1.get(n*64));
++        require(original.pred.get(n)==ref.state.pred.get(n),"independent reference differs from frozen fused");
++        require(ref.state.pred.get(n)==candidate.state.pred.get(n),"full-network prediction mismatch");
++    }
++    // Exercise real asynchronous reuse and a non-multiple final batch.
++    std::vector<float> input(273*784); for(float& a:input) a=d(rng);
++    auto reference=phase1_pipeline(input,parameters,273,128,false);
++    auto candidate=phase1_pipeline(input,parameters,273,128,true);
++    require(reference.predictions==candidate.predictions,"stream/tail batch mismatch");
++    CUDA(cudaDeviceSynchronize());
++    std::cerr<<"Phase 1 head, ties, tails, production path and full-network checks passed"<<(model_dir?" (provided model)":" (synthetic weights)")<<"\n";
++}
+diff --git a/codex_work/phase1_dense_argmax/run_experiment.py b/codex_work/phase1_dense_argmax/run_experiment.py
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/run_experiment.py
+@@ -0,0 +1,276 @@
++#!/usr/bin/env python3
++"""Read-only-model H20 verification and fresh-process alternating A/B experiment."""
++import argparse
++import datetime
++import hashlib
++import json
++import math
++import os
++import pathlib
++import signal
++import struct
++import subprocess
++import sys
++import time
++from statistics_tools import compare, describe, pair_order
++
++EXP = pathlib.Path(__file__).resolve().parent
++N = 10000
++CLASS_IDS = frozenset(str(x) for x in range(10))
++
++def digest(path):
++    h = hashlib.sha256()
++    with pathlib.Path(path).open('rb') as f:
++        for chunk in iter(lambda: f.read(1024 * 1024), b''):
++            h.update(chunk)
++    return h.hexdigest()
++
++def write_json(path, value):
++    path.write_text(json.dumps(value, indent=2, allow_nan=False) + '\n')
++
++def verify_pins(root):
++    pins = json.loads((EXP / 'SOURCE_BASELINE.json').read_text())
++    for name, expected in pins['baseline_files'].items():
++        if digest(EXP / 'baseline' / name) != expected:
++            raise ValueError('frozen source changed: ' + name)
++    for name, expected in pins['protected_root_files'].items():
++        if digest(root / name) != expected:
++            raise ValueError('original source/config differs from handoff: ' + name)
++    for name, expected in pins['assets'].items():
++        if digest(root / name) != expected:
++            raise ValueError('model/data/manifest differs from handoff: ' + name)
++    if (root / 'data/test_images.f32').stat().st_size != N * 784 * 4:
++        raise ValueError('expected all 10000 float32 images')
++    if (root / 'data/test_labels.i32').stat().st_size != N * 4:
++        raise ValueError('expected all 10000 int32 labels')
++    return pins
++
++def parse_predictions(raw):
++    tokens = raw.decode('ascii').split()
++    if len(tokens) != N or any(t not in CLASS_IDS for t in tokens):
++        raise ValueError('stdout must contain exactly 10000 class IDs 0..9')
++    return list(map(int, tokens))
++
++def parse_timing(raw, expected_variant=None):
++    records = []
++    for line in raw.decode(errors='replace').splitlines():
++        try:
++            r = json.loads(line)
++        except json.JSONDecodeError:
++            continue
++        if isinstance(r, dict) and 'h2d_forward_d2h_ms' in r:
++            records.append(r)
++    if len(records) != 1:
++        raise ValueError('missing/duplicate inference timing record')
++    r = records[0]; ms = r['h2d_forward_d2h_ms']
++    if type(ms) not in (float, int) or not math.isfinite(ms) or ms <= 0:
++        raise ValueError('invalid CUDA time')
++    if r.get('samples') != N or r.get('batch') != 1024 or r.get('backend') != 'fused' or r.get('warmup_samples') != 512:
++        raise ValueError('executed sample count/batch/backend/warmup differs from protocol')
++    if 'H20' not in r.get('device_name', '').upper():
++        raise ValueError('this experiment requires an actual H20')
++    if expected_variant is not None:
++        if r.get('phase1_schema') != 1 or r.get('variant') != expected_variant:
++            raise ValueError('executed variant differs from requested binary')
++        if r.get('kernels_per_batch') != (4 if expected_variant == 'dense_argmax' else 5):
++            raise ValueError('unexpected kernel configuration')
++    return r
++
++def stop_child(child):
++    if child.poll() is None:
++        try:
++            os.killpg(child.pid, signal.SIGTERM)
++            child.wait(timeout=3)
++        except (ProcessLookupError, subprocess.TimeoutExpired):
++            if child.poll() is None:
++                os.killpg(child.pid, signal.SIGKILL)
++
++def captured_process(args, cwd, folder, env=None, timeout=180):
++    folder.mkdir(parents=True, exist_ok=False)
++    begin = time.perf_counter(); out, err = b'', b''
++    child = subprocess.Popen([str(x) for x in args], cwd=cwd, env=env,
++                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
++    try:
++        out, err = child.communicate(timeout=timeout)
++    except BaseException:
++        stop_child(child)
++        out, err = child.communicate()
++        raise
++    finally:
++        elapsed = (time.perf_counter() - begin) * 1000
++        (folder / 'stdout.txt').write_bytes(out)
++        (folder / 'stderr.log').write_bytes(err)
++        write_json(folder / 'process.json', {'command': [str(x) for x in args],
++            'returncode': child.poll(), 'process_ms': elapsed})
++    return child.returncode, out, err, elapsed
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('mode', choices=('verify', 'benchmark'))
++    p.add_argument('--root', type=pathlib.Path, default=EXP.parents[1])
++    p.add_argument('--build-dir', type=pathlib.Path, default=EXP / 'build')
++    p.add_argument('--repeats', type=int, default=101, help='measured invocations PER variant')
++    p.add_argument('--warmups', type=int, default=3, help='unmeasured fresh processes PER variant')
++    p.add_argument('--timeout', type=int, default=180)
++    p.add_argument('--historical-infer', type=pathlib.Path, help='optional original c07d... H20 binary, executed read-only')
++    a = p.parse_args(); root = a.root.resolve(); build = a.build_dir.resolve()
++    if a.repeats < 1 or a.warmups < 0 or a.timeout < 1:
++        p.error('invalid counts or timeout')
++    if (not build.is_relative_to(EXP) or build == EXP or build.is_relative_to(EXP / 'baseline')
++            or not (build.name == 'build' or build.name.startswith('build-'))):
++        p.error('build must be an independent build or build-* subdirectory of this experiment')
++    # Check all real assets before building or launching anything; missing cloud images fail closed.
++    pins = verify_pins(root)
++    protected = {root / name: value for name, value in {**pins['protected_root_files'], **pins['assets']}.items()}
++    source_hashes = {str(f.relative_to(EXP)): digest(f) for f in sorted(EXP.rglob('*')) if f.is_file()
++                     and not any(part in ('build', 'runs', 'output', '__pycache__') or part.startswith('build-') for part in f.relative_to(EXP).parts)}
++    protected.update({EXP / name: value for name, value in source_hashes.items()})
++    for name in ('result.png', 'result_final.png'):
++        if (root / name).is_file():
++            protected[root / name] = digest(root / name)
++    for directory in ('runs', 'snapshots', 'baselines'):
++        for file in (root / directory).rglob('*'):
++            if file.is_file():
++                protected[file] = digest(file)
++    out_dir = EXP / 'runs' / (datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + str(time.time_ns()))
++    out_dir.mkdir(parents=True, exist_ok=False)
++    def status(state, **fields):
++        write_json(out_dir / 'STATUS.json', {'state': state, **fields})
++    status('running', new_gpu_results_not_yet_complete=True)
++    labels = list(struct.unpack('<10000i', (root / 'data/test_labels.i32').read_bytes()))
++    records = []; executable_hashes = {}; devices = {}
++    def log_record(row):
++        records.append(row)
++        with (out_dir / 'records.jsonl').open('a') as f:
++            f.write(json.dumps(row, allow_nan=False) + '\n')
++        print(json.dumps(row, allow_nan=False), flush=True)
++    def command(args, name):
++        rc, _, _, _ = captured_process(args, root, out_dir / name, timeout=600)
++        if rc:
++            raise RuntimeError(f'{name} failed, see {out_dir / name}')
++    counter = 0
++    def invoke(variant, phase, index, exe, expected_variant):
++        nonlocal counter
++        exe = exe.resolve(); folder = out_dir / f'{counter:04d}-{phase}-{variant}'; counter += 1
++        row = {'phase': phase, 'variant': variant, 'index': index, 'folder': folder.name,
++               'timestamp_utc': datetime.datetime.now(datetime.timezone.utc).isoformat()}
++        env = os.environ.copy(); env.update(COURSE_MODEL_DIR=str(root / 'model'), CNN_BACKEND='fused', CNN_INFER_BATCH='1024')
++        env.pop('PHASE1_VARIANT', None)
++        try:
++            if digest(root / 'model/model.bin') != pins['assets']['model/model.bin']:
++                raise ValueError('model changed during experiment')
++            if digest(exe) != executable_hashes[str(exe)]:
++                raise ValueError('executable changed during experiment')
++            rc, raw, stderr, elapsed = captured_process([exe, root / 'data/test_images.f32', N, 1, 28, 28, 10],
++                                                       root, folder, env, a.timeout)
++            if rc:
++                raise RuntimeError(f'infer exit {rc}')
++            predictions = parse_predictions(raw); timing = parse_timing(stderr, expected_variant)
++            prediction_hash = hashlib.sha256(raw).hexdigest()
++            correct = sum(x == y for x, y in zip(predictions, labels))
++            if prediction_hash != pins['expected_prediction_sha256'] or correct != 9894 or correct / N < .96:
++                raise ValueError('predictions/accuracy differ from the verified handoff')
++            devices[variant] = {k: v for k, v in timing.items() if k != 'h2d_forward_d2h_ms'}
++            row.update(status='ok', N=N, correct=correct, accuracy=correct / N,
++                       prediction_sha256=prediction_hash, executable_sha256=executable_hashes[str(exe)],
++                       gpu_ms=timing['h2d_forward_d2h_ms'], process_ms=elapsed, timing=timing)
++        except BaseException as exc:
++            row.update(status='failed', error=type(exc).__name__ + ': ' + str(exc))
++            log_record(row)
++            raise
++        log_record(row)
++        return row
++    try:
++        write_json(out_dir / 'protocol.json', {'mode': a.mode, 'N': N, 'backend': 'fused', 'batch': 1024,
++            'inner_warmup_samples': 512, 'process_warmups_per_variant': a.warmups,
++            'measured_repeats_per_variant': a.repeats, 'fresh_process_each_invocation': True,
++            'order': 'AB then BA alternating by pair; no sample or time outliers removed',
++            'gpu_interval': 'same stream CUDA begin before all H2D/forward/argmax/D2H, end after final D2H; includes host enqueue gaps',
++            'excludes_from_gpu_interval': ['startup', 'CUDA initialization', 'I/O', 'model load', 'allocation', 'host staging', 'warmup', 'stdout'],
++            'process_interval': 'Popen start through communicate completion; excludes parent-side validation/log writing',
++            'assets': pins['assets'], 'expected_prediction_sha256': pins['expected_prediction_sha256'],
++            'environment_allowlist': {k: os.environ.get(k) for k in ('CUDA_VISIBLE_DEVICES', 'CUDA_LAUNCH_BLOCKING', 'CUDA_MODULE_LOADING')},
++            'source_sha256': source_hashes})
++        try:
++            captured_process(['nvidia-smi', '--query-gpu=name,driver_version,pci.bus_id', '--format=csv,noheader'],
++                             root, out_dir / 'gpu-driver-info', timeout=15)
++        except (OSError, subprocess.TimeoutExpired):
++            # CUDA telemetry still validates the actual target H20; preserve query failure.
++            pass
++        command(['cmake', '-S', EXP, '-B', build, '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_CUDA_ARCHITECTURES=90'], 'configure')
++        command(['cmake', '--build', build, '-j2'], 'build')
++        cache = {}
++        for line in (build / 'CMakeCache.txt').read_text().splitlines():
++            if line.startswith(('CMAKE_CUDA_', 'CMAKE_CXX_', 'CMAKE_BUILD_TYPE:')) and '=' in line and ':' in line:
++                key, value = line.split('=', 1)
++                key = key.split(':', 1)[0]
++                if key in ('CMAKE_CUDA_COMPILER', 'CMAKE_CUDA_HOST_COMPILER', 'CMAKE_CXX_COMPILER',
++                           'CMAKE_CUDA_ARCHITECTURES', 'CMAKE_CUDA_FLAGS', 'CMAKE_CUDA_FLAGS_RELEASE', 'CMAKE_BUILD_TYPE'):
++                    cache[key] = value
++        write_json(out_dir / 'compiler_configuration.json', cache)
++        flags = cache.get('CMAKE_CUDA_FLAGS', '') + ' ' + cache.get('CMAKE_CUDA_FLAGS_RELEASE', '')
++        if any(flag in flags for flag in ('use_fast_math', 'ftz=true', 'prec-div=false', 'prec-sqrt=false')):
++            raise ValueError('fast math/precision-altering flags are outside this experiment')
++        command(['ctest', '--test-dir', build, '--output-on-failure'], 'ctest')
++        command([build / 'phase1_cuda_tests', root / 'model'], 'provided-model-tests')
++        executables = {'reference': build / 'infer_reference', 'dense_argmax': build / 'infer_dense_argmax'}
++        executable_hashes.update({str(exe.resolve()): digest(exe) for exe in executables.values()})
++        historical = a.historical_infer.resolve() if a.historical_infer else root / 'build-final/infer'
++        if historical.is_file():
++            if digest(historical) != pins['historical_executable_sha256']:
++                raise ValueError('historical binary does not match the handed-off c07d... identity; preserve/review it before proceeding')
++            executable_hashes[str(historical.resolve())] = digest(historical)
++            invoke('historical_fused', 'correctness', 0, historical, None)
++        elif a.historical_infer:
++            raise ValueError('requested historical binary is missing')
++        for variant in pair_order(0):
++            invoke(variant, 'correctness', 0, executables[variant], variant)
++        if a.mode == 'benchmark':
++            for index in range(a.warmups):
++                for variant in pair_order(index):
++                    invoke(variant, 'warmup', index, executables[variant], variant)
++            for index in range(a.repeats):
++                for variant in pair_order(index):
++                    invoke(variant, 'measure', index, executables[variant], variant)
++        for path, expected in protected.items():
++            if digest(path) != expected:
++                raise ValueError('protected file changed: ' + str(path))
++        for path, expected in executable_hashes.items():
++            if digest(path) != expected:
++                raise ValueError('executable changed: ' + path)
++        result = {'complete': True, 'new_gpu_experiment': True, 'mode': a.mode, 'N': N,
++                  'correct': 9894, 'accuracy': .9894, 'identical_to_handoff': True, 'devices': devices,
++                  'executables': executable_hashes, 'protected_files_unchanged': True,
++                  'historical_binary_checked': historical.is_file(),
++                  'model_sha256': pins['assets']['model/model.bin'], 'automatic_merge': False}
++        if a.mode == 'benchmark':
++            for variant in executables:
++                selected = [r for r in records if r['phase'] == 'measure' and r['variant'] == variant]
++                if len(selected) != a.repeats:
++                    raise ValueError('incomplete measured sample count')
++                result[variant] = describe([r['gpu_ms'] for r in selected], [r['process_ms'] for r in selected])
++            result['comparison'] = compare(result['reference'], result['dense_argmax'])
++            result['paired_candidate_minus_reference_ms'] = [
++                next(r['gpu_ms'] for r in records if r['phase']=='measure' and r['index']==i and r['variant']=='dense_argmax')
++                - next(r['gpu_ms'] for r in records if r['phase']=='measure' and r['index']==i and r['variant']=='reference')
++                for i in range(a.repeats)]
++        write_json(out_dir / 'summary.json', result)
++        status('complete', summary='summary.json')
++        print('RESULT_DIRECTORY=' + str(out_dir), flush=True)
++        return 0
++    except BaseException as exc:
++        try:
++            changed = [str(path) for path, expected in protected.items() if not path.is_file() or digest(path) != expected]
++            status('interrupted' if isinstance(exc, KeyboardInterrupt) else 'failed',
++                   error=type(exc).__name__ + ': ' + str(exc), changed_protected_files=changed,
++                   completed_invocations=len(records), no_performance_conclusion=True)
++        except OSError:
++            pass
++        print('Experiment incomplete; no performance conclusion. Protected-file check and logs: ' + str(out_dir), file=sys.stderr)
++        if isinstance(exc, KeyboardInterrupt):
++            return 130
++        raise
++
++if __name__ == '__main__':
++    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt('SIGTERM')))
++    sys.exit(main())
+diff --git a/codex_work/phase1_dense_argmax/statistics_tools.py b/codex_work/phase1_dense_argmax/statistics_tools.py
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/statistics_tools.py
+@@ -0,0 +1,57 @@
++"""All samples are retained. Percentiles use the explicit nearest-rank rule."""
++import math
++import statistics
++
++def checked(values):
++    values = list(values)
++    if not values or any(type(x) not in (float, int) or not math.isfinite(x) or x <= 0 for x in values):
++        raise ValueError('timings must be a nonempty sequence of finite positive numbers')
++    return values
++
++def percentile(values, fraction):
++    values = sorted(checked(values))
++    if not 0 < fraction <= 1:
++        raise ValueError('invalid percentile')
++    return values[math.ceil(len(values) * fraction) - 1]
++
++def describe(gpu, process):
++    gpu, process = checked(gpu), checked(process)
++    if len(gpu) != len(process):
++        raise ValueError('GPU/Process timing counts differ')
++    return {'repeats': len(gpu), 'min_ms': min(gpu), 'median_ms': statistics.median(gpu),
++            'mean_ms': statistics.mean(gpu), 'p90_ms': percentile(gpu, .90),
++            'p95_ms': percentile(gpu, .95), 'max_ms': max(gpu),
++            'le_2_ms': sum(x <= 2 for x in gpu), 'gt_5_ms': sum(x > 5 for x in gpu),
++            'gt_20_ms': sum(x > 20 for x in gpu),
++            'process_median_ms': statistics.median(process), 'process_mean_ms': statistics.mean(process),
++            'percentile_method': 'nearest rank, index ceil(n*p)-1',
++            'gpu_ms': gpu, 'process_ms': process}
++
++def compare(reference, candidate):
++    if reference['repeats'] != candidate['repeats']:
++        raise ValueError('unequal A/B run counts')
++    median_better = candidate['median_ms'] < reference['median_ms']
++    tail_not_worse = (candidate['p95_ms'] <= reference['p95_ms']
++                      and candidate['gt_5_ms'] <= reference['gt_5_ms']
++                      and candidate['gt_20_ms'] <= reference['gt_20_ms'])
++    distribution_not_worse = (tail_not_worse and candidate['mean_ms'] <= reference['mean_ms']
++                               and candidate['max_ms'] <= reference['max_ms'])
++    if reference['repeats'] < 101:
++        status = 'screening_only_not_a_reliability_conclusion'
++    elif median_better and distribution_not_worse:
++        status = 'promising_repeat_in_a_second_window_before_any_merge'
++    elif median_better:
++        status = 'median_improved_but_distribution_worsened_do_not_merge'
++    else:
++        status = 'no_confirmed_overall_gain_keep_original'
++    return {'status': status, 'median_speedup': reference['median_ms'] / candidate['median_ms'],
++            'candidate_minus_reference_median_ms': candidate['median_ms'] - reference['median_ms'],
++            'candidate_minus_reference_p95_ms': candidate['p95_ms'] - reference['p95_ms'],
++            'candidate_minus_reference_mean_ms': candidate['mean_ms'] - reference['mean_ms'],
++            'candidate_minus_reference_max_ms': candidate['max_ms'] - reference['max_ms'],
++            'median_improved': median_better, 'tail_not_worse': tail_not_worse,
++            'distribution_not_worse': distribution_not_worse,
++            'automatic_merge': False}
++
++def pair_order(index):
++    return ('reference', 'dense_argmax') if index % 2 == 0 else ('dense_argmax', 'reference')
+diff --git a/codex_work/phase1_dense_argmax/test_phase1.py b/codex_work/phase1_dense_argmax/test_phase1.py
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/test_phase1.py
+@@ -0,0 +1,130 @@
++"""CPU-only tests. Timing literals below are synthetic unit fixtures, not GPU results."""
++import hashlib
++import json
++import pathlib
++import subprocess
++import sys
++import tempfile
++import unittest
++import zipfile
++
++sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
++from statistics_tools import describe, compare, pair_order, percentile
++from run_experiment import parse_predictions, parse_timing, verify_pins, captured_process
++from export import source_bundle, PREFIX
++
++EXP = pathlib.Path(__file__).resolve().parent
++
++class Phase1Tests(unittest.TestCase):
++    def test_statistics_keep_slow_samples(self):
++        s = describe([1., 1., 1., 26., 33.], [100.] * 5)
++        self.assertEqual(s['median_ms'], 1.)
++        self.assertEqual(s['mean_ms'], 12.4)
++        self.assertEqual(s['p95_ms'], 33.)
++        self.assertEqual(s['gt_5_ms'], 2)
++        self.assertEqual(s['gt_20_ms'], 2)
++        self.assertEqual(len(s['gpu_ms']), 5)
++
++    def test_statistics_reject_invalid_or_unpaired_values(self):
++        for x in ([], [0], [-1], [True], [float('nan')], [float('inf')]):
++            with self.assertRaises(ValueError):
++                describe(x, [1] * len(x))
++        with self.assertRaises(ValueError):
++            describe([1], [1, 2])
++        with self.assertRaises(ValueError):
++            percentile([1], 0)
++
++    def test_tail_regression_not_accepted(self):
++        a = describe([2.] * 90 + [26.] * 11, [100.] * 101)
++        b = describe([1.] * 90 + [33.] * 11, [100.] * 101)
++        verdict = compare(a, b)
++        self.assertTrue(verdict['median_improved'])
++        self.assertFalse(verdict['tail_not_worse'])
++        self.assertFalse(verdict['automatic_merge'])
++        self.assertIn('do_not_merge', verdict['status'])
++        small = describe([1., 2., 3.], [100.] * 3)
++        self.assertIn('screening_only', compare(small, small)['status'])
++
++    def test_interleaved_order_balanced(self):
++        self.assertEqual(pair_order(0), ('reference', 'dense_argmax'))
++        self.assertEqual(pair_order(1), ('dense_argmax', 'reference'))
++        order = [x for i in range(101) for x in pair_order(i)]
++        self.assertEqual(order.count('reference'), 101)
++        self.assertEqual(order.count('dense_argmax'), 101)
++
++    def test_stdout_contract(self):
++        self.assertEqual(len(parse_predictions(b'0\n' * 10000)), 10000)
++        for raw in (b'0\n' * 9999, b'0\n' * 10001, b'10\n' * 10000, b'log\n' + b'0\n' * 9999):
++            with self.assertRaises(ValueError):
++                parse_predictions(raw)
++
++    def test_mean_and_max_regression_cannot_hide_behind_p95(self):
++        a = describe([2.] * 100 + [30.], [100.] * 101)
++        b = describe([1.] * 100 + [3000.], [100.] * 101)
++        verdict = compare(a, b)
++        self.assertTrue(verdict['median_improved'])
++        self.assertTrue(verdict['tail_not_worse'])
++        self.assertFalse(verdict['distribution_not_worse'])
++        self.assertIn('do_not_merge', verdict['status'])
++
++    def test_metadata_rejects_wrong_configuration(self):
++        # Structural metadata fixture only; no executable benchmark is simulated.
++        r = dict(samples=10000, batch=1024, backend='fused', variant='dense_argmax', phase1_schema=1,
++                 warmup_samples=512, h2d_forward_d2h_ms=1., device_name='NVIDIA H20', kernels_per_batch=4)
++        self.assertEqual(parse_timing(json.dumps(r).encode(), 'dense_argmax')['batch'], 1024)
++        for key, value in [('samples', 9999), ('batch', 512), ('warmup_samples', 1024), ('variant', 'reference'),
++                           ('device_name', 'unavailable'), ('kernels_per_batch', 5), ('h2d_forward_d2h_ms', float('nan'))]:
++            bad = dict(r); bad[key] = value
++            with self.assertRaises(ValueError):
++                parse_timing(json.dumps(bad).encode(), 'dense_argmax')
++
++    def test_missing_assets_fail_before_experiment(self):
++        with tempfile.TemporaryDirectory() as d:
++            with self.assertRaises(FileNotFoundError):
++                verify_pins(pathlib.Path(d))
++            self.assertEqual(list(pathlib.Path(d).iterdir()), [])
++
++    def test_process_time_and_raw_logs_are_real(self):
++        # Run a harmless real CPU subprocess; do not manufacture GPU telemetry.
++        with tempfile.TemporaryDirectory() as d:
++            folder = pathlib.Path(d) / 'cpu-child'
++            rc, out, err, elapsed = captured_process([sys.executable, '-c', 'print("unit child")'],
++                                                    pathlib.Path(d), folder)
++            self.assertEqual(rc, 0)
++            self.assertEqual(out, b'unit child\n')
++            self.assertEqual((folder / 'stdout.txt').read_bytes(), out)
++            self.assertEqual(json.loads((folder / 'process.json').read_text())['process_ms'], elapsed)
++            self.assertGreater(elapsed, 0)
++
++    def test_timeout_terminates_child_and_keeps_failure_logs(self):
++        with tempfile.TemporaryDirectory() as d:
++            folder = pathlib.Path(d) / 'timed-out-unit-child'
++            with self.assertRaises(subprocess.TimeoutExpired):
++                captured_process([sys.executable, '-c', 'import time; time.sleep(30)'],
++                                 pathlib.Path(d), folder, timeout=.1)
++            record = json.loads((folder / 'process.json').read_text())
++            self.assertNotEqual(record['returncode'], 0)
++            self.assertIsNotNone(record['returncode'])
++            self.assertTrue((folder / 'stdout.txt').is_file())
++            self.assertTrue((folder / 'stderr.log').is_file())
++
++    def test_source_bundle_is_additive_and_self_contained(self):
++        with tempfile.TemporaryDirectory() as d:
++            p = pathlib.Path(d) / 'unit-source.zip'
++            result = source_bundle(p)
++            self.assertFalse(result['contains_model_data_build_or_results'])
++            with zipfile.ZipFile(p) as z:
++                self.assertIsNone(z.testzip())
++                self.assertTrue(all(name.startswith(PREFIX) for name in z.namelist()))
++                self.assertIn(PREFIX + 'changes.patch', z.namelist())
++                for line in z.read(PREFIX + 'SOURCE_SHA256SUMS').decode().splitlines():
++                    expected, name = line.split('  ', 1)
++                    self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(), expected)
++                patch = pathlib.Path(d) / 'unit.patch'; patch.write_bytes(z.read(PREFIX + 'changes.patch'))
++            # Verify the supplied additive patch can apply to an empty workspace.
++            subprocess.run(['git', 'apply', '--check', str(patch)], cwd=d, check=True, capture_output=True)
++            with self.assertRaises(ValueError):
++                source_bundle(p)
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/codex_work/phase1_dense_argmax/export.py b/codex_work/phase1_dense_argmax/export.py
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/export.py
+@@ -0,0 +1,72 @@
++#!/usr/bin/env python3
++"""Export an additive source-only bundle; never include model/data/build/runs."""
++import argparse
++import difflib
++import hashlib
++import json
++import pathlib
++import zipfile
++
++EXP = pathlib.Path(__file__).resolve().parent
++PREFIX = 'codex_work/phase1_dense_argmax/'
++FILES = ('.gitignore', 'CMakeLists.txt', 'main.cu', 'dense_argmax.cuh', 'tests.cuh',
++         'run_experiment.py', 'statistics_tools.py', 'test_phase1.py', 'export.py',
++         'SOURCE_BASELINE.json', 'README.md', 'DESIGN.md', 'VALIDATION.md',
++         'baseline/main.cu', 'baseline/optimized_infer.cuh', 'baseline/inference_config.h',
++         'baseline/tests/cuda_checks.h')
++
++def source_bundle(destination):
++    destination = pathlib.Path(destination)
++    if destination.exists():
++        raise ValueError('refusing to overwrite an existing bundle')
++    pins = json.loads((EXP / 'SOURCE_BASELINE.json').read_text())
++    for name, expected in pins['baseline_files'].items():
++        if hashlib.sha256((EXP / 'baseline' / name).read_bytes()).hexdigest() != expected:
++            raise ValueError('frozen baseline mismatch: ' + name)
++    payload = {}
++    patch = []
++    for name in FILES:
++        p = EXP / name
++        if p.is_symlink() or not p.is_file():
++            raise ValueError('missing source or symlink: ' + name)
++        raw = p.read_bytes(); payload[PREFIX + name] = raw
++        target = PREFIX + name
++        patch.append('diff --git a/' + target + ' b/' + target + '\nnew file mode 100644\n')
++        patch.extend(difflib.unified_diff([], raw.decode('utf-8').splitlines(keepends=True),
++                                         fromfile='/dev/null', tofile='b/' + target))
++    payload[PREFIX + 'changes.patch'] = ''.join(patch).encode()
++    mapping = {name: name for name in sorted(payload)}
++    payload[PREFIX + 'FILE_MAP.json'] = (json.dumps(mapping, indent=2) + '\n').encode()
++    hashes = {name: hashlib.sha256(raw).hexdigest() for name, raw in payload.items()}
++    payload[PREFIX + 'SOURCE_SHA256SUMS'] = ''.join(h + '  ' + name + '\n' for name, h in sorted(hashes.items())).encode()
++    destination.parent.mkdir(parents=True, exist_ok=True)
++    temporary = destination.with_suffix(destination.suffix + '.tmp')
++    if temporary.exists():
++        raise ValueError('temporary archive already exists')
++    try:
++        with zipfile.ZipFile(temporary, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
++            for name, raw in payload.items():
++                z.writestr(name, raw)
++        with zipfile.ZipFile(temporary) as z:
++            if z.testzip() is not None:
++                raise ValueError('CRC check failed')
++        if temporary.stat().st_size > 32 * 1024 * 1024:
++            raise ValueError('source bundle exceeds 32 MiB')
++        temporary.replace(destination)
++    finally:
++        temporary.unlink(missing_ok=True)
++    return {'file': str(destination), 'bytes': destination.stat().st_size,
++            'sha256': hashlib.sha256(destination.read_bytes()).hexdigest(),
++            'files': len(payload), 'contains_model_data_build_or_results': False}
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--output', type=pathlib.Path, default=EXP / 'output/phase1-dense-argmax-source.zip')
++    a = p.parse_args()
++    # Source export must not be redirected over any project source/asset/result.
++    if a.output.resolve().suffix.lower() != '.zip':
++        p.error('use a new .zip path')
++    print(json.dumps(source_bundle(a.output), indent=2))
++
++if __name__ == '__main__':
++    main()
+diff --git a/codex_work/phase1_dense_argmax/SOURCE_BASELINE.json b/codex_work/phase1_dense_argmax/SOURCE_BASELINE.json
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/SOURCE_BASELINE.json
+@@ -0,0 +1,31 @@
++{
++  "source_commit": "730a881",
++  "baseline_files": {
++    "main.cu": "d548c7123c34a129ba35f2fc8c64c35dcbf9a315296f5c4f9a6700f9f6d2a540",
++    "optimized_infer.cuh": "fd6b30479b610cba204c4636802956f5658f9f2861d9f4df5a8df9f2be41c103",
++    "inference_config.h": "158e95c22a9867ac26faf5c296da8852310007debd7c0d968b0b69be4ba340ff",
++    "tests/cuda_checks.h": "00ff08200734288fb081ec25c964021b8c0cd83b9d3016a24e55d9c007dc2ff9"
++  },
++  "protected_root_files": {
++    "main.cu": "d548c7123c34a129ba35f2fc8c64c35dcbf9a315296f5c4f9a6700f9f6d2a540",
++    "optimized_infer.cuh": "fd6b30479b610cba204c4636802956f5658f9f2861d9f4df5a8df9f2be41c103",
++    "inference_config.h": "158e95c22a9867ac26faf5c296da8852310007debd7c0d968b0b69be4ba340ff",
++    "CMakeLists.txt": "fb804471c032064155362e5f3661c492111bbf53f19b47a6d09d11d1490362d0"
++  },
++  "assets": {
++    "model/model.bin": "91d6e6b88f1c7140bcfe97ca86316d9b4920e73361b82d6712227b6ce7d22fd9",
++    "data/test_labels.i32": "52aa149c856ca033d02e1d2e5cc61033b4c56ed4a56f0edc328206a178c42126",
++    "data/manifest.json": "ff4b4554faf294ec2a0caf25d882c693c4ef1580ae0a81576e397aa83f583214",
++    "data/test_images.f32": "bc9f8f501f39b3ca61f899a2f402edf2024bde012b73223431b6bd735e47a165"
++  },
++  "expected_prediction_sha256": "24a4787563c3b9898ee813f135702a688b61216eb67d7960a4bdc92e15363688",
++  "historical_executable_sha256": "c07d3edb78373b735446581e310fa2d816bcec4de24ff7b8116329550eb9f337",
++  "N": 10000,
++  "C": 1,
++  "H": 28,
++  "W": 28,
++  "K": 10,
++  "backend": "fused",
++  "batch": 1024,
++  "inner_warmup_samples": 512
++}
+diff --git a/codex_work/phase1_dense_argmax/README.md b/codex_work/phase1_dense_argmax/README.md
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/README.md
+@@ -0,0 +1,100 @@
++# Phase 1 Dense+Argmax：独立候选，尚未在 H20 测速
++
++核心设计见 DESIGN.md；实际本轮验证状态见 VALIDATION.md。原项目已提交，本目录是后续研究，不是新的最终提交包。
++
++默认研究条件：同一模型/官方 10000 张、fused、batch1024、内部 warmup512、FP32。参考 5 kernels/batch，候选 4 kernels/batch；不改 Graph、stream 或其它层。根目录仍是原默认 v0/512，不会被本目录的 CMake 或脚本更改。
++
++## 1. 只传本目录到 H20
++
++Windows/云端项目根目录：
++
++```bash
++python3 codex_work/phase1_dense_argmax/export.py
++```
++
++生成 codex_work/phase1_dense_argmax/output/phase1-dense-argmax-source.zip（若已有文件，换新输出名）。不含模型、数据、编译目录、原结果。包内只有本独立目录；包含冻结参考、源码、SOURCE_SHA256SUMS、FILE_MAP.json 和可添加应用的 changes.patch。不要覆盖根目录源码或旧 build-final。
++
++Windows PowerShell：
++
++```powershell
++$Remote = "YOUR_USER@YOUR_H20_HOST"
++$SshPort = 22
++$Bundle = ".\codex_work\phase1_dense_argmax\output\phase1-dense-argmax-source.zip"
++scp -P $SshPort $Bundle "$($Remote):/tmp/phase1-dense-argmax-source.zip"
++ssh -p $SshPort $Remote "cd /gemini/code/gpu-hw1 && python3 -m zipfile -e /tmp/phase1-dense-argmax-source.zip ."
++```
++
++也可 Git 获取本目录，但不需要重新解压整个项目。原模型和测试集继续使用学校目录，不重新下载或转换。Windows 自动 CRLF 转换若使冻结文件哈希改变，export 会拒绝；使用 GitHub 原 ZIP 或保持原换行的 checkout，不修改 pins 来掩盖差异。
++
++## 2. H20 独立编译和 CTest
++
++```bash
++cd /gemini/code/gpu-hw1
++ROOT="$PWD"
++EXP="$ROOT/codex_work/phase1_dense_argmax"
++cmake -S "$EXP" -B "$EXP/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=90
++cmake --build "$EXP/build" -j2
++ctest --test-dir "$EXP/build" --output-on-failure
++"$EXP/build/phase1_cuda_tests" "$ROOT/model"
++```
++
++生成 infer_reference、infer_dense_argmax、phase1_cuda_tests、baseline_cuda_tests。编译含 ptxas -v，真实寄存器/shared/spill 信息在构建日志中；没有根据它推测实际 occupancy。
++
++可选内存检查，不使用 Performance Counter，不重复调用已知不可用的 Nsight 工具：
++
++```bash
++if command -v compute-sanitizer >/dev/null; then
++  compute-sanitizer --tool memcheck "$EXP/build/phase1_cuda_tests" "$ROOT/model"
++  compute-sanitizer --tool racecheck "$EXP/build/phase1_cuda_tests" "$ROOT/model"
++fi
++```
++
++若 sanitizer 因环境限制失败，保留真实错误，不以“已通过”替代。
++
++## 3. 完整 10000 张正确性检查
++
++```bash
++python3 "$EXP/run_experiment.py" verify --root "$ROOT"
++```
++
++驱动会先校验 SOURCE_BASELINE 中模型、测试图像、标签、manifest 和原根源码哈希，再独立构建/CTest、传入真实模型测试，并分别真实运行参考与候选。验证每次输出恰好10000类、9894正确和预测哈希相同。若原 build-final/infer 仍存在，会按原 c07d... 身份核对后执行一次，只读使用，不重建覆盖；原二进制有意未带到新环境时，可使用冻结源码参考而不假称已执行原二进制。
++
++每次校验写入本目录 runs/ 下的独立时间戳目录。新程序 stdout 保持 N 个整数，日志写 stderr。直接调用示例：
++
++```bash
++COURSE_MODEL_DIR="$ROOT/model" CNN_BACKEND=fused CNN_INFER_BATCH=1024 \
++  "$EXP/build/infer_dense_argmax" "$ROOT/data/test_images.f32" 10000 1 28 28 10 \
++  > /tmp/phase1-predictions.txt 2> /tmp/phase1-infer.stderr.log
++```
++
++## 4. 101 次 A/B 可靠性实验
++
++```bash
++python3 "$EXP/run_experiment.py" benchmark --root "$ROOT" --repeats 101 --warmups 3
++```
++
++benchmark 模式也会重新完成正确性检查，不依赖过期的 verify 标记。参考与候选各101个新进程，AB/BA交错，GPU/Process 时间全部保留，异常或失败不会静默删除。启动总耗时可能数分钟：1.6ms 是 GPU 区间，不是整个 infer 进程。驱动逐次打印进度。
++
++若只想做小规模 smoke，可把 repeats 设为5，但结果明确为 screening，不能当101次可靠性结论。
++
++每轮输出包含：
++
++- protocol.json：N、计时定义、预热、环境开关白名单、源码/输入哈希。
++- 每次调用的 stdout.txt（实际预测）、stderr.log、process.json。
++- records.jsonl：包括正确性、预热、正式测量及失败记录。
++- summary.json：完成时的全部原始时间数组、均值/分位数/慢模式数量/Process时间和参考对照。
++- STATUS.json：running/complete/failed/interrupted；未完成轮次没有性能结论。
++
++summary 的 promising 只表示值得复测，不会合并、改默认后端或更新 result_final.png。请把整个本轮 runs 子目录重新打包回传，不能只拿最快样本。
++
++## 5. CPU 检查与路径对应
++
++```bash
++python3 -m unittest discover -s codex_work/phase1_dense_argmax -p 'test_phase1.py' -v
++```
++
++上述 tests 使用明确标记的合成统计夹具和一个真实无 GPU 的 Python 子进程，不能视为 CUDA 功能或性能证据。
++
++FILE_MAP.json 中路径均是 codex_work/phase1_dense_argmax/…；ZIP 解压到项目根目录即可。changes.patch 是新增本独立目录的 additive patch，也可在尚无该目录的项目根目录 git apply --check / git apply 使用；不要对已经解压同目录的工作区重复套补丁。
++
++学校应保持不变的模型 SHA256：91d6e6b88f1c7140bcfe97ca86316d9b4920e73361b82d6712227b6ce7d22fd9；预期预测 SHA256：24a4787563c3b9898ee813f135702a688b61216eb67d7960a4bdc92e15363688。它们仅用于独立验证，网络仍实际执行，不从哈希/标签生成预测。
+diff --git a/codex_work/phase1_dense_argmax/DESIGN.md b/codex_work/phase1_dense_argmax/DESIGN.md
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/DESIGN.md
+@@ -0,0 +1,40 @@
++# Phase 1：独立 Dense + Argmax Fusion
++
++用户于 2026-11-05 确认 Phase A 设计后实现。仅这个目录新增实现，根目录源码/默认配置/模型/数据/结果图均不修改。本阶段不包含 Graph、双缓冲、warmup/batch 搜索或模型训练。
++
++## 固定对照
++
++- source 来自交接包已核验的 main.cu、optimized_infer.cuh、inference_config.h 和原 CUDA 测试头，原样放在 baseline/。SOURCE_BASELINE.json 固定字节哈希。
++- infer_reference 和 infer_dense_argmax 使用同一个新入口、分配、pinned staging、单 nonblocking stream、预热和计时循环，仅默认 variant 不同；两者都固定 fused 前缀。
++- 两个 variant 共用同一段 host/GPU 前缀：冻结的两层 fused_conv_pool 和同一 tiled_dense<256,64,true>。reference 保留原 FC2/argmax，candidate 仅换成融合 head。测试额外直接调用冻结 InferenceNet.forward(...,"fused",...)，核验独立 reference 与原版完全一致。
++- 仍分配旧 logits buffer，不同时合并“减少分配”实验；candidate 正式路径不读写 logits。
++- 每次正式调用完整 N=10000，batch=1024，9×1024+784；内部预热固定 512 张。每次重复新建 infer 进程，保持与原可靠性协议可比较。
++- CNN_BACKEND 非 fused 会拒绝；实验驱动清除 PHASE1_VARIANT 外部覆盖并核对实际 stderr 元数据。父进程只核验输出，绝不替网络生成预测。
++
++## kernel
++
++256 threads/CTA，16 lanes/sample，一 warp 两个样本；lane0..9 按 bias、k=0..63 原顺序累加该类别 FP32 dot。lane10..15 是 -inf/INT_MAX。10×64 权重协作装入 shared[10][65]，padding 防止按类别读同一 k 时 stride=64 的 bank 冲突。
++
++所有线程参与一次 shared barrier 和 width=16 的四轮 shuffle，包括尾 CTA 无效样本，避免提前 return 导致未定义的同步行为。归约比较(value, class)，并列取较小 class；lane0 仅在有效 sample 下写预测。STORE_LOGITS=true 只供测试，正常模板不写全局 logits。
++
++本阶段针对已冻结的有限 FP32 模型和 [0,1] MNIST 输入。未添加 fast-math、FP16、跨 k 并行求和或其它改变 FP32 加法结合顺序的操作。测试覆盖精确并列和相邻 float 近似并列。
++
++全量从 50 次 kernel launch 降为 40 次；H2D/D2H 仍分别 10 次，逻辑上省去全量约 0.8 MB logits 读写。不能把 launch 数减少 20% 当成时延减少 20%，也不能预设能降低 26 ms 慢峰。H20 收益和 occupancy 均须实际验证。
++
++## 正确性与保护
++
++1. 冻结原 CTest 与独立新测试并列执行。原随机训练测试只用临时模型，不训练或写入 model/model.bin。
++2. 新 head 测试：N=1/2/3/15/16/17/31/32/129/784/1024/1031，随机、全并列、类3/9并列、相邻float、最大类别9，检查 logits、预测、保护区和不存 logits 的正式模板。
++3. 新整网对照 N=1/3/17/129/784/1024，并用 273 张 / batch128 检查异步复用与尾批。可另传只读的真实 model 运行。
++4. H20 驱动对所有 10000 张输出严格校验：类别数/范围、9894 正确、预测 SHA256 与交接一致。每次 benchmark 调用都实际计算，任何错误立即失败并留日志，不删除或跳过慢样本。
++5. 驱动前后核对模型、数据、manifest、原源码/默认配置、原结果图，以及既有 runs/snapshots/baselines 文件哈希。不会修改原参数或合并候选。
++
++## 统计协议
++
++固定 A=reference、B=dense_argmax。每对次序交替 AB/BA，各 101 次正式测量，之前各 3 次外部新进程预热，内部均为512。先正确性再计入性能。可选验证原 c07d... 二进制；若存在但哈希不符则停止，请人工核实，不重建覆盖它。
++
++每次保存原 stdout、stderr、Process Time 和解析记录，records.jsonl 按真实顺序追加。summary 报告全样本 min/median/mean/P90/P95/max、≤2/>5/>20 ms 计数、Process median/mean 和每对差值。分位数是 nearest rank。未满101次只给 screening 标记；中位改善但尾部、均值或最大值恶化不会给整体成功结论；即便有希望也需第二时间窗口复测，automatic_merge 始终为 false。
++
++GPU 时间仍为同一 stream 上全部 H2D→Forward/Argmax→D2H 的 begin/end event，包含提交间隙。分配、staging、I/O、启动、加载、预热、stdout 不在 GPU 时间内，仍在 Process Time 内。父进程验证/写日志不计入子进程 Process Time。不加分段 event 或 CPU enqueue 计时，以免混入第二个实验因素。
++
++Ctrl+C/SIGTERM/超时会终止本驱动新建的子进程组、保存已有原始输出并标记 incomplete；没有 summary 成绩或自动采用行为，不存在根配置回滚需求。
+diff --git a/codex_work/phase1_dense_argmax/VALIDATION.md b/codex_work/phase1_dense_argmax/VALIDATION.md
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/VALIDATION.md
+@@ -0,0 +1,112 @@
++# Phase 1 实际验证记录
++
++日期：2026-11-05。只区分实际完成的检查，不以云端编译代替 H20 功能/性能验证。
++
++| 检查 | 结果 |
++|---|---|
++| 原 24 个跟踪文件及136个交接文件 | 逐文件哈希不变 |
++| baseline/ 四份源码 | 与冻结交接哈希一致 |
++| CUDA 12.6.85 / sm_90 / Ubuntu22.04 / GCC11.4 | 四个独立目标编译链接成功 |
++| 生产 head 编译报告 | 32 registers、1 barrier、2600-byte shared、0 spill load/store |
++| Python 语法与11项CPU测试 | 全部通过 |
++| GPU CTest | 实际启动，exit8，2/2在CUDA初始化失败，未进入数值检查 |
++| infer_dense_argmax | 实际启动，exit1，stdout0字节，CUDA初始化失败 |
++| 完整数据驱动 verify | 因精简包缺少test_images.f32在前置校验拒绝，没有性能结果 |
++| 新H20准确率、时延、101次尾部分布 | 未验证，不给推测数值 |
++
++原模型和图未改，默认配置未改；没有进行真实模型训练、Graph或多stream实验。
++
++
++## CPU tests (synthetic fixtures only)
++
++```text
++test_interleaved_order_balanced (test_phase1.Phase1Tests.test_interleaved_order_balanced) ... ok
++test_mean_and_max_regression_cannot_hide_behind_p95 (test_phase1.Phase1Tests.test_mean_and_max_regression_cannot_hide_behind_p95) ... ok
++test_metadata_rejects_wrong_configuration (test_phase1.Phase1Tests.test_metadata_rejects_wrong_configuration) ... ok
++test_missing_assets_fail_before_experiment (test_phase1.Phase1Tests.test_missing_assets_fail_before_experiment) ... ok
++test_process_time_and_raw_logs_are_real (test_phase1.Phase1Tests.test_process_time_and_raw_logs_are_real) ... ok
++test_source_bundle_is_additive_and_self_contained (test_phase1.Phase1Tests.test_source_bundle_is_additive_and_self_contained) ... ok
++test_statistics_keep_slow_samples (test_phase1.Phase1Tests.test_statistics_keep_slow_samples) ... ok
++test_statistics_reject_invalid_or_unpaired_values (test_phase1.Phase1Tests.test_statistics_reject_invalid_or_unpaired_values) ... ok
++test_stdout_contract (test_phase1.Phase1Tests.test_stdout_contract) ... ok
++test_tail_regression_not_accepted (test_phase1.Phase1Tests.test_tail_regression_not_accepted) ... ok
++test_timeout_terminates_child_and_keeps_failure_logs (test_phase1.Phase1Tests.test_timeout_terminates_child_and_keeps_failure_logs) ... ok
++
++----------------------------------------------------------------------
++Ran 11 tests in 0.139s
++
++OK
++```
++
++## CUDA targets
++
++```text
++ptxas info    : Function properties for _Z19phase1_dense_argmaxILb0EEvPKfS1_S1_PiPfi
++    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
++ptxas info    : Used 32 registers, used 1 barriers, 2600 bytes smem
++ptxas info    : Function properties for _Z19phase1_dense_argmaxILb0EEvPKfS1_S1_PiPfi
++    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
++ptxas info    : Used 32 registers, used 1 barriers, 2600 bytes smem
++[ 50%] Built target infer_dense_argmax
++[ 62%] Built target infer_reference
++[ 87%] Built target baseline_cuda_tests
++ptxas info    : Function properties for _Z19phase1_dense_argmaxILb0EEvPKfS1_S1_PiPfi
++    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
++ptxas info    : Used 32 registers, used 1 barriers, 2600 bytes smem
++[100%] Built target phase1_cuda_tests
++```
++
++
++## GPU CTest attempt
++
++```text
++Internal ctest changing into directory: /src/work/phase1/build
++Test project /src/work/phase1/build
++    Start 1: frozen_baseline_numerics
++1/2 Test #1: frozen_baseline_numerics .........***Failed    0.00 sec
++error: cudaGetDeviceCount(&count): CUDA driver version is insufficient for CUDA runtime version
++
++    Start 2: dense_argmax_correctness
++2/2 Test #2: dense_argmax_correctness .........***Failed    0.00 sec
++error: cudaGetDeviceCount(&count): CUDA driver version is insufficient for CUDA runtime version
++
++
++0% tests passed, 2 tests failed out of 2
++
++Total Test time (real) =   0.01 sec
++
++The following tests FAILED:
++	  1 - frozen_baseline_numerics (Failed)
++	  2 - dense_argmax_correctness (Failed)
++Errors while running CTest
++```
++
++
++## CLI CUDA initialization error
++
++```text
++error: cudaGetDeviceCount(&count): CUDA driver version is insufficient for CUDA runtime version
++```
++
++
++## Full dataset prerequisite check
++
++```text
++Traceback (most recent call last):
++  File "/workspace/GPUwork/codex_work/phase1_dense_argmax/run_experiment.py", line 276, in <module>
++    sys.exit(main())
++             ^^^^^^
++  File "/workspace/GPUwork/codex_work/phase1_dense_argmax/run_experiment.py", line 123, in main
++    pins = verify_pins(root)
++           ^^^^^^^^^^^^^^^^^
++  File "/workspace/GPUwork/codex_work/phase1_dense_argmax/run_experiment.py", line 40, in verify_pins
++    if digest(root / name) != expected:
++       ^^^^^^^^^^^^^^^^^^^
++  File "/workspace/GPUwork/codex_work/phase1_dense_argmax/run_experiment.py", line 23, in digest
++    with pathlib.Path(path).open('rb') as f:
++         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
++    return io.open(self, mode, buffering, encoding, errors, newline)
++           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++FileNotFoundError: [Errno 2] No such file or directory: '/workspace/GPUwork/work/handoff-20261105/source/gpu-hw1/data/test_images.f32'
++```
+diff --git a/codex_work/phase1_dense_argmax/baseline/main.cu b/codex_work/phase1_dense_argmax/baseline/main.cu
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/baseline/main.cu
+@@ -0,0 +1,430 @@
++// Handwritten CUDA CNN. No external numerical libraries.
++// NCHW float32 [0,1] input, int32 labels; little-endian model and data.
++#include <cuda_runtime.h>
++#include <algorithm>
++#include <array>
++#include <chrono>
++#include <cmath>
++#include <cstdint>
++#include <cstring>
++#include <cstdlib>
++#include <filesystem>
++#include <fstream>
++#include <iomanip>
++#include <iostream>
++#include <limits>
++#include <numeric>
++#include <random>
++#include <sstream>
++#include <stdexcept>
++#include <string>
++#include <vector>
++#include "inference_config.h"
++
++namespace fs = std::filesystem;
++#define CUDA(call) do { cudaError_t e=(call); if(e!=cudaSuccess) \
++ throw std::runtime_error(std::string(#call)+": "+cudaGetErrorString(e)); } while(0)
++#define LAUNCH() CUDA(cudaGetLastError())
++constexpr int T=256;
++int blocks(int n) { return (n+T-1)/T; }
++void require(bool ok,const std::string& message) {
++    if(!ok) throw std::runtime_error(message);
++}
++template<class V> struct Device {
++    V* p=nullptr; size_t size;
++    explicit Device(size_t n):size(n) { CUDA(cudaMalloc(reinterpret_cast<void**>(&p),n*sizeof(V))); }
++    ~Device() { if(p) cudaFree(p); }
++    Device(const Device&)=delete;
++    Device& operator=(const Device&)=delete;
++    void put(const std::vector<V>& v) {
++        require(v.size()<=size,"device buffer overflow");
++        CUDA(cudaMemcpy(p,v.data(),v.size()*sizeof(V),cudaMemcpyHostToDevice));
++    }
++    std::vector<V> get(size_t n) const {
++        require(n<=size,"device read overflow");
++        std::vector<V> v(n);
++        CUDA(cudaMemcpy(v.data(),p,n*sizeof(V),cudaMemcpyDeviceToHost)); return v;
++    }
++};
++__global__ void normalize(const float* x,float* y,int count) {
++    int i=blockIdx.x*blockDim.x+threadIdx.x;
++    if(i<count) y[i]=(x[i]-0.1307f)/0.3081f;
++}
++__global__ void conv_f(const float* x,const float* w,const float* b,float* y,
++                       int n,int ci,int h,int co,int k) {
++    int q=blockIdx.x*blockDim.x+threadIdx.x, s=h-k+1;
++    if(q>=n*co*s*s) return;
++    int v=q%s,u=q/s%s,o=q/(s*s)%co,a=q/(co*s*s);
++    float z=b[o];
++    for(int c=0;c<ci;++c) for(int r=0;r<k;++r) for(int t=0;t<k;++t)
++        z+=x[((a*ci+c)*h+u+r)*h+v+t]*w[((o*ci+c)*k+r)*k+t];
++    y[q]=fmaxf(z,0.f);
++}
++__global__ void relu_b(const float* y,float* dy,int count) {
++    int i=blockIdx.x*blockDim.x+threadIdx.x;
++    if(i<count && y[i]<=0) dy[i]=0;
++}
++__global__ void pool_f(const float* x,float* y,int* arg,int n,int c,int h) {
++    int q=blockIdx.x*blockDim.x+threadIdx.x, s=h/2;
++    if(q>=n*c*s*s) return;
++    int v=q%s,u=q/s%s,a=q/(s*s);
++    int base=a*h*h+2*u*h+2*v, best=base;
++    float z=x[base];
++    for(int r=0;r<2;++r) for(int t=0;t<2;++t) {
++        int j=base+r*h+t; if(x[j]>z) { z=x[j]; best=j; }
++    }
++    y[q]=z; arg[q]=best;
++}
++__global__ void pool_b(const float* dy,const int* arg,float* dx,int count) {
++    int i=blockIdx.x*blockDim.x+threadIdx.x;
++    // Windows never overlap (kernel=stride=2), hence no atomics or races.
++    if(i<count) dx[arg[i]]=dy[i];
++}
++__global__ void dense_f(const float* x,const float* w,const float* b,float* y,
++                        int n,int in,int out,bool relu) {
++    int q=blockIdx.x*blockDim.x+threadIdx.x;
++    if(q>=n*out) return;
++    int a=q/out,o=q%out; float z=b[o];
++    for(int j=0;j<in;++j) z+=x[a*in+j]*w[o*in+j];
++    y[q]=relu?fmaxf(z,0.f):z;
++}
++__global__ void dense_dx(const float* dy,const float* w,float* dx,int n,int in,int out) {
++    int q=blockIdx.x*blockDim.x+threadIdx.x;
++    if(q>=n*in) return;
++    int a=q/in,j=q%in; float z=0;
++    for(int o=0;o<out;++o) z+=dy[a*out+o]*w[o*in+j];
++    dx[q]=z;
++}
++__global__ void dense_dw(const float* x,const float* dy,float* dw,float* db,
++                         int n,int in,int out) {
++    int q=blockIdx.x*blockDim.x+threadIdx.x;
++    if(q<in*out) {
++        int o=q/in,j=q%in; float z=0;
++        for(int a=0;a<n;++a) z+=x[a*in+j]*dy[a*out+o];
++        dw[q]=z;
++    }
++    if(q<out) {
++        float z=0; for(int a=0;a<n;++a) z+=dy[a*out+q]; db[q]=z;
++    }
++}
++__global__ void conv_dw(const float* x,const float* dy,float* dw,float* db,
++                        int n,int ci,int h,int co,int k) {
++    __shared__ float buf[T];
++    int q=blockIdx.x,tid=threadIdx.x,s=h-k+1, wc=co*ci*k*k;
++    bool bias=q>=wc; int o=bias?q-wc:q/(ci*k*k);
++    int t=q%k,r=q/k%k,c=q/(k*k)%ci;
++    float z=0;
++    for(int j=tid;j<n*s*s;j+=T) {
++        int v=j%s,u=j/s%s,a=j/(s*s);
++        float d=dy[((a*co+o)*s+u)*s+v];
++        z+=bias?d:d*x[((a*ci+c)*h+u+r)*h+v+t];
++    }
++    buf[tid]=z; __syncthreads();
++    for(int step=T/2;step;step/=2) {
++        if(tid<step) buf[tid]+=buf[tid+step]; __syncthreads();
++    }
++    if(tid==0) { if(bias) db[o]=buf[0]; else dw[q]=buf[0]; }
++}
++__global__ void conv_dx(const float* dy,const float* w,float* dx,
++                        int n,int ci,int h,int co,int k) {
++    int q=blockIdx.x*blockDim.x+threadIdx.x,s=h-k+1;
++    if(q>=n*ci*h*h) return;
++    int v=q%h,u=q/h%h,c=q/(h*h)%ci,a=q/(ci*h*h);
++    float z=0;
++    for(int o=0;o<co;++o) for(int r=0;r<k;++r) for(int t=0;t<k;++t) {
++        int i=u-r,j=v-t;
++        if(i>=0 && i<s && j>=0 && j<s)
++            z+=dy[((a*co+o)*s+i)*s+j]*w[((o*ci+c)*k+r)*k+t];
++    }
++    dx[q]=z;
++}
++__global__ void softmax_loss(const float* logits,const int* labels,float* grad,
++                             float* losses,int* predictions,int n) {
++    int a=blockIdx.x*blockDim.x+threadIdx.x;
++    if(a>=n) return;
++    float mx=logits[a*10],sum=0; int best=0;
++    for(int j=1;j<10;++j) if(logits[a*10+j]>mx) { mx=logits[a*10+j]; best=j; }
++    for(int j=0;j<10;++j) sum+=expf(logits[a*10+j]-mx);
++    predictions[a]=best;
++    if(labels) {
++        losses[a]=(mx-logits[a*10+labels[a]])+logf(sum);
++        for(int j=0;j<10;++j)
++            grad[a*10+j]=(expf(logits[a*10+j]-mx)/sum-(j==labels[a]))/n;
++    }
++}
++__global__ void adam(float* w,const float* g,float* m,float* v,int count,
++                      float lr,float c1,float c2) {
++    int i=blockIdx.x*blockDim.x+threadIdx.x;
++    if(i>=count) return;
++    float a=m[i]=0.9f*m[i]+0.1f*g[i], b=v[i]=0.999f*v[i]+0.001f*g[i]*g[i];
++    w[i]-=lr*(a/c1)/(sqrtf(b/c2)+1e-8f);
++}
++struct Param {
++    Device<float> w,g,m,v; int count;
++    Param(int n,int fan,std::mt19937& rng,bool bias=false):w(n),g(n),m(n),v(n),count(n) {
++        std::vector<float> host(n,0);
++        if(!bias) {
++            std::normal_distribution<float> d(0,std::sqrt(2.f/fan));
++            for(float& x:host) x=d(rng);
++        }
++        w.put(host); CUDA(cudaMemset(m.p,0,n*sizeof(float))); CUDA(cudaMemset(v.p,0,n*sizeof(float)));
++    }
++};
++struct Net {
++    int cap,step=0;
++    std::mt19937 rng;
++    Param cw1,cb1,cw2,cb2,fw1,fb1,fw2,fb2;
++    std::array<Param*,8> params;
++    Device<float> raw,x,c1,p1,c2,p2,f1,z,dc1,dp1,dc2,dp2,df1,dz,loss;
++    Device<int> a1,a2,labels,pred;
++    explicit Net(int b,uint32_t seed=42):cap(b),rng(seed),
++        cw1(8*25,25,rng),cb1(8,1,rng,true),cw2(16*8*25,8*25,rng),cb2(16,1,rng,true),
++        fw1(64*256,256,rng),fb1(64,1,rng,true),fw2(10*64,64,rng),fb2(10,1,rng,true),
++        params{&cw1,&cb1,&cw2,&cb2,&fw1,&fb1,&fw2,&fb2},
++        raw(b*784),x(b*784),c1(b*8*24*24),p1(b*8*12*12),
++        c2(b*16*8*8),p2(b*256),f1(b*64),z(b*10),
++        dc1(b*8*24*24),dp1(b*8*12*12),dc2(b*16*8*8),dp2(b*256),
++        df1(b*64),dz(b*10),loss(b),a1(b*8*12*12),a2(b*256),labels(b),pred(b) {}
++    void forward(int n) {
++        require(n>0 && n<=cap,"invalid network batch");
++        normalize<<<blocks(n*784),T>>>(raw.p,x.p,n*784); LAUNCH();
++        conv_f<<<blocks(n*8*24*24),T>>>(x.p,cw1.w.p,cb1.w.p,c1.p,n,1,28,8,5); LAUNCH();
++        pool_f<<<blocks(n*8*12*12),T>>>(c1.p,p1.p,a1.p,n,8,24); LAUNCH();
++        conv_f<<<blocks(n*16*8*8),T>>>(p1.p,cw2.w.p,cb2.w.p,c2.p,n,8,12,16,5); LAUNCH();
++        pool_f<<<blocks(n*256),T>>>(c2.p,p2.p,a2.p,n,16,8); LAUNCH();
++        dense_f<<<blocks(n*64),T>>>(p2.p,fw1.w.p,fb1.w.p,f1.p,n,256,64,true); LAUNCH();
++        dense_f<<<blocks(n*10),T>>>(f1.p,fw2.w.p,fb2.w.p,z.p,n,64,10,false); LAUNCH();
++    }
++    void objective(int n,bool training) {
++        softmax_loss<<<blocks(n),T>>>(z.p,training?labels.p:nullptr,dz.p,loss.p,pred.p,n); LAUNCH();
++    }
++    void backward(int n) {
++        dense_dw<<<blocks(640),T>>>(f1.p,dz.p,fw2.g.p,fb2.g.p,n,64,10); LAUNCH();
++        dense_dx<<<blocks(n*64),T>>>(dz.p,fw2.w.p,df1.p,n,64,10); LAUNCH();
++        relu_b<<<blocks(n*64),T>>>(f1.p,df1.p,n*64); LAUNCH();
++        dense_dw<<<blocks(64*256),T>>>(p2.p,df1.p,fw1.g.p,fb1.g.p,n,256,64); LAUNCH();
++        dense_dx<<<blocks(n*256),T>>>(df1.p,fw1.w.p,dp2.p,n,256,64); LAUNCH();
++        CUDA(cudaMemset(dc2.p,0,n*16*8*8*sizeof(float)));
++        pool_b<<<blocks(n*256),T>>>(dp2.p,a2.p,dc2.p,n*256); LAUNCH();
++        relu_b<<<blocks(n*16*8*8),T>>>(c2.p,dc2.p,n*16*8*8); LAUNCH();
++        conv_dw<<<16*8*25+16,T>>>(p1.p,dc2.p,cw2.g.p,cb2.g.p,n,8,12,16,5); LAUNCH();
++        conv_dx<<<blocks(n*8*12*12),T>>>(dc2.p,cw2.w.p,dp1.p,n,8,12,16,5); LAUNCH();
++        CUDA(cudaMemset(dc1.p,0,n*8*24*24*sizeof(float)));
++        pool_b<<<blocks(n*8*12*12),T>>>(dp1.p,a1.p,dc1.p,n*8*12*12); LAUNCH();
++        relu_b<<<blocks(n*8*24*24),T>>>(c1.p,dc1.p,n*8*24*24); LAUNCH();
++        conv_dw<<<8*25+8,T>>>(x.p,dc1.p,cw1.g.p,cb1.g.p,n,1,28,8,5); LAUNCH();
++    }
++    void update(float lr) {
++        ++step; float c1=1-std::pow(0.9f,step),c2=1-std::pow(0.999f,step);
++        for(auto p:params) {
++            adam<<<blocks(p->count),T>>>(p->w.p,p->g.p,p->m.p,p->v.p,p->count,lr,c1,c2); LAUNCH();
++        }
++    }
++};
++uint32_t checksum(const std::vector<float>& v) {
++    uint32_t h=2166136261u;
++    for(size_t i=0;i<v.size()*sizeof(float);++i) {
++        h^=reinterpret_cast<const unsigned char*>(v.data())[i]; h*=16777619u;
++    }
++    return h;
++}
++std::vector<float> weights(Net& net) {
++    std::vector<float> v;
++    for(auto p:net.params) { auto a=p->w.get(p->count); v.insert(v.end(),a.begin(),a.end()); }
++    return v;
++}
++void assign(Net& net,const std::vector<float>& w) {
++    size_t offset=0;
++    for(auto p:net.params) {
++        require(offset+p->count<=w.size(),"invalid model length");
++        p->w.put(std::vector<float>(w.begin()+offset,w.begin()+offset+p->count)); offset+=p->count;
++    }
++    require(offset==w.size(),"model contains excess parameters");
++}
++void save(Net& net,const fs::path& dir) {
++    fs::create_directories(dir); auto w=weights(net);
++    for(float x:w) require(std::isfinite(x),"nonfinite weights; refusing to save");
++    std::ofstream f(dir/"model.bin.tmp",std::ios::binary|std::ios::trunc);
++    require(bool(f),"cannot create model");
++    const char magic[8]={'M','N','C','U','D','A','0','1'};
++    uint32_t header[3]={1,static_cast<uint32_t>(w.size()),checksum(w)};
++    f.write(magic,8); f.write(reinterpret_cast<char*>(header),sizeof(header));
++    f.write(reinterpret_cast<char*>(w.data()),w.size()*sizeof(float)); f.close();
++    require(bool(f),"model write failed"); fs::rename(dir/"model.bin.tmp",dir/"model.bin");
++}
++std::vector<float> read_model(const fs::path& dir) {
++    std::ifstream f(dir/"model.bin",std::ios::binary);
++    require(bool(f),"cannot open model.bin in "+dir.string());
++    char magic[8]; uint32_t h[3]={};
++    f.read(magic,8); f.read(reinterpret_cast<char*>(h),sizeof(h));
++    constexpr size_t count=20522;
++    require(bool(f) && std::memcmp(magic,"MNCUDA01",8)==0 && h[0]==1 && h[1]==count,"model format/architecture mismatch");
++    std::vector<float> w(count); f.read(reinterpret_cast<char*>(w.data()),count*sizeof(float));
++    require(bool(f) && f.peek()==EOF,"truncated model or trailing bytes");
++    require(checksum(w)==h[2],"model checksum mismatch");
++    for(float x:w) require(std::isfinite(x),"nonfinite model parameter");
++    return w;
++}
++void load(Net& net,const fs::path& dir) {
++    assign(net,read_model(dir));
++}
++template<class V> std::vector<V> read_binary(const fs::path& p,size_t count) {
++    require(fs::file_size(p)==count*sizeof(V),"wrong file size: "+p.string());
++    std::vector<V> a(count); std::ifstream f(p,std::ios::binary);
++    f.read(reinterpret_cast<char*>(a.data()),a.size()*sizeof(V));
++    require(bool(f),"failed reading "+p.string()); return a;
++}
++int integer(const char* s,int lo,int hi,const std::string& name) {
++    std::string v(s); size_t pos=0; long long n=std::stoll(v,&pos);
++    require(pos==v.size() && n>=lo && n<=hi,"invalid "+name); return static_cast<int>(n);
++}
++int env_int(const char* name,int fallback,int lo,int hi) {
++    const char* v=std::getenv(name); return v?integer(v,lo,hi,name):fallback;
++}
++float env_lr() {
++    const char* v=std::getenv("CNN_LR"); if(!v) return 0.001f;
++    size_t pos; float f=std::stof(v,&pos);
++    require(pos==std::strlen(v) && std::isfinite(f) && f>0 && f<=1,"invalid CNN_LR"); return f;
++}
++void check_images(const std::vector<float>& x) {
++    // Construct the diagnostic only on failure, rather than once per pixel.
++    for(float v:x) if(!std::isfinite(v) || v<0 || v>1)
++        throw std::runtime_error("images must be finite float32 in [0,1]; prepare with scripts/prepare_mnist.py");
++}
++void check_platform() {
++    uint32_t one=1; require(*reinterpret_cast<unsigned char*>(&one)==1 && sizeof(float)==4 && sizeof(int)==4,"requires little-endian float32/int32 host");
++    int count=0; CUDA(cudaGetDeviceCount(&count)); require(count>0,"no CUDA GPU available");
++}
++struct Events {
++    cudaEvent_t begin,end;
++    Events() { CUDA(cudaEventCreate(&begin)); CUDA(cudaEventCreate(&end)); }
++    ~Events() { cudaEventDestroy(begin); cudaEventDestroy(end); }
++};
++#include "optimized_infer.cuh"
++std::string inference_device() {
++    cudaDeviceProp prop{}; CUDA(cudaGetDeviceProperties(&prop,0)); return prop.name;
++}
++void train_app(char** argv,int n) {
++    auto images=read_binary<float>(argv[1],size_t(n)*784); check_images(images);
++    auto labels=read_binary<int>(argv[2],n);
++    for(int k:labels) require(k>=0 && k<10,"label outside [0,9]");
++    int batch=env_int("CNN_BATCH",128,1,4096),epochs=env_int("CNN_EPOCHS",20,1,1000);
++    int seed=env_int("CNN_SEED",42,0,2147483647); float lr=env_lr();
++    fs::path dir=argv[8]; fs::create_directories(dir);
++    Net net(batch,seed); std::mt19937 rng(seed);
++    std::vector<int> order(n); std::iota(order.begin(),order.end(),0);
++    std::ofstream log(dir/"training.csv"); require(bool(log),"cannot create training.csv");
++    log<<"epoch,loss,accuracy,learning_rate,seconds\n";
++    for(int e=1;e<=epochs;++e) {
++        auto start=std::chrono::steady_clock::now();
++        std::shuffle(order.begin(),order.end(),rng); double total=0; int correct=0;
++        float rate=lr*(e>15?0.25f:e>10?0.5f:1.f);
++        for(int base=0;base<n;base+=batch) {
++            int b=std::min(batch,n-base); std::vector<float> x(size_t(b)*784); std::vector<int> y(b);
++            for(int j=0;j<b;++j) {
++                std::copy_n(images.data()+size_t(order[base+j])*784,784,x.data()+j*784);
++                y[j]=labels[order[base+j]];
++            }
++            net.raw.put(x); net.labels.put(y); net.forward(b); net.objective(b,true); net.backward(b);
++            auto losses=net.loss.get(b); auto p=net.pred.get(b);
++            for(int j=0;j<b;++j) { require(std::isfinite(losses[j]),"nonfinite loss"); total+=losses[j]; correct+=p[j]==y[j]; }
++            net.update(rate);
++        }
++        CUDA(cudaDeviceSynchronize()); save(net,dir);
++        double sec=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
++        log<<e<<","<<std::setprecision(10)<<total/n<<","<<double(correct)/n<<","<<rate<<","<<sec<<"\n"; log.flush();
++        std::cerr<<"epoch="<<e<<" loss="<<total/n<<" train_accuracy="<<double(correct)/n
++                 <<" lr="<<rate<<" seconds="<<sec<<"\n";
++    }
++    std::ofstream meta(dir/"training_config.json");
++    meta<<"{\"epochs\":"<<epochs<<",\"batch\":"<<batch<<",\"seed\":"<<seed<<",\"lr\":"<<lr<<",\"samples\":"<<n<<"}\n";
++}
++void infer_app_v0(char** argv,int n) {
++    const char* dir=std::getenv("COURSE_MODEL_DIR"); require(dir && *dir,"COURSE_MODEL_DIR is required");
++    auto input=read_binary<float>(argv[1],size_t(n)*784); check_images(input);
++    int batch=std::min(n,env_int("CNN_INFER_BATCH",CNN_DEFAULT_INFER_BATCH,1,10000));
++    Net net(batch); load(net,dir);
++    // Fixed sample count across batch configurations; independent of batch size.
++    int warm=std::min(512,n);
++    for(int base=0;base<warm;base+=batch) {
++        int b=std::min(batch,warm-base);
++        CUDA(cudaMemcpy(net.raw.p,input.data()+size_t(base)*784,size_t(b)*784*sizeof(float),cudaMemcpyHostToDevice));
++        net.forward(b); net.objective(b,false);
++    }
++    CUDA(cudaDeviceSynchronize());
++    Events timer; std::vector<int> result(n);
++    CUDA(cudaEventRecord(timer.begin));
++    for(int base=0;base<n;base+=batch) {
++        int b=std::min(batch,n-base);
++        CUDA(cudaMemcpy(net.raw.p,input.data()+size_t(base)*784,size_t(b)*784*sizeof(float),cudaMemcpyHostToDevice));
++        net.forward(b); net.objective(b,false);
++        CUDA(cudaMemcpy(result.data()+base,net.pred.p,b*sizeof(int),cudaMemcpyDeviceToHost));
++    }
++    CUDA(cudaEventRecord(timer.end)); CUDA(cudaEventSynchronize(timer.end));
++    float ms; CUDA(cudaEventElapsedTime(&ms,timer.begin,timer.end));
++    std::cerr<<std::setprecision(9)<<"{\"samples\":"<<n<<",\"batch\":"<<batch
++             <<",\"backend\":\"v0\",\"device_name\":\""<<inference_device()<<"\",\"warmup_samples\":"<<warm
++             <<",\"h2d_forward_d2h_ms\":"<<ms<<"}\n";
++    std::ostringstream out; for(int p:result) out<<p<<"\n"; std::cout<<out.str();
++    require(bool(std::cout),"prediction stdout write failed");
++}
++void infer_app(char** argv,int n) {
++    const char* setting=std::getenv("CNN_BACKEND");
++    std::string backend=setting?setting:CNN_DEFAULT_BACKEND;
++    require(backend=="v0" || backend=="lean" || backend=="specialized" || backend=="fused","invalid CNN_BACKEND");
++    if(backend=="v0") { infer_app_v0(argv,n); return; }
++    const char* dir=std::getenv("COURSE_MODEL_DIR"); require(dir && *dir,"COURSE_MODEL_DIR is required");
++    auto input=read_binary<float>(argv[1],size_t(n)*784); check_images(input);
++    int batch=std::min(n,env_int("CNN_INFER_BATCH",CNN_DEFAULT_INFER_BATCH,1,10000));
++    InferenceNet net(batch); net.w.put(read_model(dir));
++    Pinned<float> host_input(input.size()); Pinned<int> result(n);
++    std::copy(input.begin(),input.end(),host_input.p);
++    InferenceStream queue; auto stream=queue.stream;
++    int warm=std::min(512,n);
++    for(int base=0;base<warm;base+=batch) {
++        int b=std::min(batch,warm-base);
++        CUDA(cudaMemcpyAsync(net.raw.p,host_input.p+size_t(base)*784,size_t(b)*784*sizeof(float),cudaMemcpyHostToDevice,stream));
++        net.forward(b,backend,stream);
++    }
++    CUDA(cudaStreamSynchronize(stream));
++    Events timer;
++    CUDA(cudaEventRecord(timer.begin,stream));
++    for(int base=0;base<n;base+=batch) {
++        int b=std::min(batch,n-base);
++        CUDA(cudaMemcpyAsync(net.raw.p,host_input.p+size_t(base)*784,size_t(b)*784*sizeof(float),cudaMemcpyHostToDevice,stream));
++        net.forward(b,backend,stream);
++        CUDA(cudaMemcpyAsync(result.p+base,net.pred.p,b*sizeof(int),cudaMemcpyDeviceToHost,stream));
++    }
++    CUDA(cudaEventRecord(timer.end,stream)); CUDA(cudaEventSynchronize(timer.end));
++    float ms; CUDA(cudaEventElapsedTime(&ms,timer.begin,timer.end));
++    std::cerr<<std::setprecision(9)<<"{\"samples\":"<<n<<",\"batch\":"<<batch
++             <<",\"backend\":\""<<backend<<"\",\"device_name\":\""<<inference_device()<<"\",\"warmup_samples\":"<<warm
++             <<",\"h2d_forward_d2h_ms\":"<<ms<<"}\n";
++    std::ostringstream out; for(int i=0;i<n;++i) out<<result.p[i]<<"\n"; std::cout<<out.str();
++    require(bool(std::cout),"prediction stdout write failed");
++}
++#ifdef APP_TEST
++void self_test(); // defined in tests/cuda_checks.h below
++#include "tests/cuda_checks.h"
++#endif
++int main(int argc,char** argv) {
++    try {
++        check_platform();
++#ifdef APP_TRAIN
++        require(argc==9,"usage: train images.f32 labels.i32 N C H W K work_dir");
++        int n=integer(argv[3],1,1000000,"N");
++        require(integer(argv[4],1,1,"C")==1 && integer(argv[5],28,28,"H")==28 &&
++                integer(argv[6],28,28,"W")==28 && integer(argv[7],10,10,"K")==10,"MNIST shape required");
++        train_app(argv,n);
++#elif defined(APP_INFER)
++        require(argc==7,"usage: infer images.f32 N C H W K");
++        int n=integer(argv[2],1,1000000,"N");
++        require(integer(argv[3],1,1,"C")==1 && integer(argv[4],28,28,"H")==28 &&
++                integer(argv[5],28,28,"W")==28 && integer(argv[6],10,10,"K")==10,"MNIST shape required");
++        infer_app(argv,n);
++#else
++        self_test();
++#endif
++        return 0;
++    } catch(const std::exception& e) { std::cerr<<"error: "<<e.what()<<"\n"; return 1; }
++}
+diff --git a/codex_work/phase1_dense_argmax/baseline/optimized_infer.cuh b/codex_work/phase1_dense_argmax/baseline/optimized_infer.cuh
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/baseline/optimized_infer.cuh
+@@ -0,0 +1,139 @@
++#pragma once
++// FP32 inference candidates; same architecture/weight order as V0. No training state.
++template<int CI, int H, int CO>
++__global__ void fixed_conv(const float* __restrict__ x,const float* __restrict__ w,
++                          const float* __restrict__ b,float* __restrict__ y,int n) {
++    constexpr int S=H-4;
++    int q=blockIdx.x*blockDim.x+threadIdx.x;
++    if(q>=n*CO*S*S) return;
++    int v=q%S,u=q/S%S,o=q/(S*S)%CO,a=q/(CO*S*S);
++    float z=b[o];
++    #pragma unroll
++    for(int c=0;c<CI;++c) {
++        #pragma unroll
++        for(int r=0;r<5;++r) {
++            #pragma unroll
++            for(int t=0;t<5;++t)
++                z+=x[((a*CI+c)*H+u+r)*H+v+t]*w[(o*CI+c)*25+r*5+t];
++        }
++    }
++    y[q]=fmaxf(z,0.f);
++}
++template<int C,int H>
++__global__ void inference_pool(const float* x,float* y,int n) {
++    constexpr int S=H/2;
++    int q=blockIdx.x*blockDim.x+threadIdx.x;
++    if(q>=n*C*S*S) return;
++    int base=q/(S*S)*H*H+2*(q/S%S)*H+2*(q%S);
++    float z=x[base];
++    z=fmaxf(z,x[base+1]); z=fmaxf(z,x[base+H]); z=fmaxf(z,x[base+H+1]);
++    y[q]=z;
++}
++// Each block shares an input image and a small group of filters. A thread keeps
++// four convolution accumulators; ReLU+2x2 pool never writes the unpooled tensor.
++template<int CI,int H,int CO,int GROUP,bool NORMALIZE>
++__global__ void fused_conv_pool(const float* __restrict__ x,const float* __restrict__ w,
++                               const float* __restrict__ b,float* __restrict__ y) {
++    constexpr int P=(H-4)/2;
++    __shared__ float input[CI*H*H];
++    __shared__ float filters[GROUP*CI*25];
++    int a=blockIdx.y,first=blockIdx.x*GROUP;
++    for(int j=threadIdx.x;j<CI*H*H;j+=blockDim.x) {
++        float v=x[a*CI*H*H+j];
++        input[j]=NORMALIZE?(v-.1307f)/.3081f:v;
++    }
++    for(int j=threadIdx.x;j<GROUP*CI*25;j+=blockDim.x)
++        filters[j]=w[first*CI*25+j];
++    __syncthreads();
++    for(int q=threadIdx.x;q<GROUP*P*P;q+=blockDim.x) {
++        int channel=q/(P*P),o=first+channel,u=q/P%P,v=q%P;
++        float z0=b[o],z1=z0,z2=z0,z3=z0;
++        #pragma unroll
++        for(int c=0;c<CI;++c) {
++            #pragma unroll
++            for(int r=0;r<5;++r) {
++                #pragma unroll
++                for(int t=0;t<5;++t) {
++                    int j=(c*H+2*u+r)*H+2*v+t;
++                    float f=filters[(channel*CI+c)*25+r*5+t];
++                    z0+=input[j]*f; z1+=input[j+1]*f;
++                    z2+=input[j+H]*f; z3+=input[j+H+1]*f;
++                }
++            }
++        }
++        y[((a*CO+o)*P+u)*P+v]=fmaxf(0.f,fmaxf(fmaxf(z0,z1),fmaxf(z2,z3)));
++    }
++}
++template<int IN,int OUT,bool RELU>
++__global__ void tiled_dense(const float* __restrict__ x,const float* __restrict__ w,
++                            const float* __restrict__ b,float* __restrict__ y,int n) {
++    // Padding avoids shared-memory bank conflicts when reading filter columns.
++    __shared__ float aa[16][17],bb[16][17];
++    int tx=threadIdx.x,ty=threadIdx.y,a=blockIdx.y*16+ty,o=blockIdx.x*16+tx;
++    float z=o<OUT?b[o]:0.f;
++    #pragma unroll 1
++    for(int base=0;base<IN;base+=16) {
++        aa[ty][tx]=a<n && base+tx<IN?x[a*IN+base+tx]:0.f;
++        int filter=blockIdx.x*16+ty;
++        bb[ty][tx]=filter<OUT && base+tx<IN?w[filter*IN+base+tx]:0.f;
++        __syncthreads();
++        #pragma unroll
++        for(int j=0;j<16;++j) z+=aa[ty][j]*bb[tx][j];
++        __syncthreads();
++    }
++    if(a<n && o<OUT) y[a*OUT+o]=RELU?fmaxf(z,0.f):z;
++}
++__global__ void inference_argmax(const float* z,int* pred,int n) {
++    int a=blockIdx.x*blockDim.x+threadIdx.x;
++    if(a>=n) return;
++    float mx=z[a*10]; int best=0;
++    #pragma unroll
++    for(int j=1;j<10;++j) if(z[a*10+j]>mx) { mx=z[a*10+j]; best=j; }
++    pred[a]=best;
++}
++struct InferenceNet {
++    Device<float> w,raw,x,c1,p1,c2,p2,f1,z;
++    Device<int> pred;
++    explicit InferenceNet(int b):w(20522),raw(b*784),x(b*784),c1(b*4608),p1(b*1152),
++        c2(b*1024),p2(b*256),f1(b*64),z(b*10),pred(b) {}
++    void forward(int n,const std::string& backend,cudaStream_t stream=0) {
++        if(backend=="fused") {
++            fused_conv_pool<1,28,8,1,true><<<dim3(8,n),128,0,stream>>>(raw.p,w.p,w.p+200,p1.p); LAUNCH();
++            fused_conv_pool<8,12,16,4,false><<<dim3(4,n),64,0,stream>>>(p1.p,w.p+208,w.p+3408,p2.p); LAUNCH();
++        } else {
++            normalize<<<blocks(n*784),T,0,stream>>>(raw.p,x.p,n*784); LAUNCH();
++            if(backend=="lean") {
++                conv_f<<<blocks(n*4608),T,0,stream>>>(x.p,w.p,w.p+200,c1.p,n,1,28,8,5); LAUNCH();
++            } else {
++                fixed_conv<1,28,8><<<blocks(n*4608),T,0,stream>>>(x.p,w.p,w.p+200,c1.p,n); LAUNCH();
++            }
++            inference_pool<8,24><<<blocks(n*1152),T,0,stream>>>(c1.p,p1.p,n); LAUNCH();
++            if(backend=="lean") {
++                conv_f<<<blocks(n*1024),T,0,stream>>>(p1.p,w.p+208,w.p+3408,c2.p,n,8,12,16,5); LAUNCH();
++            } else {
++                fixed_conv<8,12,16><<<blocks(n*1024),T,0,stream>>>(p1.p,w.p+208,w.p+3408,c2.p,n); LAUNCH();
++            }
++            inference_pool<16,8><<<blocks(n*256),T,0,stream>>>(c2.p,p2.p,n); LAUNCH();
++        }
++        if(backend=="lean") {
++            dense_f<<<blocks(n*64),T,0,stream>>>(p2.p,w.p+3424,w.p+19808,f1.p,n,256,64,true); LAUNCH();
++            dense_f<<<blocks(n*10),T,0,stream>>>(f1.p,w.p+19872,w.p+20512,z.p,n,64,10,false); LAUNCH();
++        } else {
++            tiled_dense<256,64,true><<<dim3(4,(n+15)/16),dim3(16,16),0,stream>>>(p2.p,w.p+3424,w.p+19808,f1.p,n); LAUNCH();
++            tiled_dense<64,10,false><<<dim3(1,(n+15)/16),dim3(16,16),0,stream>>>(f1.p,w.p+19872,w.p+20512,z.p,n); LAUNCH();
++        }
++        inference_argmax<<<blocks(n),T,0,stream>>>(z.p,pred.p,n); LAUNCH();
++    }
++};
++template<class V> struct Pinned {
++    V* p=nullptr;
++    explicit Pinned(size_t n) { CUDA(cudaMallocHost(reinterpret_cast<void**>(&p),n*sizeof(V))); }
++    ~Pinned() { if(p) cudaFreeHost(p); }
++    Pinned(const Pinned&)=delete;
++    Pinned& operator=(const Pinned&)=delete;
++};
++struct InferenceStream {
++    cudaStream_t stream;
++    InferenceStream() { CUDA(cudaStreamCreateWithFlags(&stream,cudaStreamNonBlocking)); }
++    ~InferenceStream() { cudaStreamSynchronize(stream); cudaStreamDestroy(stream); }
++};
+diff --git a/codex_work/phase1_dense_argmax/baseline/inference_config.h b/codex_work/phase1_dense_argmax/baseline/inference_config.h
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/baseline/inference_config.h
+@@ -0,0 +1,4 @@
++#pragma once
++// Conservative default. scripts/finalize.py changes these only after real H20 checks.
++#define CNN_DEFAULT_BACKEND "v0"
++#define CNN_DEFAULT_INFER_BATCH 512
+diff --git a/codex_work/phase1_dense_argmax/baseline/tests/cuda_checks.h b/codex_work/phase1_dense_argmax/baseline/tests/cuda_checks.h
+new file mode 100644
+--- /dev/null
++++ b/codex_work/phase1_dense_argmax/baseline/tests/cuda_checks.h
+@@ -0,0 +1,127 @@
++// CPU reference and GPU numerical tests; invoked by CTest on a CUDA machine.
++std::vector<float> cpu_conv(const std::vector<float>& x,const std::vector<float>& w,
++    const std::vector<float>& b,int n,int ci,int h,int co) {
++    int s=h-4; std::vector<float> y(n*co*s*s);
++    for(int a=0;a<n;++a) for(int o=0;o<co;++o) for(int u=0;u<s;++u) for(int v=0;v<s;++v) {
++        float z=b[o];
++        for(int c=0;c<ci;++c) for(int r=0;r<5;++r) for(int t=0;t<5;++t)
++            z+=x[((a*ci+c)*h+u+r)*h+v+t]*w[((o*ci+c)*5+r)*5+t];
++        y[((a*co+o)*s+u)*s+v]=std::max(0.f,z);
++    } return y;
++}
++std::vector<float> cpu_pool(const std::vector<float>& x,int n,int c,int h) {
++    int s=h/2; std::vector<float> y(n*c*s*s);
++    for(int a=0;a<n*c;++a) for(int u=0;u<s;++u) for(int v=0;v<s;++v) {
++        float z=-std::numeric_limits<float>::infinity();
++        for(int r=0;r<2;++r) for(int t=0;t<2;++t) z=std::max(z,x[a*h*h+(2*u+r)*h+2*v+t]);
++        y[a*s*s+u*s+v]=z;
++    } return y;
++}
++std::vector<float> cpu_dense(const std::vector<float>& x,const std::vector<float>& w,
++    const std::vector<float>& b,int n,int in,int out,bool relu) {
++    std::vector<float> y(n*out);
++    for(int a=0;a<n;++a) for(int o=0;o<out;++o) {
++        float z=b[o]; for(int j=0;j<in;++j) z+=x[a*in+j]*w[o*in+j];
++        y[a*out+o]=relu?std::max(0.f,z):z;
++    } return y;
++}
++void close_arrays(const std::vector<float>& a,const std::vector<float>& b,const char* name) {
++    require(a.size()==b.size(),"reference size mismatch");
++    double worst=0;
++    for(size_t i=0;i<a.size();++i) {
++        double err=std::abs(a[i]-b[i])/(1+std::abs(b[i]));
++        require(std::isfinite(err) && err<2e-4,std::string("CPU/GPU mismatch: ")+name);
++        worst=std::max(worst,err);
++    }
++    std::cerr<<name<<" worst_scaled_error="<<worst<<"\n";
++}
++double test_loss(Net& net,int n) {
++    net.forward(n); net.objective(n,true);
++    auto v=net.loss.get(n); return std::accumulate(v.begin(),v.end(),0.0)/n;
++}
++void inference_checks() {
++    for(int n:{1,3,17,129}) {
++        Net ref(n,123); std::mt19937 rng(17); std::uniform_real_distribution<float> d(0,1);
++        std::vector<float> input(n*784); for(float& x:input) x=d(rng);
++        // Include constant inputs and ReLU/max-pool ties as well as random images.
++        std::fill_n(input.begin(),784,0.f);
++        if(n>1) std::fill_n(input.begin()+784,784,1.f);
++        ref.raw.put(input); ref.forward(n); ref.objective(n,false);
++        auto expected=ref.z.get(n*10); auto preds=ref.pred.get(n);
++        InferenceNet fast(n); fast.w.put(weights(ref)); fast.raw.put(input);
++        for(const char* backend:{"lean","specialized","fused"}) {
++            fast.forward(n,backend); CUDA(cudaDeviceSynchronize());
++            close_arrays(fast.p1.get(n*1152),ref.p1.get(n*1152),backend);
++            close_arrays(fast.p2.get(n*256),ref.p2.get(n*256),backend);
++            close_arrays(fast.z.get(n*10),expected,backend);
++            require(fast.pred.get(n)==preds,"candidate predictions differ from reference");
++        }
++    }
++    std::cerr<<"inference candidate checks passed for N=1,3,17,129\n";
++}
++void self_test() {
++    inference_checks();
++    constexpr int n=3; Net net(n,123);
++    std::mt19937 random(4); std::uniform_real_distribution<float> d(0,1);
++    std::vector<float> input(n*784); for(float& x:input) x=d(random);
++    std::vector<int> labels={2,5,8}; net.raw.put(input); net.labels.put(labels); net.forward(n);
++    auto x=input; for(float& v:x) v=(v-.1307f)/.3081f;
++    close_arrays(net.x.get(n*784),x,"normalize");
++    auto c1=cpu_conv(x,net.cw1.w.get(200),net.cb1.w.get(8),n,1,28,8);
++    close_arrays(net.c1.get(c1.size()),c1,"conv1+relu");
++    auto p1=cpu_pool(c1,n,8,24); close_arrays(net.p1.get(p1.size()),p1,"pool1");
++    auto c2=cpu_conv(p1,net.cw2.w.get(3200),net.cb2.w.get(16),n,8,12,16);
++    close_arrays(net.c2.get(c2.size()),c2,"conv2+relu");
++    auto p2=cpu_pool(c2,n,16,8); close_arrays(net.p2.get(p2.size()),p2,"pool2");
++    auto f1=cpu_dense(p2,net.fw1.w.get(16384),net.fb1.w.get(64),n,256,64,true);
++    close_arrays(net.f1.get(f1.size()),f1,"dense1+relu");
++    auto z=cpu_dense(f1,net.fw2.w.get(640),net.fb2.w.get(10),n,64,10,false);
++    close_arrays(net.z.get(z.size()),z,"logits");
++    net.objective(n,true); auto gpu_losses=net.loss.get(n);
++    for(int a=0;a<n;++a) {
++        double mx=*std::max_element(z.begin()+a*10,z.begin()+(a+1)*10),sum=0;
++        for(int j=0;j<10;++j) sum+=std::exp(double(z[a*10+j])-mx);
++        require(std::abs(gpu_losses[a]-(mx-z[a*10+labels[a]]+std::log(sum)))<1e-4,"cross entropy mismatch");
++    }
++    net.backward(n);
++    // Central differences at the largest nonzero gradient per tensor.
++    // ReLU/max-pool are piecewise smooth; two epsilons reduce kink sensitivity.
++    for(auto p:net.params) {
++        auto g=p->g.get(p->count),w=p->w.get(p->count);
++        for(float a:g) require(std::isfinite(a),"nonfinite gradient");
++        int i=std::max_element(g.begin(),g.end(),[](float a,float b){return std::abs(a)<std::abs(b);})-g.begin();
++        require(std::abs(g[i])>1e-7,"unexpected all-zero tensor gradient");
++        double best=1e9,num=0;
++        for(float eps:{1e-3f,2e-4f}) {
++            float orig=w[i]; w[i]=orig+eps; p->w.put(w); double hi=test_loss(net,n);
++            w[i]=orig-eps; p->w.put(w); double lo=test_loss(net,n);
++            w[i]=orig; p->w.put(w); double v=(hi-lo)/(2*eps);
++            double error=std::abs(v-g[i])/(.01+std::abs(v)+std::abs(g[i]));
++            if(error<best) { best=error; num=v; }
++        }
++        std::cerr<<"gradient tensor_size="<<p->count<<" analytic="<<g[i]<<" numerical="<<num<<" scaled_error="<<best<<"\n";
++        require(best<.04,"finite difference gradient check failed");
++    }
++    // Force extreme logits to verify stable cross entropy (no exp overflow).
++    std::vector<float> extreme(n*10,-1000); for(int a=0;a<n;++a) extreme[a*10+a]=1000;
++    net.z.put(extreme); net.objective(n,true);
++    for(float a:net.loss.get(n)) require(std::isfinite(a),"unstable softmax");
++    auto dir=fs::temp_directory_path()/("mnist-cuda-test-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
++    try {
++        net.forward(n); auto before=net.z.get(n*10); save(net,dir);
++        Net other(n,9); load(other,dir); other.raw.put(input); other.forward(n);
++        require(before==other.z.get(n*10),"model round trip changed logits");
++        // Same sample must have identical logits alone and in a batch.
++        Net single(1); load(single,dir); single.raw.put(std::vector<float>(input.begin(),input.begin()+784)); single.forward(1);
++        close_arrays(single.z.get(10),std::vector<float>(before.begin(),before.begin()+10),"batch partition");
++        // Actual Adam training must lower loss on a fixed small batch.
++        double initial=test_loss(net,n);
++        for(int j=0;j<60;++j) { net.forward(n); net.objective(n,true); net.backward(n); net.update(.001f); }
++        double final=test_loss(net,n);
++        std::cerr<<"tiny overfit initial="<<initial<<" final="<<final<<"\n";
++        require(std::isfinite(final) && final<initial*.25,"tiny training did not reduce loss");
++        fs::remove_all(dir);
++    } catch(...) { fs::remove_all(dir); throw; }
++    CUDA(cudaDeviceSynchronize());
++    std::cerr<<"all CUDA numerical tests passed\n";
++}

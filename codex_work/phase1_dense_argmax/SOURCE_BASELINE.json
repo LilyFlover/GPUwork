@@ -1,0 +1,31 @@
+{
+  "source_commit": "730a881",
+  "baseline_files": {
+    "main.cu": "d548c7123c34a129ba35f2fc8c64c35dcbf9a315296f5c4f9a6700f9f6d2a540",
+    "optimized_infer.cuh": "fd6b30479b610cba204c4636802956f5658f9f2861d9f4df5a8df9f2be41c103",
+    "inference_config.h": "158e95c22a9867ac26faf5c296da8852310007debd7c0d968b0b69be4ba340ff",
+    "tests/cuda_checks.h": "00ff08200734288fb081ec25c964021b8c0cd83b9d3016a24e55d9c007dc2ff9"
+  },
+  "protected_root_files": {
+    "main.cu": "d548c7123c34a129ba35f2fc8c64c35dcbf9a315296f5c4f9a6700f9f6d2a540",
+    "optimized_infer.cuh": "fd6b30479b610cba204c4636802956f5658f9f2861d9f4df5a8df9f2be41c103",
+    "inference_config.h": "158e95c22a9867ac26faf5c296da8852310007debd7c0d968b0b69be4ba340ff",
+    "CMakeLists.txt": "fb804471c032064155362e5f3661c492111bbf53f19b47a6d09d11d1490362d0"
+  },
+  "assets": {
+    "model/model.bin": "91d6e6b88f1c7140bcfe97ca86316d9b4920e73361b82d6712227b6ce7d22fd9",
+    "data/test_labels.i32": "52aa149c856ca033d02e1d2e5cc61033b4c56ed4a56f0edc328206a178c42126",
+    "data/manifest.json": "ff4b4554faf294ec2a0caf25d882c693c4ef1580ae0a81576e397aa83f583214",
+    "data/test_images.f32": "bc9f8f501f39b3ca61f899a2f402edf2024bde012b73223431b6bd735e47a165"
+  },
+  "expected_prediction_sha256": "24a4787563c3b9898ee813f135702a688b61216eb67d7960a4bdc92e15363688",
+  "historical_executable_sha256": "c07d3edb78373b735446581e310fa2d816bcec4de24ff7b8116329550eb9f337",
+  "N": 10000,
+  "C": 1,
+  "H": 28,
+  "W": 28,
+  "K": 10,
+  "backend": "fused",
+  "batch": 1024,
+  "inner_warmup_samples": 512
+}
