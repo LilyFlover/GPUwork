@@ -1,0 +1,18 @@
+{
+  "base_commit": "8ae09e60c9aee7884bc70f2d7fda194a57e11f9d",
+  "verified_commit": "c457dfd858a614b1080e74872bf6807ae8295de0",
+  "source_file_count": 27,
+  "zip_size": 83185,
+  "zip_sha256": "af408ae1e03a25c6fa00d6d0ed7b272f051c15a474a7a1325c4e651fd6fcb7ea",
+  "source_zip_byte_identical_to_base_with_new_packager": true,
+  "inventory_included": true,
+  "tools_excluded": true,
+  "protected_core_sha256": {
+    "main.cu": "d548c7123c34a129ba35f2fc8c64c35dcbf9a315296f5c4f9a6700f9f6d2a540",
+    "optimized_infer.cuh": "fd6b30479b610cba204c4636802956f5658f9f2861d9f4df5a8df9f2be41c103",
+    "inference_config.h": "158e95c22a9867ac26faf5c296da8852310007debd7c0d968b0b69be4ba340ff",
+    "CMakeLists.txt": "fb804471c032064155362e5f3661c492111bbf53f19b47a6d09d11d1490362d0",
+    "v0/main.cu": "ffd7b6dc74c7202fe13ae05a1791958040a45dbf4eea22a2c37558138d55f1ae"
+  },
+  "original_script_backup_sha256": "9a20d99d8d87972a3d33939a0e70be2d65add2d06d488bdef5d8e026d9c88c99"
+}

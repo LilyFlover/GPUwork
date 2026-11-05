@@ -24,6 +24,10 @@ HERE = Path(__file__).resolve().parent
 class NoNetworkRunner(sync.Runner):
     def run(self, command, **kwargs):
         if command[0] == 'git':
+            # Fixtures must not run a user's global filters/hooks/fsmonitor or
+            # consult their personal Git configuration.
+            kwargs['env'] = dict(kwargs.get('env') or os.environ,
+                                 GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
             if command[1:2] != ['-C']:
                 raise AssertionError('Network Git command forbidden in tests')
             if command[3:5] == ['fetch', 'origin']:
@@ -78,7 +82,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.git('rev-parse', 'HEAD^{tree}'), self.original_tree)
 
     def git(self, *args):
-        return subprocess.check_output(['git', '-C', str(self.repo), *args], stderr=subprocess.DEVNULL)
+        return subprocess.check_output(['git', '-C', str(self.repo), *args], stderr=subprocess.DEVNULL,
+                                       env=dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1'))
 
     def save_config(self):
         self.config_path.write_text(json.dumps(self.config), encoding='utf-8')
