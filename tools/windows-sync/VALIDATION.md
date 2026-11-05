@@ -43,3 +43,35 @@ Ubuntu 测试使用只读挂载的工具源码和临时容器，Python 版本与
 5. H20 CUDA 正确性、准确率、性能。本次没有修改其源码，也没有生成新的 GPU 结论。
 
 Windows 本地验收步骤和明确不会访问 H20 的测试命令见 README.md。不要把未安装 PowerShell 时跳过的 wrapper 测试计作通过；不要把残留 running 或 failed 状态当成完成。
+
+## 2026-11-06：测试代码 UTF-8 / GBK 兼容性修复
+
+Windows 11 / Python 3.11.2 / GBK 的用户反馈定位到 `test_sync.py` 隐式默认编码读取 manifest。生产 `exclusive_json()` 已明确写 UTF-8，本轮不修改 `gpu-sync.ps1`、`sync.py`、`remote.py` 或传输协议。
+
+- `test_sync.py` 的全部文本文件读取显式指定 `encoding='utf-8'`，包括 manifest、STATUS、事件和 helper 源码。
+- 审核其余测试：fake_transport 的文本文件读写原已指定 UTF-8；test_remote、test_wrapper 的 bytes 编解码也补齐显式 UTF-8。bytes 编解码原本默认 UTF-8，不是本次 GBK 根因。
+- 保留 `tests/中文.txt` 的生成及非 ASCII 路径断言，未使用 ASCII 转义替换测试或修改 manifest 格式。
+- 新增 `tests/run_gbk_tests.py`：仅在测试进程中将未指定编码的文本文件 I/O 默认改为 GBK，运行原完整测试集。显式 UTF-8 不变，子进程保持原环境；不修改 HOME、系统 locale、终端代码页或生产程序。
+
+本轮实际检查：
+
+| 环境/检查 | 结果 |
+|---|---|
+| 修复前，Python 3.12.14 / Linux，GBK 默认文件 I/O 模拟 | 原第125行重现 UnicodeDecodeError；目标1项测试的0/1/255三个子案例均失败，符合用户反馈 |
+| 修复后，Python 3.11.17 / Linux / PowerShell 7.4.19，正常完整测试 | 39/39 通过，10.905秒 |
+| 修复后，同一 Python 3.11.17，GBK 默认文件 I/O 模拟完整测试 | 39/39 通过，10.994秒 |
+| 测试目录文本 I/O 审核 | Path.read_text/write_text 和文件 open 均显式 UTF-8；二进制读写不受默认文本编码影响 |
+| 生产实现及 CUDA 源码 diff | 无变化 |
+
+测试输出（失败复现日志仅去除行末空白，堆栈与结果未改）：`tests/records/utf8-fix-before-gbk.txt`（预期失败复现）、`utf8-fix-python311.txt`、`utf8-fix-gbk-python311.txt`。
+
+**这不是 Windows 本机实测，也不是 Windows Python 3.11.2 的通过记录。** GBK 模拟覆盖本次默认文本文件解码问题，不模拟 Windows 文件系统、OpenSSH、控制台或子进程默认编码。Windows 本地仍需在原 GBK 环境执行，不必设置 PYTHONUTF8 或更改系统编码：
+
+```powershell
+git switch chore/add-gpu-sync-tool
+git pull --ff-only
+py -3.11 -B -m unittest discover -s tools/windows-sync/tests -v
+py -3.11 -B tools/windows-sync/tests/run_gbk_tests.py
+```
+
+上述命令仅运行合成 fixture，不连接 H20。未安装 PowerShell 或 Windows 上不适用的 Linux 路径测试会明确 skip，不应计作通过。

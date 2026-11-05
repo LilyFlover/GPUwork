@@ -70,7 +70,7 @@ class WorkflowTests(unittest.TestCase):
             path.write_bytes(('fixture ' + name + '\n').encode('utf-8'))
         self.git('add', '.')
         self.git('commit', '-m', 'synthetic source fixture')
-        self.commit = self.git('rev-parse', 'HEAD').decode().strip()
+        self.commit = self.git('rev-parse', 'HEAD').decode('utf-8').strip()
         self.git('remote', 'add', 'origin', 'https://github.com/LilyFlover/GPUwork.git')
         self.git('update-ref', 'refs/remotes/origin/test', self.commit)
         self.git('config', 'branch.test.remote', 'origin')
@@ -101,7 +101,7 @@ class WorkflowTests(unittest.TestCase):
     def assert_failed(self, engine):
         with self.assertRaises(Exception):
             engine.execute()
-        status = json.loads((engine.op / 'STATUS.json').read_text())
+        status = json.loads((engine.op / 'STATUS.json').read_text(encoding='utf-8'))
         self.assertEqual(status['state'], 'failed')
         self.assertFalse((engine.op / 'REMOTE_COMPLETE.json').exists())
         return status
@@ -122,7 +122,7 @@ class WorkflowTests(unittest.TestCase):
                 state = e.execute()
                 self.assertEqual(state['state'], 'complete')
                 self.assertEqual(state['warnings'], 0 if code == 0 else 2)
-                manifest = json.loads((e.op / 'manifest.json').read_text())
+                manifest = json.loads((e.op / 'manifest.json').read_text(encoding='utf-8'))
                 paths = {x['path'] for x in manifest['files']}
                 self.assertIn(remote.INVENTORY, paths)
                 self.assertIn('tests/中文.txt', paths)
@@ -131,7 +131,7 @@ class WorkflowTests(unittest.TestCase):
                 gpu_op = self.gpu / 'fixture/staging' / e.op_id
                 self.assertTrue((gpu_op / 'COMPLETE.json').exists())
                 self.assertEqual(remote.file_info(gpu_op / 'manifest.json'), remote.file_info(e.op / 'manifest.json'))
-                events = (e.op / 'events.jsonl').read_text()
+                events = (e.op / 'events.jsonl').read_text(encoding='utf-8')
                 self.assertNotIn('SYNTHETIC_SECRET', events)
                 self.assertIn('"kind": "ssh_probe_upload"', events)
 
@@ -163,7 +163,7 @@ class WorkflowTests(unittest.TestCase):
         self.save_config()
         e = self.engine()
         self.assert_failed(e)
-        self.assertNotIn('SYNTHETIC_SECRET', (e.op / 'events.jsonl').read_text())
+        self.assertNotIn('SYNTHETIC_SECRET', (e.op / 'events.jsonl').read_text(encoding='utf-8'))
 
     def test_disconnect_after_remote_finish_never_reports_local_success(self):
         self.config.update(disconnect_after='finish')
@@ -184,7 +184,7 @@ class WorkflowTests(unittest.TestCase):
         state = e.execute()
         self.assertEqual(state['state'], 'complete')
         self.assertEqual(state['warnings'], 2)
-        self.assertIn('"timed_out": true', (e.op / 'events.jsonl').read_text())
+        self.assertIn('"timed_out": true', (e.op / 'events.jsonl').read_text(encoding='utf-8'))
 
     def test_pull_zero_and_nonzero_complete(self):
         result = self.result_zip()
@@ -233,7 +233,8 @@ class WorkflowTests(unittest.TestCase):
     def test_concurrent_remote_reservation_has_one_winner(self):
         request = {'action': 'setup', 'project': '/fixture/project', 'staging': '/fixture/staging',
                    'operation_id': 'op-concurrent-0123456789', 'request_id': 'fixture'}
-        payload = json.dumps({'request': request, 'helper': (HERE.parent / 'remote.py').read_text()}).encode()
+        payload = json.dumps({'request': request, 'helper': (
+            HERE.parent / 'remote.py').read_text(encoding='utf-8')}).encode('utf-8')
         command = [sys.executable, str(HERE / 'fake_transport.py'), 'ssh', str(self.config_path)]
         processes = [subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                       stderr=subprocess.PIPE) for _ in range(2)]
@@ -329,7 +330,7 @@ class WorkflowTests(unittest.TestCase):
         with mock.patch.object(e, 'upload', side_effect=KeyboardInterrupt):
             with self.assertRaises(KeyboardInterrupt):
                 e.execute()
-        self.assertEqual(json.loads((e.op / 'STATUS.json').read_text())['state'], 'interrupted')
+        self.assertEqual(json.loads((e.op / 'STATUS.json').read_text(encoding='utf-8'))['state'], 'interrupted')
         self.assertTrue((e.op / 'source.zip').exists())
 
 

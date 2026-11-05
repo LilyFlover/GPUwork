@@ -19,7 +19,7 @@ import remote
 
 
 def source_bundle(directory, op_id='op-fixture-0123456789', extras=None):
-    contents = {name: ('fixture:' + name + '\n').encode() for name in remote.REQUIRED}
+    contents = {name: ('fixture:' + name + '\n').encode('utf-8') for name in remote.REQUIRED}
     contents.update(extras or {})
     archive = Path(directory) / 'fixture.zip'
     with zipfile.ZipFile(archive, 'x') as z:

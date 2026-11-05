@@ -43,7 +43,7 @@ class WrapperTests(unittest.TestCase):
             with self.subTest(shell=shell):
                 result = self.invoke(shell, '-SshConfig', 'nonexistent config with spaces',
                                      '-GpuIdentityFile', 'nonexistent identity with spaces')
-                self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))
+                self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', errors='replace'))
                 record = json.loads(result.stdout.decode('utf-8-sig'))
                 self.assertTrue(record['repository_present'])
                 self.assertFalse(record['remote_checked'])
@@ -69,7 +69,7 @@ class WrapperTests(unittest.TestCase):
             env = dict(os.environ, GPU_SYNC_PARSE_FILE=str(TOOL / 'gpu-sync.ps1'))
             result = subprocess.run([shell, '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', command],
                                     env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
-            self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))
+            self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', errors='replace'))
 
 
 if __name__ == '__main__':

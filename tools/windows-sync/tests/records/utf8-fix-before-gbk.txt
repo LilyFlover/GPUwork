@@ -1,0 +1,46 @@
+GBK default text-file I/O emulation; this is not a Windows runtime test.
+test_push_zero_and_nonzero_complete_and_manifest_independent_proof (test_sync.WorkflowTests.test_push_zero_and_nonzero_complete_and_manifest_independent_proof) ...
+  test_push_zero_and_nonzero_complete_and_manifest_independent_proof (test_sync.WorkflowTests.test_push_zero_and_nonzero_complete_and_manifest_independent_proof) (code=0) ... ERROR
+  test_push_zero_and_nonzero_complete_and_manifest_independent_proof (test_sync.WorkflowTests.test_push_zero_and_nonzero_complete_and_manifest_independent_proof) (code=1) ... ERROR
+  test_push_zero_and_nonzero_complete_and_manifest_independent_proof (test_sync.WorkflowTests.test_push_zero_and_nonzero_complete_and_manifest_independent_proof) (code=255) ... ERROR
+
+======================================================================
+ERROR: test_push_zero_and_nonzero_complete_and_manifest_independent_proof (test_sync.WorkflowTests.test_push_zero_and_nonzero_complete_and_manifest_independent_proof) (code=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/GPUwork/tools/windows-sync/tests/test_sync.py", line 125, in test_push_zero_and_nonzero_complete_and_manifest_independent_proof
+    manifest = json.loads((e.op / 'manifest.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xad in position 1053: illegal multibyte sequence
+
+======================================================================
+ERROR: test_push_zero_and_nonzero_complete_and_manifest_independent_proof (test_sync.WorkflowTests.test_push_zero_and_nonzero_complete_and_manifest_independent_proof) (code=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/GPUwork/tools/windows-sync/tests/test_sync.py", line 125, in test_push_zero_and_nonzero_complete_and_manifest_independent_proof
+    manifest = json.loads((e.op / 'manifest.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xad in position 1053: illegal multibyte sequence
+
+======================================================================
+ERROR: test_push_zero_and_nonzero_complete_and_manifest_independent_proof (test_sync.WorkflowTests.test_push_zero_and_nonzero_complete_and_manifest_independent_proof) (code=255)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/GPUwork/tools/windows-sync/tests/test_sync.py", line 125, in test_push_zero_and_nonzero_complete_and_manifest_independent_proof
+    manifest = json.loads((e.op / 'manifest.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xad in position 1053: illegal multibyte sequence
+
+----------------------------------------------------------------------
+Ran 1 test in 1.436s
+
+FAILED (errors=3)

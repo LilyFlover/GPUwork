@@ -1,0 +1,45 @@
+GBK default text-file I/O emulation; this is not a Windows runtime test.
+test_exclusive_reservation_and_no_clobber (test_remote.RealPathGuards.test_exclusive_reservation_and_no_clobber) ... ok
+test_failed_preflight_preserves_files_without_extraction (test_remote.RealPathGuards.test_failed_preflight_preserves_files_without_extraction) ... ok
+test_finish_validates_then_completes_and_rejects_repeat (test_remote.RealPathGuards.test_finish_validates_then_completes_and_rejects_repeat) ... ok
+test_fixed_original_protection_survives_project_override (test_remote.RealPathGuards.test_fixed_original_protection_survives_project_override) ... ok
+test_staging_symlink_into_project_rejected (test_remote.RealPathGuards.test_staging_symlink_into_project_rejected) ... ok
+test_trailing_slash_dot_and_double_slash_cannot_bypass (test_remote.RealPathGuards.test_trailing_slash_dot_and_double_slash_cannot_bypass) ... ok
+test_complete_source_manifest (test_remote.ZipGuards.test_complete_source_manifest) ... ok
+test_crc_reads_payload_not_just_directory (test_remote.ZipGuards.test_crc_reads_payload_not_just_directory) ... ok
+test_duplicate_and_case_collision (test_remote.ZipGuards.test_duplicate_and_case_collision) ... ok
+test_exact_inventory_rule_excludes_tools_and_arbitrary_tsv (test_remote.ZipGuards.test_exact_inventory_rule_excludes_tools_and_arbitrary_tsv) ... ok
+test_missing_required_and_limits (test_remote.ZipGuards.test_missing_required_and_limits) ... ok
+test_parent_file_collision (test_remote.ZipGuards.test_parent_file_collision) ... ok
+test_path_traversal_and_windows_aliases (test_remote.ZipGuards.test_path_traversal_and_windows_aliases) ... ok
+test_result_directory_entries_supported (test_remote.ZipGuards.test_result_directory_entries_supported) ... ok
+test_same_count_different_path_or_hash_rejected (test_remote.ZipGuards.test_same_count_different_path_or_hash_rejected) ... ok
+test_symlink_zip_entry (test_remote.ZipGuards.test_symlink_zip_entry) ... ok
+test_archive_and_corrupt_archive_preservation (test_sync.WorkflowTests.test_archive_and_corrupt_archive_preservation) ... ok
+test_concurrent_remote_reservation_has_one_winner (test_sync.WorkflowTests.test_concurrent_remote_reservation_has_one_winner) ... ok
+test_default_paths_and_separate_identities_without_home_change (test_sync.WorkflowTests.test_default_paths_and_separate_identities_without_home_change) ... ok
+test_dirty_detached_and_wrong_upstream_rejected (test_sync.WorkflowTests.test_dirty_detached_and_wrong_upstream_rejected) ... ok
+test_disconnect_after_remote_finish_never_reports_local_success (test_sync.WorkflowTests.test_disconnect_after_remote_finish_never_reports_local_success) ... ok
+test_git_blob_packaging_ignores_worktree_crlf (test_sync.WorkflowTests.test_git_blob_packaging_ignores_worktree_crlf) ... ok
+test_independent_ssh_failure_never_accepts_complete_scp (test_sync.WorkflowTests.test_independent_ssh_failure_never_accepts_complete_scp) ... ok
+test_interrupt_marks_incomplete_and_keeps_source (test_sync.WorkflowTests.test_interrupt_marks_incomplete_and_keeps_source) ... ok
+test_invalid_target_and_workspace_inside_repo (test_sync.WorkflowTests.test_invalid_target_and_workspace_inside_repo) ... ok
+test_local_output_symlink_cannot_redirect_into_repository (test_sync.WorkflowTests.test_local_output_symlink_cannot_redirect_into_repository) ... ok
+test_manifest_failure_retains_verified_zip (test_sync.WorkflowTests.test_manifest_failure_retains_verified_zip) ... ok
+test_pull_bad_transfers_for_both_exit_codes (test_sync.WorkflowTests.test_pull_bad_transfers_for_both_exit_codes) ... ok
+test_pull_source_changed_during_download (test_sync.WorkflowTests.test_pull_source_changed_during_download) ... ok
+test_pull_zero_and_nonzero_complete (test_sync.WorkflowTests.test_pull_zero_and_nonzero_complete) ... ok
+test_push_missing_truncated_wrong_hash_disconnect_for_both_exit_codes (test_sync.WorkflowTests.test_push_missing_truncated_wrong_hash_disconnect_for_both_exit_codes) ... ok
+test_push_zero_and_nonzero_complete_and_manifest_independent_proof (test_sync.WorkflowTests.test_push_zero_and_nonzero_complete_and_manifest_independent_proof) ... ok
+test_repeated_and_colliding_operation_ids_do_not_overwrite (test_sync.WorkflowTests.test_repeated_and_colliding_operation_ids_do_not_overwrite) ... ok
+test_response_request_id_mismatch_rejected (test_sync.WorkflowTests.test_response_request_id_mismatch_rejected) ... ok
+test_status_is_read_only_and_marks_stale_refs (test_sync.WorkflowTests.test_status_is_read_only_and_marks_stale_refs) ... ok
+test_timeout_after_full_copy_verified_but_logged (test_sync.WorkflowTests.test_timeout_after_full_copy_verified_but_logged) ... ok
+test_wrapper_argument_boundaries_unicode_and_status (test_wrapper.WrapperTests.test_wrapper_argument_boundaries_unicode_and_status) ... ok
+test_wrapper_parser_has_no_syntax_errors (test_wrapper.WrapperTests.test_wrapper_parser_has_no_syntax_errors) ... ok
+test_wrapper_propagates_engine_failure (test_wrapper.WrapperTests.test_wrapper_propagates_engine_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 10.994s
+
+OK
