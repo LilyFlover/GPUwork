@@ -233,6 +233,8 @@ def dispatch(req):
             destination.parent.mkdir(parents=True, exist_ok=True)
             with z.open(name) as src, destination.open('xb') as dst:
                 shutil.copyfileobj(src, dst)
+            # Preserve executable source scripts; never restore setuid/setgid.
+            os.chmod(destination, 0o755 if (z.getinfo(name).external_attr >> 16) & 0o100 else 0o644)
     actual = {}
     for path in stage.rglob('*'):
         require(not path.is_symlink(), 'extracted_link')
