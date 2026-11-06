@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "summary.json or partial_summary.json, when complete bytes can be persisted",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "phase", "status", "pilot_feasibility_status", "pilot_observation", "slow_state_observed", "ledger_counts", "valid_recorded_count", "complete_pair_count", "incomplete_pair_count", "warmups_in_statistics", "per_variant", "states_A_rows_B_columns", "both_fast", "both_slow", "A_only_slow", "B_only_slow", "middle_cells", "paired", "paired_distributions", "interpretation", "run_id", "build_manifest_sha256", "source_base_commit", "order_csv_sha256", "persistence"],
+  "properties": {
+    "schema_version": {"const": 1}, "phase": {"enum": ["pilot", "window1", "window2"]},
+    "status": {"enum": ["completed_awaiting_review", "failed_incomplete"]},
+    "pilot_feasibility_status": {"enum": [null, "feasibility_complete", "incomplete"]},
+    "pilot_observation": {"enum": [null, "observed_discrepancy", "no_obvious_discrepancy_observed_in_pilot", "incomplete_pilot_no_acceptance"]},
+    "slow_state_observed": {"type": "boolean"}, "warmups_in_statistics": {"const": false},
+    "ledger_counts": {"type": "object", "additionalProperties": false, "required": ["not_started", "started", "completed", "valid", "failed"], "properties": {"not_started": {"$ref": "run.schema.json#/$defs/integer"}, "started": {"$ref": "run.schema.json#/$defs/integer"}, "completed": {"$ref": "run.schema.json#/$defs/integer"}, "valid": {"$ref": "run.schema.json#/$defs/integer"}, "failed": {"$ref": "run.schema.json#/$defs/integer"}}},
+    "valid_recorded_count": {"type": "integer", "minimum": 0, "maximum": 202},
+    "complete_pair_count": {"type": "integer", "minimum": 0, "maximum": 101}, "incomplete_pair_count": {"type": "integer", "minimum": 0, "maximum": 101},
+    "per_variant": {"type": "object", "additionalProperties": false, "required": ["A", "B"], "properties": {"A": {"$ref": "#/$defs/variant"}, "B": {"$ref": "#/$defs/variant"}}},
+    "states_A_rows_B_columns": {"type": "object", "required": ["FF", "FM", "FS", "MF", "MM", "MS", "SF", "SM", "SS"], "propertyNames": {"pattern": "^[FMS]{2}$"}, "additionalProperties": {"$ref": "run.schema.json#/$defs/integer"}},
+    "both_fast": {"$ref": "run.schema.json#/$defs/integer"}, "both_slow": {"$ref": "run.schema.json#/$defs/integer"}, "A_only_slow": {"$ref": "run.schema.json#/$defs/integer"}, "B_only_slow": {"$ref": "run.schema.json#/$defs/integer"},
+    "middle_cells": {"type": "object", "required": ["FM", "MF", "MM", "MS", "SM"], "propertyNames": {"enum": ["FM", "MF", "MM", "MS", "SM"]}, "additionalProperties": {"$ref": "run.schema.json#/$defs/integer"}},
+    "paired": {"type": "array", "maxItems": 101, "items": {"$ref": "#/$defs/pair"}},
+    "paired_distributions": {"type": "object", "required": ["full_path_ms", "enqueue_ms", "completion_wait_ms", "process_ms"], "propertyNames": {"enum": ["full_path_ms", "enqueue_ms", "completion_wait_ms", "process_ms"]}, "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["B_minus_A", "B_over_A", "zero_denominator_count"], "properties": {"B_minus_A": {"$ref": "#/$defs/distribution"}, "B_over_A": {"$ref": "#/$defs/distribution"}, "zero_denominator_count": {"$ref": "run.schema.json#/$defs/integer"}}}},
+    "interpretation": {"const": "Feasibility/observations only. No causal cost, unbiasedness, historical-root-cause or next-phase approval."},
+    "run_id": {"type": "string", "minLength": 1}, "build_manifest_sha256": {"$ref": "run.schema.json#/$defs/hash"},
+    "source_base_commit": {"const": "94a604bd387207f9659aa915770a234b0def6510"}, "order_csv_sha256": {"$ref": "run.schema.json#/$defs/hash"},
+    "persistence": {"type": "object", "additionalProperties": false, "required": ["ledger_checkpoint", "errors_before_summary"], "properties": {"ledger_checkpoint": {"enum": ["written", "failed"]}, "errors_before_summary": {"type": "array", "items": {"$ref": "run.schema.json#/$defs/persistence_error"}}}}
+  },
+  "$defs": {
+    "distribution": {"oneOf": [
+      {"type": "object", "additionalProperties": false, "required": ["n"], "properties": {"n": {"const": 0}}},
+      {"type": "object", "additionalProperties": false, "required": ["n", "mean", "median", "sample_sd", "q1", "q3", "iqr", "p90", "p95", "min", "max", "quantile_method"], "properties": {"n": {"type": "integer", "minimum": 1}, "mean": {"type": "number"}, "median": {"type": "number"}, "sample_sd": {"type": ["number", "null"], "minimum": 0}, "q1": {"type": "number"}, "q3": {"type": "number"}, "iqr": {"type": "number", "minimum": 0}, "p90": {"type": "number"}, "p95": {"type": "number"}, "min": {"type": "number"}, "max": {"type": "number"}, "quantile_method": {"const": "nearest_rank"}}}
+    ]},
+    "variant": {"type": "object", "additionalProperties": false, "required": ["full_path_ms", "enqueue_ms", "completion_wait_ms", "process_ms", "full_path_states", "full_path_state_proportions"], "properties": {"full_path_ms": {"$ref": "#/$defs/distribution"}, "enqueue_ms": {"$ref": "#/$defs/distribution"}, "completion_wait_ms": {"$ref": "#/$defs/distribution"}, "process_ms": {"$ref": "#/$defs/distribution"}, "full_path_states": {"type": "object", "required": ["F", "M", "S"], "propertyNames": {"enum": ["F", "M", "S"]}, "additionalProperties": {"$ref": "run.schema.json#/$defs/integer"}}, "full_path_state_proportions": {"type": "object", "required": ["F", "M", "S"], "propertyNames": {"enum": ["F", "M", "S"]}, "additionalProperties": {"type": ["number", "null"], "minimum": 0, "maximum": 1}}}},
+    "pair": {
+      "type": "object", "additionalProperties": false,
+      "required": ["pair", "order", "state", "metrics", "process_sequence", "sequence_gaps_ms", "A_start_utc", "A_end_utc", "B_start_utc", "B_end_utc"],
+      "properties": {
+        "pair": {"type": "integer", "minimum": 1, "maximum": 101}, "order": {"enum": ["AB", "BA"]}, "state": {"enum": ["FF", "FM", "FS", "MF", "MM", "MS", "SF", "SM", "SS"]},
+        "metrics": {"type": "object", "required": ["full_path_ms", "enqueue_ms", "completion_wait_ms", "process_ms"], "propertyNames": {"enum": ["full_path_ms", "enqueue_ms", "completion_wait_ms", "process_ms"]}, "additionalProperties": {"$ref": "#/$defs/ratio"}},
+        "process_sequence": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "string", "pattern": "^p[0-9]{3}-(A|B)-(external_warmup|measurement)$"}},
+        "sequence_gaps_ms": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "run.schema.json#/$defs/duration"}},
+        "A_start_utc": {"$ref": "run.schema.json#/$defs/utc"}, "A_end_utc": {"$ref": "run.schema.json#/$defs/utc"}, "B_start_utc": {"$ref": "run.schema.json#/$defs/utc"}, "B_end_utc": {"$ref": "run.schema.json#/$defs/utc"}
+      }
+    },
+    "ratio": {"type": "object", "additionalProperties": false, "required": ["A", "B", "B_minus_A", "B_over_A", "ratio_status"], "properties": {"A": {"$ref": "run.schema.json#/$defs/duration"}, "B": {"$ref": "run.schema.json#/$defs/duration"}, "B_minus_A": {"type": "number"}, "B_over_A": {"type": ["number", "null"], "minimum": 0}, "ratio_status": {"enum": ["available", "zero_denominator"]}}, "if": {"properties": {"ratio_status": {"const": "zero_denominator"}}}, "then": {"properties": {"A": {"const": 0}, "B_over_A": {"type": "null"}}}, "else": {"properties": {"A": {"type": "number", "exclusiveMinimum": 0}, "B_over_A": {"type": "number"}}}}
+  },
+  "$comment": "Numeric equality, actual statistics, denominator counts, paired ordering and phase-specific count/hash bindings remain manual driver semantics. No JSON Schema execution/validation is claimed."
+}

@@ -41,7 +41,9 @@ PROTECTED = {
 }
 SOURCE_FILES = ('infer_diagnostic.cu', 'diagnostic_forward.cuh', 'CMakeLists.txt',
                 'protocol.py', 'run_diagnostic.py', 'capture_build_manifest.py',
-                'manifest.schema.json', 'run.schema.json', 'frozen/SHA256.json',
+                'manifest.schema.json', 'run.schema.json', 'ledger.schema.json',
+                'runtime.schema.json', 'history.schema.json', 'failure.schema.json',
+                'summary.schema.json', 'approval.schema.json', 'frozen/SHA256.json',
                 'frozen/main.cu', 'frozen/optimized_infer.cuh',
                 'frozen/inference_config.h', 'frozen/CMakeLists.txt')
 RAW_MD5 = {

@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:gpuwork:fused-diagnostic:1",
   "title": "Fused diagnostic build manifest (unresolved examples cannot pass runtime validation)",
   "type": "object",
   "required": ["schema_version", "kind", "status", "request_id", "source_base_commit", "implementation_commit", "source_review_reference", "diagnostic_sources", "build_directory", "toolchain", "toolchain_attestation", "build_evidence", "executables", "assets", "settings", "environment", "device", "device_status"],
@@ -27,7 +26,7 @@
     "executables": {"type": "object", "required": ["A", "B"], "properties": {"A": {"$ref": "#/$defs/file"}, "B": {"$ref": "#/$defs/file"}}, "additionalProperties": false},
     "assets": {"type": "object", "required": ["model", "images", "labels", "official_manifest"], "properties": {"model": {"$ref": "#/$defs/file"}, "images": {"$ref": "#/$defs/file"}, "labels": {"$ref": "#/$defs/file"}, "official_manifest": {"$ref": "#/$defs/file"}}, "additionalProperties": false},
     "settings": {"const": {"N": 10000, "batch": 512, "backend": "fused", "warmup_samples": 512}},
-    "environment": {"type": "object", "additionalProperties": {"$ref": "#/$defs/environment_item"}},
+    "environment": {"$ref": "run.schema.json#/$defs/environment"},
     "device": {"type": "null"}, "device_status": {"const": "unqueried_until_actual_infer"}
   },
   "$defs": {
@@ -35,5 +34,5 @@
     "file": {"type": "object", "required": ["path", "size", "sha256"], "additionalProperties": false, "properties": {"path": {"type": "string", "pattern": "^/"}, "size": {"type": "integer", "minimum": 0}, "sha256": {"$ref": "#/$defs/sha256"}}},
     "environment_item": {"type": "object", "required": ["state", "value"], "properties": {"state": {"enum": ["unset", "set_empty", "set"]}, "value": {"type": ["string", "null"]}}}
   },
-  "$comment": "Documentation schema only; protocol.py and run_diagnostic.py enforce file bytes, source set, approved profile, phase, runtime and ledger contracts without a third-party validator. Runtime record and ledger dictionaries are documented in README and typed/checked by the driver. No actual device/build/run evidence exists in this implementation task."
+  "$comment": "Local file-relative refs; no URN base. Driver manual fail-closed checks still enforce generated command spellings, source set, actual bytes and toolchain identity. Unresolved example templates are not successful captured artifacts. No validator, build or run was executed for these static corrections."
 }

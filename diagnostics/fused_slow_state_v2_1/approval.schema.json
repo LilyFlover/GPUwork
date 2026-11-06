@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resolved phase approval copied to approval.json; not proof of Owner identity",
+  "type": "object", "additionalProperties": false,
+  "required": ["status", "phase", "run_id", "review_reference", "build_manifest_sha256", "order_csv_sha256", "approved_environment", "expected_device", "optional_identity_policy", "pilot_relative_difference_threshold"],
+  "properties": {
+    "status": {"const": "owner_approved"}, "phase": {"enum": ["pilot", "window1", "window2"]},
+    "run_id": {"type": "string", "minLength": 1}, "review_reference": {"type": "string", "minLength": 1},
+    "build_manifest_sha256": {"$ref": "run.schema.json#/$defs/hash"}, "order_csv_sha256": {"$ref": "run.schema.json#/$defs/hash"},
+    "approved_environment": {"$ref": "run.schema.json#/$defs/environment"},
+    "expected_device": {
+      "type": "object", "required": ["name", "cc_major", "cc_minor"],
+      "properties": {"name": {"const": "NVIDIA H20"}, "cc_major": {"const": 9}, "cc_minor": {"const": 0}},
+      "propertyNames": {"enum": ["name", "cc_major", "cc_minor", "logical_ordinal", "visible_device_count", "sm_count", "total_global_memory_bytes", "async_engine_count", "concurrent_kernels", "unified_addressing", "compute_mode", "cuda_runtime_version", "cuda_driver_api_version", "uuid", "pci_bus_id", "nvidia_package_release", "nvidia_package_release_status"]},
+      "additionalProperties": {"type": ["integer", "string", "object", "null"]}
+    },
+    "optional_identity_policy": {"enum": ["require_available", "allow_unavailable_with_explicit_review"]},
+    "optional_identity_unavailability_review": {"type": ["string", "null"], "minLength": 1},
+    "pilot_relative_difference_threshold": {"type": "number", "exclusiveMinimum": 0},
+    "prior_phase": {"type": ["string", "null"], "enum": [null, "pilot", "window1"]},
+    "prior_phase_review_reference": {"type": ["string", "null"], "minLength": 1},
+    "prior_summary": {"oneOf": [{"type": "null"}, {"$ref": "manifest.schema.json#/$defs/file"}]}
+  },
+  "allOf": [
+    {"if": {"properties": {"optional_identity_policy": {"const": "allow_unavailable_with_explicit_review"}}}, "then": {"required": ["optional_identity_unavailability_review"], "properties": {"optional_identity_unavailability_review": {"type": "string", "minLength": 1}}}},
+    {"if": {"properties": {"phase": {"enum": ["window1", "window2"]}}}, "then": {"required": ["prior_phase", "prior_phase_review_reference", "prior_summary"], "properties": {"prior_phase_review_reference": {"type": "string", "minLength": 1}, "prior_summary": {"$ref": "manifest.schema.json#/$defs/file"}}}},
+    {"if": {"properties": {"phase": {"const": "window1"}}}, "then": {"properties": {"prior_phase": {"const": "pilot"}}}},
+    {"if": {"properties": {"phase": {"const": "window2"}}}, "then": {"properties": {"prior_phase": {"const": "window1"}}}}
+  ],
+  "$comment": "Driver binds schedule hash, manifest bytes, actual run_id, environment and device constraints. Expected device may constrain a subset; driver compares every supplied key to the actual device. Unresolved templates intentionally fail."
+}

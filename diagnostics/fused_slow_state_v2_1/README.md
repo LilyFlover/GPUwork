@@ -15,7 +15,7 @@
 | protocol.py | 固定顺序、源码/文件哈希、环境及构建证据检查 |
 | capture_build_manifest.py | 未来读取已构建目录及预检证据，生成新 manifest；不调用编译器或 infer |
 | run_diagnostic.py | 单阶段、fresh process、无重试、保留半对、配对统计 |
-| manifest.schema.json / run.schema.json | build/run/运行记录/ledger 数据契约；stdlib 驱动另行执行语义检查 |
+| *.schema.json | 分别对应真实输出的顶层 schema；见下文映射，stdlib 驱动仍执行 fail-closed 语义检查 |
 | *.example.json | 工具链、构建、批准模板；未取得字段为 null，不能直接运行 |
 | tests/test_driver.py | 合成 CPU mock 测试源码，本轮未执行 |
 
@@ -37,6 +37,8 @@ B 在内部预热之前创建160个 cudaEventDefault 事件；正式每批8边�
 
 CUDA 环境仅记录 allowlist 的 unset/set_empty/set。cache/MPS 路径只记录状态，不记内容。非标准值拒绝且不回显；不转储整个环境。驱动继承环境，只设 COURSE_MODEL_DIR、CNN_BACKEND=fused、CNN_INFER_BATCH=512；不静默清除变量。CUDA_LAUNCH_BLOCKING=1 在子进程前拒绝。整阶段设备/runtime/环境必须一致；UUID/PCI 缺失政策须事先显式批准。
 
+Python 最低版本为 **3.9**。驱动在导入项目 helper、解析参数、preflight 和创建 run 目录前检查版本，低版本 fail closed；本轮没有运行该检查或任何 Python 项目代码。capture 同样要求操作员预先选择 Python >=3.9，不能把模板/源码交付当作解释器兼容性验证。
+
 ## 未来构建门（当前禁止执行）
 
 先代码审查，再取得工具链预检/configure/build 的单独批准。只用新暂存源码目录，不覆盖 `/gemini/code/gpu-hw1`。工具链路径和版本目前均未知。确认官方支持的 host compiler；CMake ≥3.22.1、NVIDIA nvcc 12.6.x、compute_90 与 sm_90 全部可用，任何不符停止，不擅自换架构或 toolkit。
@@ -50,7 +52,11 @@ CUDA 环境仅记录 allowlist 的 unset/set_empty/set。cache/MPS 路径只记�
 : "${BUILD_ID:?new unique build id required}"
 DIAG="$PWD/diagnostics/fused_slow_state_v2_1"
 BUILD="$DIAG/build-$BUILD_ID"
-test ! -e "$BUILD"
+# 强制门：目录或悬空 symlink 已存在均停止，不允许继续或复用 cache。
+if test -e "$BUILD" || test -L "$BUILD"; then
+  echo 'STOP: fresh build directory required' >&2
+  exit 1
+fi
 # 预检版本、host 官方支持性和 arch listings，保留原始 stdout/stderr 和哈希。
 # 这些也是执行操作，仅单独批准后运行。
 cmake --version
@@ -58,6 +64,11 @@ cmake --version
 "$HOST_CXX_PATH" --version
 "$NVCC_PATH" --list-gpu-arch
 "$NVCC_PATH" --list-gpu-code
+# 强制再次检查，紧邻 configure；CMake 会自行创建目录，不能提前 mkdir。
+if test -e "$BUILD" || test -L "$BUILD"; then
+  echo 'STOP: build directory appeared before configure' >&2
+  exit 1
+fi
 cmake -S "$DIAG" -B "$BUILD" -G 'Unix Makefiles' \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=90 \
   -DCMAKE_CUDA_COMPILER="$NVCC_PATH" \
@@ -69,6 +80,8 @@ cmake --build "$BUILD" --verbose -j2
 CMake 本身会运行编译器检测：当前不能运行。三个 CUDA flags 唯一来源是本目录 CMAKE_CUDA_FLAGS；Release 仅 -DNDEBUG；CXX Release 为 -O3 -DNDEBUG。没有 root add_compile_options、target flags、手工 -std/-gencode。显式固定17/标准必需/extensions OFF、Static cudart、separable/device resolve/IPO OFF。非空 CXXFLAGS/CUDAFLAGS/CPPFLAGS/LDFLAGS、NVCC_PREPEND/APPEND_FLAGS、launcher、toolchain 注入被拒绝，不能静默删掉再试。仅允许本目录下 build-<id>。未来重构建必须新目录、新证据，不复用历史 cache。
 
 保留 CMakeCache、compile_commands、两份 link.txt、CMake 生成的 CUDA/CXX Compiler.cmake、architecture-evidence、完整 build stdout/stderr。人工审查命令没有非预期语义重复；capture 进一步比较 A/B 归一化命令、独立宏、选项计数、架构和 compiler metadata。不得把这些检查写成已经通过。
+
+上述非存在门是调用者在任何未来 CMake 操作前必须执行的前置条件，不是 CMakeLists 已能识别旧 cache 的声明。独占新的 build ID，禁止多个操作员并行使用同一路径；检查与 configure 之间仍有操作系统竞态，不能声称消除并发风险。目录一旦出现（包括失败 configure），后续尝试必须使用另一个新 ID，不能删除旧证据或复用 CMakeCache.txt。
 
 ## 未来 manifest 准备（当前禁止执行）
 
@@ -86,6 +99,12 @@ python3 "$DIAG/capture_build_manifest.py" \
 ```
 
 BUILD manifest 另记录实际已审查实现的40位Git commit和审查reference（由负责人从真实Git记录明确提供，capture不调用Git/外部工具自动推测），固定源码集合/大小/hash、base、toolchain、实际 build/cache/commands、两二进制 SHA256、模型/图像/标签/官方 manifest descriptor、fused/512/10000/内部512、环境。capture 状态为 captured_awaiting_independent_review，不自动批准运行；device null，直到真实 infer 自报。official manifest 必须来自现有 prepare_mnist.py，包含四份官方 raw MD5、test shape、转换文件 SHA256；不读取测试标签到 CUDA 子进程，不训练、不变模型。
+
+### 两类 review reference 有意不同
+
+- `source_review_reference`：构建 manifest 所列 `implementation_commit` 的源码审查记录；说明何版源码经审查，不证明实际构建命令/二进制已通过验证，也不授予 configure/build/phase 权限。
+- phase approval 的 `review_reference`：此阶段运行前，对该 **build_manifest_sha256** 绑定的真实构建证据、A/B 二进制及本阶段条件的审查记录/明确批准链；Owner 仍须真实明确批准该阶段。不得把旧源码审查链接单独复用为运行批准。
+- 两者不要求字符串相等：审查对象和时间不同。phase approval 通过 build manifest SHA 绑定源码版本和构建证据；`prior_phase_review_reference` 另外指向先前阶段审查，不能替代本阶段批准。当前程序检查引用存在与哈希绑定，不能自动认证审批者身份或链接内容，执行者必须人工核实。
 
 ## 未来阶段审批和运行（当前禁止执行）
 
@@ -114,7 +133,15 @@ protocol.py 保存完整 literal CSV，ASCII且尾一个LF；不从 seed 重新�
 
 每进程180秒 timeout；新 process session，终止只触及自己的 process group（TERM、5秒后KILL），采集部分输出。不操作其他进程/GPU。不因 >20ms 停止。任意 mandatory 校验/CUDA错误/nonzero/超时/中断/错误预测或日志失败立即停止整个阶段，后续 ledger 保持 not_started。无重试、补样本、静默resume、已有目录覆盖。
 
-校验每个 warmup/measurement 的10000个预测、0…9、9894正确、phase内逐项等价的规范int32预测hash及原stdout hash。读取标签只为父进程校验。阶段前及每对前后检查来源/数据/二进制等身份，日志写入后及后续对前/最后再核验。warmup→measurement 间只在内存校验，无文件hash/日志写入/sleep；两进程结束后持久化原日志，失败立即落盘。记录实际 gap，不声称父进程校验没有扰动。
+校验每个 warmup/measurement 的10000个预测、0…9、9894正确、phase内逐项等价的规范int32预测hash及原stdout hash。读取标签只为父进程校验。warmup→measurement 间只在内存校验，无文件hash/日志写入/sleep；两进程结束后持久化原日志，失败立即落盘。记录实际 gap，不声称父进程校验没有扰动。
+
+完整性检查时点（一个 slot 是同一目标的全N外部预热+测量，不是一个进程）：
+
+1. phase preflight：检查资产/官方 manifest、所有 source、两二进制、toolchain attestation、生成 build 证据，以及批准/build manifest 的哈希；读取并校验标签用于随后内存预测验证。
+2. 每对开始：核对已有 raw logs，再调用一次 `verify_stable()`。这是已落盘检查点之后、启动本对之前的身份门。
+3. 每个 slot：两个进程之间仅内存输出/身份校验；slot 结束先以 exclusive 文件写原 stdout/stderr 并逐文件核对哈希，再调用一次 `verify_stable()`；失败即停整个 phase。随后写 ledger 快照和 history。
+4. 第二个 slot 之后不再追加重复的 pair-end `verify_stable()`；其 post-slot 检查即覆盖 pair-end 身份检查。下一对仍有独立 pair-start 检查，以覆盖上次 snapshot/history 写入期间的变化。最终 slot 后仅再核对 raw logs，然后进入最终 checkpoint/summary，不另加完整身份扫描。
+5. 因此第一目标测量与第二目标预热之间有 raw-log I/O/hash、post-slot 全身份检查、ledger/history 写入；不是无工作、连续或零间隙的 A/B pair。ledger 的 start/end monotonic 时间与 summary 的 `sequence_gaps_ms` 保留实际间隙（仅完整有效 pair 汇总；半对时间仍在 ledger）。这些开销在子进程 Process Time 外，可能影响下一目标状态；AB/BA 不能消除该 carryover。
 
 ## 输出和停止边界
 
@@ -129,6 +156,34 @@ protocol.py 保存完整 literal CSV，ASCII且尾一个LF；不从 seed 重新�
 统计按 phase/build 分开，保留所有有效慢态。各metric n/mean/median/sample SD/Q1/Q3/IQR/P90/P95/min/max；nearest-rank分位数。F<5/M=5…20/S>20，完整3×3表、both-fast/both-slow/A-only-slow/B-only-slow、中间态、paired B−A/B÷A及实际顺序/gap。A=0 ratio=null/zero_denominator，不补epsilon。未取得历史 Cohort B binary，本实现将来结果只能说明新构建，不能追认历史慢态根因。
 
 操作系统 SIGKILL/断电或磁盘写入失败无法保证尚在内存的成对buffer成功落盘；不因此声称完整。ledger检查点和目录仍保留，缺失证据必须视为失败，不自动恢复/补跑。SIGINT/SIGTERM/timeout 走保存及停止路径；生产行为仍待批准后测试。
+
+### 检查点与失败持久化边界（FDR-01）
+
+`save_snapshot()` 为每次尝试通过 `mkstemp` exclusive 预留一个不同的 `ledger.json.next-<unique>` 文件，写完、flush、文件 fsync 后才同目录 `os.replace` 原子替换 canonical ledger。replace 前失败不改旧 ledger；孤立临时文件保留原字节，不覆盖、不删除，也不自动解析后当作成功 checkpoint。成功 checkpoint 替换 canonical 是有意行为，历史另以 JSONL 追加保留。
+
+当前**不执行 directory fsync**：保证边界是已完成的文件 fsync 和同文件系统原子 rename 的正常进程语义，不是目录项断电持久性承诺。SIGKILL/power loss、磁盘满、文件系统错误、重复中断及初始化文件写失败都可能留下不完整证据；JSONL 也可能有截断尾行，不能补造或自动恢复。最外层捕获到错误后停止，无补跑。
+
+phase finalizer 分别尝试最终 ledger/history checkpoint、summary/partial_summary、failure.json；一个失败不阻止其余独立写入。checkpoint 失败使 completed 为 false；成功摘要写失败则尝试独立 partial_summary，不覆盖失败留下的文件。failure.json 记录脱敏错误类型、各持久化失败项及摘要是否写出；partial summary 的 `persistence` 记录它写入前的错误。history 的签名缓存只在 append+fsync 成功后推进，失败后不会因为内存缓存而跳过待保留条目；部分追加可能重复，保留实际行而不去重清理。
+
+当存储错误连 failure/partial summary 都无法保存时，仅能报告 stderr 不完整并以非零退出；不能宣称已有成功 partial summary。finalizer 捕获常规异常/KeyboardInterrupt，并在收尾期间忽略后续 SIGINT/SIGTERM，不能保证 SIGKILL 或 OS/存储故障可恢复。此实现和故障测试源码均尚未执行验证。
+
+### JSON 输出与 schema 映射（FDR-03）
+
+| 实际输出 | 顶层 schema / 读取方式 |
+|---|---|
+| run_manifest.json | run.schema.json（完整 header，含 phase/count/hash 关联） |
+| ledger.json | ledger.schema.json → run.schema.json 的 ledger/entry/runtime/device/environment 定义 |
+| 每份成功 .stderr JSON（包括 external warmup），及 ledger.runtime | runtime.schema.json；失败 stderr 可能不是 JSON，不冒充成功 runtime |
+| ledger_history.jsonl | 每个完整行用 history.schema.json；截断尾行是损坏/未完成证据 |
+| summary.json / partial_summary.json | summary.schema.json（含统计、配对、持久化状态）；文件名与状态的关系仍须调用者检查 |
+| failure.json | failure.schema.json |
+| build_manifest.json | manifest.schema.json（复制自通过手工 fail-closed 检查的 captured manifest） |
+| approval.json | approval.schema.json（resolved phase approval，不是 Owner 身份认证） |
+| order.csv / *.stdout / 孤立 checkpoint temp | 非顶层 JSON 产物；按固定 CSV 哈希、原字节/预测规则保存。孤立 temp 不能假定完整/可通过 ledger schema |
+
+schema 使用本地相对 `$ref`；移除妨碍文件相对解析的 URN `$id`，未来 validator 必须从 schema 文件 URI 加载其同目录依赖、显式启用 date-time format 断言，并拒绝 NaN/Infinity。当前没有解析或验证 schema。run.schema.json 也是共享 `$defs`，但 sibling schema 是实际 ledger/runtime/history 的独立顶层入口，不再靠读者猜测如何套用未连接的 defs。
+
+schema 约束必需字段、类型、固定身份、A/B stage-count/nullability、设备/allowlist 环境、时间/哈希格式、合法 ledger 状态及已启动/完成/有效状态的字段。跨字段数值相等、runtime variant 与 ledger 身份一致、stage 顺序和总和、phase 的 schedule/ledger 顺序与哈希、真实文件字节、Owner 批准等仍由原手工校验/审查负责；没有删掉这些 fail-closed 检查。schema 不自动证明物理设备、性能或授权真实。
 
 ## 待批准的验证计划
 

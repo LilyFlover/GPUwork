@@ -1,41 +1,111 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:gpuwork:fused-diagnostic-run:1",
-  "title": "Run header (ledger/runtime definitions below; validation implemented in driver)",
-  "type": "object",
+  "title": "Complete run_manifest.json; shared artifact definitions",
+  "type": "object", "additionalProperties": false,
   "required": ["schema_version", "kind", "request_id", "phase", "run_id", "start_utc", "order_csv_sha256", "source_base_commit", "build_manifest_sha256", "approval_sha256", "planned_processes", "environment", "timeout_seconds", "no_retry", "timing_scope", "historical_scope"],
   "properties": {
     "schema_version": {"const": 1}, "kind": {"const": "fused_diagnostic_run"},
     "request_id": {"const": "fused-slow-state-diagnostic/runtime-implementation"},
-    "phase": {"enum": ["pilot", "window1", "window2"]}, "run_id": {"type": "string"},
+    "phase": {"enum": ["pilot", "window1", "window2"]},
+    "run_id": {"type": "string", "minLength": 1, "pattern": "^[^/]+$", "not": {"enum": [".", ".."]}},
+    "start_utc": {"$ref": "#/$defs/utc"}, "order_csv_sha256": {"$ref": "#/$defs/hash"},
+    "source_base_commit": {"const": "94a604bd387207f9659aa915770a234b0def6510"},
+    "build_manifest_sha256": {"$ref": "#/$defs/hash"}, "approval_sha256": {"$ref": "#/$defs/hash"},
     "planned_processes": {"enum": [48, 404]}, "timeout_seconds": {"const": 180}, "no_retry": {"const": true},
-    "environment": {"type": "object"}, "timing_scope": {"type": "object"}
+    "environment": {"$ref": "#/$defs/environment"},
+    "timing_scope": {"type": "object", "additionalProperties": false, "required": ["full_path_ms", "enqueue_ms", "completion_wait_ms", "process_ms"], "properties": {"full_path_ms": {"type": "string", "minLength": 1}, "enqueue_ms": {"type": "string", "minLength": 1}, "completion_wait_ms": {"type": "string", "minLength": 1}, "process_ms": {"type": "string", "minLength": 1}}},
+    "historical_scope": {"const": "new frozen source/profile/binaries/environment only; historical Cohort B binary not recovered"}
   },
+  "allOf": [
+    {"if": {"properties": {"phase": {"const": "pilot"}}}, "then": {"properties": {"planned_processes": {"const": 48}, "order_csv_sha256": {"const": "83870828e02291378bae1d5f204347cc21c9d741070ab8e0ff8de905b5608316"}}}},
+    {"if": {"properties": {"phase": {"const": "window1"}}}, "then": {"properties": {"planned_processes": {"const": 404}, "order_csv_sha256": {"const": "c035c5df0e165b27c6a29b042171a8668f7158135e4b7ba8af9bfb2ee7ef9840"}}}},
+    {"if": {"properties": {"phase": {"const": "window2"}}}, "then": {"properties": {"planned_processes": {"const": 404}, "order_csv_sha256": {"const": "bf38066c6ef6af71474ef30a4479d74ee85394bea2787b41af618d7ffc8fd149"}}}}
+  ],
   "$defs": {
-    "optional_identity": {"type": "object", "required": ["status", "return_code", "value"], "properties": {"status": {"enum": ["available", "unavailable"]}, "return_code": {"type": "integer"}, "value": {"type": ["string", "null"]}}},
-    "stage": {"type": "object", "required": ["batch_index", "batch_size", "stage", "ms"], "properties": {"batch_index": {"type": "integer", "minimum": 0, "maximum": 19}, "batch_size": {"enum": [512, 272]}, "stage": {"enum": ["h2d", "conv1_relu_pool", "conv2_relu_pool", "fc1_relu", "fc2", "argmax", "d2h"]}, "ms": {"type": "number", "minimum": 0}}},
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "utc": {"type": "string", "format": "date-time", "pattern": "T.*(Z|\\+00:00)$"},
+    "duration": {"type": "number", "minimum": 0},
+    "integer": {"type": "integer", "minimum": 0},
+    "environment_item": {
+      "type": "object", "additionalProperties": false, "required": ["state", "value"],
+      "properties": {"state": {"enum": ["unset", "set_empty", "set"]}, "value": {"type": ["string", "null"], "minLength": 1, "maxLength": 256}},
+      "if": {"properties": {"state": {"enum": ["unset", "set_empty"]}}}, "then": {"properties": {"value": {"type": "null"}}}, "else": {"properties": {"value": {"type": "string"}}}
+    },
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["CUDA_VISIBLE_DEVICES", "CUDA_DEVICE_ORDER", "CUDA_MODULE_LOADING", "CUDA_LAUNCH_BLOCKING", "CUDA_FORCE_PTX_JIT", "CUDA_DISABLE_PTX_JIT", "CUDA_CACHE_DISABLE", "CUDA_CACHE_PATH", "CUDA_MPS_PIPE_DIRECTORY", "CUDA_MPS_LOG_DIRECTORY"],
+      "properties": {
+        "CUDA_VISIBLE_DEVICES": {"allOf": [{"$ref": "#/$defs/environment_item"}, {"properties": {"value": {"pattern": "^[A-Za-z0-9,/_-]+$"}}}]},
+        "CUDA_DEVICE_ORDER": {"allOf": [{"$ref": "#/$defs/environment_item"}, {"properties": {"value": {"enum": [null, "FASTEST_FIRST", "PCI_BUS_ID"]}}}]},
+        "CUDA_MODULE_LOADING": {"allOf": [{"$ref": "#/$defs/environment_item"}, {"properties": {"value": {"enum": [null, "EAGER", "LAZY"]}}}]},
+        "CUDA_LAUNCH_BLOCKING": {"allOf": [{"$ref": "#/$defs/environment_item"}, {"properties": {"value": {"enum": [null, "0"]}}}]},
+        "CUDA_FORCE_PTX_JIT": {"$ref": "#/$defs/environment_flag"}, "CUDA_DISABLE_PTX_JIT": {"$ref": "#/$defs/environment_flag"}, "CUDA_CACHE_DISABLE": {"$ref": "#/$defs/environment_flag"},
+        "CUDA_CACHE_PATH": {"$ref": "#/$defs/environment_path"}, "CUDA_MPS_PIPE_DIRECTORY": {"$ref": "#/$defs/environment_path"}, "CUDA_MPS_LOG_DIRECTORY": {"$ref": "#/$defs/environment_path"}
+      }
+    },
+    "environment_flag": {"allOf": [{"$ref": "#/$defs/environment_item"}, {"properties": {"value": {"enum": [null, "0", "1"]}}}]},
+    "environment_path": {"type": "object", "additionalProperties": false, "required": ["state", "value"], "properties": {"state": {"enum": ["unset", "set_empty", "set"]}, "value": {"type": "null"}}},
+    "optional_identity": {
+      "type": "object", "additionalProperties": false, "required": ["status", "return_code", "value"],
+      "properties": {"status": {"enum": ["available", "unavailable"]}, "return_code": {"$ref": "#/$defs/integer"}, "value": {"type": ["string", "null"]}, "query": {"const": "cudaGetDeviceProperties.uuid"}},
+      "if": {"properties": {"status": {"const": "available"}}}, "then": {"properties": {"return_code": {"const": 0}, "value": {"type": "string", "minLength": 1}}}, "else": {"properties": {"value": {"type": "null"}}}
+    },
+    "device": {
+      "type": "object", "additionalProperties": false,
+      "required": ["logical_ordinal", "visible_device_count", "name", "cc_major", "cc_minor", "sm_count", "total_global_memory_bytes", "async_engine_count", "concurrent_kernels", "unified_addressing", "compute_mode", "cuda_runtime_version", "cuda_driver_api_version", "uuid", "pci_bus_id", "nvidia_package_release", "nvidia_package_release_status"],
+      "properties": {
+        "logical_ordinal": {"$ref": "#/$defs/integer"}, "visible_device_count": {"type": "integer", "minimum": 1}, "name": {"type": "string", "minLength": 1},
+        "cc_major": {"$ref": "#/$defs/integer"}, "cc_minor": {"$ref": "#/$defs/integer"}, "sm_count": {"type": "integer", "minimum": 1}, "total_global_memory_bytes": {"type": "integer", "minimum": 1},
+        "async_engine_count": {"$ref": "#/$defs/integer"}, "concurrent_kernels": {"enum": [0, 1]}, "unified_addressing": {"enum": [0, 1]}, "compute_mode": {"$ref": "#/$defs/integer"},
+        "cuda_runtime_version": {"type": "integer", "minimum": 1}, "cuda_driver_api_version": {"type": "integer", "minimum": 1},
+        "uuid": {"allOf": [{"$ref": "#/$defs/optional_identity"}, {"required": ["query"], "properties": {"value": {"pattern": "^[0-9a-f]{32}$"}}}]}, "pci_bus_id": {"$ref": "#/$defs/optional_identity"},
+        "nvidia_package_release": {"type": "null"}, "nvidia_package_release_status": {"const": "not_queried"}
+      }
+    },
+    "stage": {
+      "type": "object", "additionalProperties": false, "required": ["batch_index", "batch_size", "stage", "ms"],
+      "properties": {"batch_index": {"type": "integer", "minimum": 0, "maximum": 19}, "batch_size": {"enum": [512, 272]}, "stage": {"enum": ["h2d", "conv1_relu_pool", "conv2_relu_pool", "fc1_relu", "fc2", "argmax", "d2h"]}, "ms": {"$ref": "#/$defs/duration"}},
+      "if": {"properties": {"batch_index": {"const": 19}}}, "then": {"properties": {"batch_size": {"const": 272}}}, "else": {"properties": {"batch_size": {"const": 512}}}
+    },
     "runtime": {
-      "type": "object",
+      "type": "object", "additionalProperties": false,
       "required": ["record_type", "schema_version", "variant", "source_base_commit", "backend", "N", "batch", "warmup_samples", "measured_batches", "tail_batch_size", "stream_count", "stream_flags", "event_flags", "total_event_count", "stage_count", "shared_host_timestamps", "full_path_ms", "h2d_forward_d2h_ms", "enqueue_ms", "completion_wait_ms", "stage_times", "stage_sum_ms", "timeline_residual_ms", "device", "environment"],
       "properties": {
-        "record_type": {"const": "fused_diagnostic"}, "variant": {"enum": ["A", "B"]},
-        "full_path_ms": {"type": "number", "exclusiveMinimum": 0}, "enqueue_ms": {"type": "number", "minimum": 0}, "completion_wait_ms": {"type": "number", "minimum": 0},
-        "stage_count": {"enum": [0, 160]}, "stage_times": {"type": ["array", "null"], "items": {"$ref": "#/$defs/stage"}},
-        "stage_sum_ms": {"type": ["number", "null"]}, "timeline_residual_ms": {"type": ["number", "null"]},
-        "device": {"type": "object", "required": ["logical_ordinal", "visible_device_count", "name", "cc_major", "cc_minor", "sm_count", "total_global_memory_bytes", "async_engine_count", "concurrent_kernels", "unified_addressing", "compute_mode", "cuda_runtime_version", "cuda_driver_api_version", "uuid", "pci_bus_id", "nvidia_package_release", "nvidia_package_release_status"], "properties": {"uuid": {"$ref": "#/$defs/optional_identity"}, "pci_bus_id": {"$ref": "#/$defs/optional_identity"}}}
-      }
+        "record_type": {"const": "fused_diagnostic"}, "schema_version": {"const": 1}, "variant": {"enum": ["A", "B"]}, "source_base_commit": {"const": "94a604bd387207f9659aa915770a234b0def6510"},
+        "backend": {"const": "fused"}, "N": {"const": 10000}, "batch": {"const": 512}, "warmup_samples": {"const": 512}, "measured_batches": {"const": 20}, "tail_batch_size": {"const": 272},
+        "stream_count": {"const": 1}, "stream_flags": {"const": "cudaStreamNonBlocking"}, "event_flags": {"const": "cudaEventDefault"}, "total_event_count": {"const": 2}, "stage_count": {"enum": [0, 160]}, "shared_host_timestamps": {"const": true},
+        "full_path_ms": {"type": "number", "exclusiveMinimum": 0}, "h2d_forward_d2h_ms": {"type": "number", "exclusiveMinimum": 0}, "enqueue_ms": {"$ref": "#/$defs/duration"}, "completion_wait_ms": {"$ref": "#/$defs/duration"},
+        "stage_times": {"type": ["array", "null"], "items": {"$ref": "#/$defs/stage"}}, "stage_sum_ms": {"type": ["number", "null"], "minimum": 0}, "timeline_residual_ms": {"type": ["number", "null"]},
+        "device": {"$ref": "#/$defs/device"}, "environment": {"$ref": "#/$defs/environment"}
+      },
+      "if": {"properties": {"variant": {"const": "A"}}},
+      "then": {"properties": {"stage_count": {"const": 0}, "stage_times": {"type": "null"}, "stage_sum_ms": {"type": "null"}, "timeline_residual_ms": {"type": "null"}}},
+      "else": {"properties": {"stage_count": {"const": 160}, "stage_times": {"type": "array", "minItems": 140, "maxItems": 140}, "stage_sum_ms": {"type": "number"}, "timeline_residual_ms": {"type": "number"}}}
     },
+    "prediction": {"type": "object", "additionalProperties": false, "required": ["count", "correct", "accuracy_percent", "vector_sha256", "stdout_sha256"], "properties": {"count": {"const": 10000}, "correct": {"const": 9894}, "accuracy_percent": {"const": 98.94}, "vector_sha256": {"$ref": "#/$defs/hash"}, "stdout_sha256": {"$ref": "#/$defs/hash"}}},
+    "timing": {"type": "object", "additionalProperties": false, "required": ["full_path_ms", "enqueue_ms", "completion_wait_ms", "process_ms"], "properties": {"full_path_ms": {"type": "number", "exclusiveMinimum": 0}, "enqueue_ms": {"$ref": "#/$defs/duration"}, "completion_wait_ms": {"$ref": "#/$defs/duration"}, "process_ms": {"$ref": "#/$defs/duration"}}},
     "ledger_entry": {
-      "type": "object", "required": ["id", "sequence", "pair", "variant", "role", "order", "status", "return_code"],
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "sequence", "pair", "variant", "role", "order", "status", "return_code"],
       "properties": {
-        "id": {"type": "string"}, "sequence": {"type": "integer", "minimum": 1}, "pair": {"type": "integer", "minimum": 1},
-        "variant": {"enum": ["A", "B"]}, "role": {"enum": ["external_warmup", "measurement"]}, "order": {"enum": ["AB", "BA"]},
-        "status": {"enum": ["not_started", "started", "completed", "valid", "failed"]}, "return_code": {"type": ["integer", "null"]},
-        "process_ms": {"type": "number", "minimum": 0}, "runtime": {"$ref": "#/$defs/runtime"},
-        "prediction": {"type": "object"}, "timing": {"type": "object"}, "failure": {"type": "string"}
-      }
+        "id": {"type": "string", "pattern": "^p[0-9]{3}-(A|B)-(external_warmup|measurement)$"}, "sequence": {"type": "integer", "minimum": 1, "maximum": 404}, "pair": {"type": "integer", "minimum": 1, "maximum": 101},
+        "variant": {"enum": ["A", "B"]}, "role": {"enum": ["external_warmup", "measurement"]}, "order": {"enum": ["AB", "BA"]}, "status": {"enum": ["not_started", "started", "completed", "valid", "failed"]}, "return_code": {"type": ["integer", "null"]},
+        "command": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"type": "string"}}, "start_utc": {"$ref": "#/$defs/utc"}, "end_utc": {"$ref": "#/$defs/utc"}, "start_monotonic_ns": {"$ref": "#/$defs/integer"}, "end_monotonic_ns": {"$ref": "#/$defs/integer"}, "process_ms": {"$ref": "#/$defs/duration"},
+        "captured_stdout_sha256": {"$ref": "#/$defs/hash"}, "captured_stderr_sha256": {"$ref": "#/$defs/hash"}, "runtime": {"$ref": "#/$defs/runtime"}, "prediction": {"$ref": "#/$defs/prediction"}, "timing": {"$ref": "#/$defs/timing"},
+        "failure": {"enum": ["timeout_180_seconds", "interrupted", "nonzero_exit", "spawn_or_interruption", "raw_log_missing_or_changed", "mandatory_output_or_identity_validation", "raw_log_persistence_failure", "slot_postrun_integrity_failure", "phase_interrupted_before_validation"]}, "integrity_status": {"const": "slot_postcheck_passed"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "not_started"}}}, "then": {"properties": {"return_code": {"type": "null"}}}},
+        {"if": {"properties": {"status": {"enum": ["started", "completed", "valid"]}}}, "then": {"required": ["command", "start_utc", "start_monotonic_ns"]}},
+        {"if": {"properties": {"status": {"enum": ["completed", "valid"]}}}, "then": {"required": ["end_utc", "end_monotonic_ns", "process_ms", "captured_stdout_sha256", "captured_stderr_sha256"], "properties": {"return_code": {"type": "integer"}}}},
+        {"if": {"properties": {"status": {"const": "valid"}}}, "then": {"required": ["runtime", "prediction", "timing"], "properties": {"return_code": {"const": 0}}}},
+        {"if": {"properties": {"status": {"const": "failed"}}}, "then": {"required": ["failure"]}}
+      ]
     },
-    "ledger": {"type": "array", "items": {"$ref": "#/$defs/ledger_entry"}}
+    "ledger": {"type": "array", "items": {"$ref": "#/$defs/ledger_entry"}, "oneOf": [{"minItems": 48, "maxItems": 48}, {"minItems": 404, "maxItems": 404}]},
+    "history": {"type": "object", "additionalProperties": false, "required": ["utc", "changed_entries"], "properties": {"utc": {"$ref": "#/$defs/utc"}, "changed_entries": {"type": "array", "maxItems": 404, "items": {"$ref": "#/$defs/ledger_entry"}}}},
+    "persistence_error": {"type": "object", "additionalProperties": false, "required": ["artifact", "error_type"], "properties": {"artifact": {"enum": ["ledger_checkpoint", "summary.json", "partial_summary.json", "failure.json"]}, "error_type": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}}},
+    "failure": {"type": "object", "additionalProperties": false, "required": ["status", "error_type", "utc", "automatic_retry", "persistence_errors", "summary_status"], "properties": {"status": {"const": "failed_incomplete"}, "error_type": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}, "utc": {"$ref": "#/$defs/utc"}, "automatic_retry": {"const": false}, "persistence_errors": {"type": "array", "items": {"$ref": "#/$defs/persistence_error"}}, "summary_status": {"enum": ["written", "failed"]}}}
   },
-  "$comment": "No sample observations are included. Use $defs/runtime and $defs/ledger to inspect corresponding artifacts. The stdlib driver implements semantic/state/SHA checks; it does not depend on jsonschema. Optional fields are absent until a process is actually started; failure preserves null rc and partial bytes."
+  "$comment": "No URN $id: resolve sibling refs locally from file URI. Future approved validators must enable date-time format checks. Manual fail-closed checks retain cross-field equality, schedule and stage ordering, sums, SHA integrity, device policy and approval semantics. No parsing/validation has been run in this static correction."
 }

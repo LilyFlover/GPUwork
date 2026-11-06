@@ -13,7 +13,13 @@ import statistics
 import struct
 import subprocess
 import sys
+import tempfile
 import time
+
+# Fail before importing project helpers, parsing arguments or creating a run directory.
+if sys.version_info < (3, 9):
+    raise SystemExit('diagnostic driver requires Python >=3.9; no phase started')
+
 from protocol import (BASE, RAW_MD5, REQUEST, ROOT, SCHEDULES, build_evidence,
                       check_descriptor, descriptor, environment, need, read_json,
                       sha, sources)
@@ -37,11 +43,58 @@ def exclusive(path, data):
         os.fsync(stream.fileno())
 
 
+def write_snapshot(stream, data):
+    stream.write(data)
+    stream.flush()
+    os.fsync(stream.fileno())
+
+
 def save_snapshot(path, value):
-    # Only this operation's new directory; preserve append-only ledger history separately.
-    temp = path.with_name(path.name + '.next')
-    exclusive(temp, encode(value))
-    os.replace(temp, path)
+    # mkstemp reserves a distinct name with exclusive creation. Never clean up an
+    # orphan: partial/complete temporary bytes are evidence, not a reusable slot.
+    fd, name = tempfile.mkstemp(prefix=path.name + '.next-', dir=path.parent)
+    with os.fdopen(fd, 'wb') as stream:
+        write_snapshot(stream, encode(value))
+    os.replace(name, path)
+    # File fsync + same-directory atomic replacement, NOT directory-fsync/power-
+    # loss durability. Storage errors still propagate to independent finalization.
+
+
+def finalize_evidence(run, persist, make_summary, completed, phase_error):
+    """Attempt independent artifacts even if a checkpoint or another write fails."""
+    errors = []
+
+    def attempt(artifact, action):
+        try:
+            action()
+            return True
+        except (Exception, KeyboardInterrupt) as error:
+            errors.append({'artifact': artifact, 'error_type': type(error).__name__})
+            return False
+
+    ledger_ok = attempt('ledger_checkpoint', persist)
+    completed = completed and phase_error is None and ledger_ok
+
+    def summary_write(name, success):
+        summary = make_summary(success)
+        summary['persistence'] = {'ledger_checkpoint': 'written' if ledger_ok else 'failed',
+                                  'errors_before_summary': list(errors)}
+        exclusive(run / name, encode(summary))
+
+    summary_ok = attempt('summary.json' if completed else 'partial_summary.json',
+                         lambda: summary_write('summary.json' if completed else 'partial_summary.json', completed))
+    if not summary_ok and completed:
+        completed = False
+        summary_ok = attempt('partial_summary.json', lambda: summary_write('partial_summary.json', False))
+    if phase_error is not None or errors:
+        # This attempt is independent of both checkpoint and summary persistence.
+        attempt('failure.json', lambda: exclusive(run / 'failure.json', encode({
+            'status': 'failed_incomplete', 'error_type': phase_error or 'PersistenceFailure',
+            'utc': utc(), 'automatic_retry': False, 'persistence_errors': list(errors),
+            'summary_status': 'written' if summary_ok else 'failed'})))
+    if errors:
+        print('evidence persistence incomplete; inspect surviving artifacts; no retry', file=sys.stderr)
+    return completed and summary_ok and not errors
 
 
 def number(value, nonnegative=True):
@@ -399,19 +452,23 @@ def main():
     baseline_prediction = None
     baseline_device = None
     history_signatures = {}
+    phase_error = None
 
     def persist():
         save_snapshot(run / 'ledger.json', ledger)
         changed = []
+        pending_signatures = {}
         for entry in ledger:
             signature = hashlib.sha256(encode(entry)).hexdigest()
             if history_signatures.get(entry['id']) != signature:
                 changed.append(entry)
-                history_signatures[entry['id']] = signature
+                pending_signatures[entry['id']] = signature
         with (run / 'ledger_history.jsonl').open('a', encoding='utf-8', newline='\n') as stream:
             stream.write(json.dumps({'utc': utc(), 'changed_entries': changed}, ensure_ascii=False, allow_nan=False) + '\n')
             stream.flush()
             os.fsync(stream.fileno())
+        # A failed history append must not suppress entries in the next attempt.
+        history_signatures.update(pending_signatures)
 
     try:
         persist()
@@ -464,8 +521,6 @@ def main():
             persist()
             need(all(entry['status'] == 'valid' for entry, _, _ in buffered) and len(buffered) == 2,
                  'phase stopped at first failed process; no replacement')
-            if offset % 4 == 2:
-                verify_stable(manifest, args)
         verify_logs(run, ledger)
         completed = True
     except (Exception, KeyboardInterrupt) as error:
@@ -474,16 +529,20 @@ def main():
         for entry in ledger:
             if entry['status'] in ('started', 'completed'):
                 entry.update(status='failed', failure='phase_interrupted_before_validation')
-        # Preserve redacted category only; do not leak arbitrary child/env/path error strings.
-        exclusive(run / 'failure.json', encode({'status': 'failed_incomplete', 'error_type': type(error).__name__,
-                                               'utc': utc(), 'automatic_retry': False}))
+        # Preserve category only, and defer writes so a storage error cannot skip
+        # the other independent finalization artifacts.
+        phase_error = type(error).__name__
     finally:
-        # Never delete evidence; summaries explicitly include valid half-pairs/unstarted ledger.
-        persist()
-        summary = summarize(ledger, args.phase, completed, approval)
-        summary.update(run_id=run.name, build_manifest_sha256=args.build_manifest_sha,
-                       source_base_commit=BASE, order_csv_sha256=order_sha)
-        exclusive(run / ('summary.json' if completed else 'partial_summary.json'), encode(summary))
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            signal.signal(sig, signal.SIG_IGN)
+
+        def make_summary(success):
+            summary = summarize(ledger, args.phase, success, approval)
+            summary.update(run_id=run.name, build_manifest_sha256=args.build_manifest_sha,
+                           source_base_commit=BASE, order_csv_sha256=order_sha)
+            return summary
+
+        completed = finalize_evidence(run, persist, make_summary, completed, phase_error)
     print('completed_awaiting_review' if completed else 'failed_incomplete', file=sys.stderr)
     return 0 if completed else 1
 

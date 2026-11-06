@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Successful infer stderr JSON record and embedded ledger runtime",
+  "$ref": "run.schema.json#/$defs/runtime"
+}

@@ -4,8 +4,10 @@ All numeric fixtures below are synthetic boundary cases, never experiment eviden
 import hashlib
 import importlib.util
 import pathlib
+import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -89,6 +91,99 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(entry['status'], 'failed')
         self.assertEqual(popen.call_count, 1)
         terminate.assert_called_once_with(child)
+
+
+class SnapshotFaultTests(unittest.TestCase):
+    """Source only: deterministic assertions; all filesystem effects are temporary."""
+
+    def check_fault(self, target, effect):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / 'ledger.json'
+            original = [{'synthetic_generation': 0}]
+            driver.save_snapshot(path, original)
+            before = path.read_bytes()
+            with mock.patch(target, side_effect=effect):
+                with self.assertRaises((OSError, driver.Interrupted)):
+                    driver.save_snapshot(path, [{'synthetic_generation': 1}])
+            self.assertEqual(path.read_bytes(), before)
+            orphans = list(path.parent.glob('ledger.json.next-*'))
+            self.assertEqual(len(orphans), 1)
+            evidence = {p.name: p.read_bytes() for p in orphans}
+            created_names = []
+            real_mkstemp = driver.tempfile.mkstemp
+
+            def record_name(*args, **kwargs):
+                fd, name = real_mkstemp(*args, **kwargs)
+                created_names.append(pathlib.Path(name).name)
+                return fd, name
+
+            with mock.patch.object(driver.tempfile, 'mkstemp', side_effect=record_name):
+                driver.save_snapshot(path, [{'synthetic_generation': 2}])
+            self.assertEqual(len(created_names), 1)
+            self.assertNotIn(created_names[0], evidence)
+            self.assertEqual({p.name: p.read_bytes() for p in orphans}, evidence)
+            self.assertEqual(path.read_bytes(), driver.encode([{'synthetic_generation': 2}]))
+
+    def test_interruption_after_temp_creation(self):
+        self.check_fault('run_diagnostic.write_snapshot', driver.Interrupted('synthetic interruption'))
+
+    def test_write_failure_preserves_partial_temp(self):
+        def partial_write(stream, data):
+            stream.write(b'synthetic partial bytes')
+            stream.flush()
+            raise OSError('synthetic write failure')
+        self.check_fault('run_diagnostic.write_snapshot', partial_write)
+
+    def test_fsync_failure_preserves_old_ledger(self):
+        self.check_fault('run_diagnostic.os.fsync', OSError('synthetic fsync failure'))
+
+    def test_replace_failure_preserves_old_ledger(self):
+        self.check_fault('run_diagnostic.os.replace', OSError('synthetic replace failure'))
+
+    def test_checkpoint_failure_still_attempts_other_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = pathlib.Path(directory)
+            persist = mock.Mock(side_effect=OSError('synthetic checkpoint failure'))
+            summary = mock.Mock(side_effect=lambda success: {'status': 'completed_awaiting_review'
+                                                             if success else 'failed_incomplete'})
+            self.assertFalse(driver.finalize_evidence(run, persist, summary, True, None))
+            self.assertFalse((run / 'summary.json').exists())
+            self.assertEqual(json.loads((run / 'partial_summary.json').read_text())['status'], 'failed_incomplete')
+            self.assertEqual(json.loads((run / 'failure.json').read_text())['summary_status'], 'written')
+            summary.assert_called_once_with(False)
+
+    def test_summary_storage_failure_still_attempts_failure_artifact(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = pathlib.Path(directory)
+            real_exclusive = driver.exclusive
+
+            def fail_summary(path, data):
+                if path.name in ('summary.json', 'partial_summary.json'):
+                    raise OSError('synthetic summary storage failure')
+                return real_exclusive(path, data)
+
+            with mock.patch.object(driver, 'exclusive', side_effect=fail_summary):
+                self.assertFalse(driver.finalize_evidence(run, lambda: None, lambda _: {}, True, None))
+            failure = json.loads((run / 'failure.json').read_text())
+            self.assertEqual(failure['summary_status'], 'failed')
+            self.assertEqual([e['artifact'] for e in failure['persistence_errors']],
+                             ['summary.json', 'partial_summary.json'])
+
+    def test_failure_artifact_error_does_not_prevent_partial_summary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = pathlib.Path(directory)
+            real_exclusive = driver.exclusive
+
+            def fail_failure(path, data):
+                if path.name == 'failure.json':
+                    raise OSError('synthetic failure artifact error')
+                return real_exclusive(path, data)
+
+            with mock.patch.object(driver, 'exclusive', side_effect=fail_failure):
+                self.assertFalse(driver.finalize_evidence(run, lambda: None,
+                                                         lambda _: {'status': 'failed_incomplete'},
+                                                         False, 'Interrupted'))
+            self.assertTrue((run / 'partial_summary.json').exists())
 
 
 if __name__ == '__main__':

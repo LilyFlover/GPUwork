@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One complete ledger_history.jsonl line; truncated failure tails are incomplete evidence",
+  "$ref": "run.schema.json#/$defs/history"
+}
