@@ -1,12 +1,22 @@
 # GPUwork — shared project status
 
-Last updated: 2026-11-06 19:12 (Asia/Shanghai)
+Last updated: 2026-11-06 19:54 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
 ## Current one-line status
 
 The CUDA MNIST CNN has real H20 experiment evidence at 98.94% accuracy. The 2026-11-06 batch-512 triad-interleaved cohort passed its read-only data-integrity audit (36/36, zero errors), but Fused shows a pronounced two-state timing distribution. The compile-time default remains v0/512; no new finalization decision has been made.
+
+## Isolated diagnostic runtime delivery — pending code review
+
+Codex delivered source implementation on `codex/fused-diagnostic-runtime-20261106`: immutable implementation/report/handoff commit [`530b13e487accd892051232c1d025b761dddf07a`](https://github.com/LilyFlover/GPUwork/commit/530b13e487accd892051232c1d025b761dddf07a), delivery pointer head `25d728b414cd0462a8871b481dc16e10a248857c`.
+
+- [Runtime source / future command contract](https://github.com/LilyFlover/GPUwork/tree/530b13e487accd892051232c1d025b761dddf07a/diagnostics/fused_slow_state_v2_1).
+- [Implementation report](https://github.com/LilyFlover/GPUwork/blob/530b13e487accd892051232c1d025b761dddf07a/codex_work/coordination/inbox/20261106-1947-fused-diagnostic-runtime-implementation.md), [handoff](https://github.com/LilyFlover/GPUwork/blob/530b13e487accd892051232c1d025b761dddf07a/codex_work/fused_diagnostics_runtime_20261106/HANDOFF_IMPLEMENTATION.md), [source audit](https://github.com/LilyFlover/GPUwork/blob/530b13e487accd892051232c1d025b761dddf07a/codex_work/fused_diagnostics_runtime_20261106/SOURCE_EQUIVALENCE_AUDIT.md).
+- Static file evidence only: four byte-identical frozen snapshots, original five launch statements, fixed schedule hashes and protected-file diff. No syntax, build, CPU test, CUDA/runtime/numerical/performance verification performed or claimed.
+- Next gate: **Huazai static code review**, then explicit owner decision. Configure/generate, toolchain/compiler preflight, build/link, any program/test, Windows/H20/SSH access, Pilot/windows and finalization remain unauthorized. Default v0/512 and all historical evidence remain unchanged.
+- No code merged into main. This main update contains coordination/status/log documents only; all commits use `[skip ci]` to prevent accidental CUDA CI builds.
 
 ## Current configuration and invariants
 
