@@ -1,0 +1,16 @@
+# Executed from /workspace/GPUwork-stage-a-657ddbc-20261106 at exact reviewed commit.
+git rev-parse HEAD
+git status --short
+python3 --version
+uname -a
+cat /etc/os-release
+env PYTHONDONTWRITEBYTECODE=1 python3 -c 'import importlib.metadata; print("jsonschema=" + importlib.metadata.version("jsonschema")); print("referencing=" + importlib.metadata.version("referencing"))'
+env PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=/workspace/fdr-stage-a-evidence-657ddbc-20261106/pycache python3 -m py_compile diagnostics/fused_slow_state_v2_1/protocol.py diagnostics/fused_slow_state_v2_1/run_diagnostic.py diagnostics/fused_slow_state_v2_1/capture_build_manifest.py diagnostics/fused_slow_state_v2_1/tests/test_driver.py
+env PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=/workspace/fdr-stage-a-evidence-657ddbc-20261106/pycache python3 -m unittest discover -s diagnostics/fused_slow_state_v2_1/tests -v
+env PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=/workspace/fdr-stage-a-evidence-657ddbc-20261106/pycache python3 /workspace/fdr-stage-a-evidence-657ddbc-20261106/validate_schemas.py
+git diff --check
+git status --short
+git diff --exit-code 657ddbceb54780c87ac49da7dedf53e5045807fc --
+sha256sum -c codex_work/fused_diagnostics_runtime_20261106/FDR04_TAIL_GUARD_SHA256SUMS
+git diff --exit-code 94a604bd387207f9659aa915770a234b0def6510 -- main.cu optimized_infer.cuh inference_config.h CMakeLists.txt scripts v0 model data result.png result_final.png runs baselines snapshots
+env PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=/workspace/fdr-stage-a-evidence-657ddbc-20261106/pycache python3 /workspace/fdr-stage-a-evidence-657ddbc-20261106/import_smoke.py

@@ -1,0 +1,95 @@
+{
+  "record_type": "fused_diagnostic",
+  "schema_version": 1,
+  "variant": "A",
+  "source_base_commit": "94a604bd387207f9659aa915770a234b0def6510",
+  "backend": "fused",
+  "N": 10000,
+  "batch": 512,
+  "warmup_samples": 512,
+  "measured_batches": 20,
+  "tail_batch_size": 272,
+  "stream_count": 1,
+  "stream_flags": "cudaStreamNonBlocking",
+  "event_flags": "cudaEventDefault",
+  "total_event_count": 2,
+  "stage_count": 0,
+  "shared_host_timestamps": true,
+  "full_path_ms": 1.25,
+  "h2d_forward_d2h_ms": 1.25,
+  "enqueue_ms": 0.5,
+  "completion_wait_ms": 0.2,
+  "stage_times": null,
+  "stage_sum_ms": null,
+  "timeline_residual_ms": null,
+  "device": {
+    "logical_ordinal": 0,
+    "visible_device_count": 1,
+    "name": "SYNTHETIC_DEVICE_NOT_QUERIED",
+    "cc_major": 9,
+    "cc_minor": 0,
+    "sm_count": 1,
+    "total_global_memory_bytes": 1,
+    "async_engine_count": 0,
+    "concurrent_kernels": 0,
+    "unified_addressing": 0,
+    "compute_mode": 0,
+    "cuda_runtime_version": 1,
+    "cuda_driver_api_version": 1,
+    "uuid": {
+      "status": "available",
+      "return_code": 0,
+      "value": "11111111111111111111111111111111",
+      "query": "cudaGetDeviceProperties.uuid"
+    },
+    "pci_bus_id": {
+      "status": "available",
+      "return_code": 0,
+      "value": "0000:00:00.0"
+    },
+    "nvidia_package_release": null,
+    "nvidia_package_release_status": "not_queried"
+  },
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_DEVICE_ORDER": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MODULE_LOADING": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_LAUNCH_BLOCKING": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_FORCE_PTX_JIT": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_DISABLE_PTX_JIT": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_CACHE_DISABLE": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_CACHE_PATH": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MPS_PIPE_DIRECTORY": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MPS_LOG_DIRECTORY": {
+      "state": "unset",
+      "value": null
+    }
+  }
+}

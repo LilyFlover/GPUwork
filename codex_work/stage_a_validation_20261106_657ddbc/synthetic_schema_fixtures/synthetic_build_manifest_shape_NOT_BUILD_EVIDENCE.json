@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "kind": "fused_diagnostic_build",
+  "status": "captured_awaiting_independent_review",
+  "request_id": "fused-slow-state-diagnostic/runtime-implementation",
+  "source_base_commit": "94a604bd387207f9659aa915770a234b0def6510",
+  "implementation_commit": "657ddbceb54780c87ac49da7dedf53e5045807fc",
+  "source_review_reference": "SYNTHETIC_SCHEMA_FIXTURE_NOT_REVIEW",
+  "diagnostic_sources": {
+    "infer_diagnostic.cu": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "diagnostic_forward.cuh": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "CMakeLists.txt": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "protocol.py": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "run_diagnostic.py": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "capture_build_manifest.py": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "manifest.schema.json": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "run.schema.json": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "ledger.schema.json": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "runtime.schema.json": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "history.schema.json": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "failure.schema.json": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "summary.schema.json": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "approval.schema.json": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "frozen/SHA256.json": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "frozen/main.cu": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "frozen/optimized_infer.cuh": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "frozen/inference_config.h": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "frozen/CMakeLists.txt": {
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "build_directory": "/synthetic/build-NOT_A_REAL_BUILD",
+  "toolchain": {
+    "status": "approved_for_future_build",
+    "cmake_version": "3.22.1",
+    "cuda_version": "12.6.0",
+    "host_version": "SYNTHETIC_NOT_A_COMPILER",
+    "host_compiler_id": "SYNTHETIC",
+    "official_host_support_reviewed": true,
+    "review_reference": "SYNTHETIC_NOT_AUTHORIZATION",
+    "nvcc": {
+      "path": "/synthetic/NOT_A_REAL_INPUT",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "host": {
+      "path": "/synthetic/NOT_A_REAL_INPUT",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "preflight_evidence": [
+      {
+        "path": "/synthetic/NOT_A_REAL_INPUT",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "path": "/synthetic/NOT_A_REAL_INPUT",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "path": "/synthetic/NOT_A_REAL_INPUT",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "toolchain_attestation": {
+    "path": "/synthetic/NOT_A_REAL_INPUT",
+    "size": 0,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "build_evidence": {
+    "cache_profile": {
+      "CMAKE_GENERATOR": "Unix Makefiles",
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CUDA_ARCHITECTURES": "90",
+      "CMAKE_CXX_FLAGS": "",
+      "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+      "CMAKE_CUDA_FLAGS": "-O3 --expt-relaxed-constexpr -lineinfo",
+      "CMAKE_CUDA_FLAGS_RELEASE": "-DNDEBUG",
+      "CMAKE_EXE_LINKER_FLAGS": "",
+      "CMAKE_EXE_LINKER_FLAGS_RELEASE": "",
+      "CMAKE_CXX_STANDARD": "17",
+      "CMAKE_CUDA_STANDARD": "17",
+      "CMAKE_CXX_STANDARD_REQUIRED": "ON",
+      "CMAKE_CUDA_STANDARD_REQUIRED": "ON",
+      "CMAKE_CXX_EXTENSIONS": "OFF",
+      "CMAKE_CUDA_EXTENSIONS": "OFF",
+      "CMAKE_CUDA_RUNTIME_LIBRARY": "Static",
+      "CMAKE_CUDA_SEPARABLE_COMPILATION": "OFF",
+      "CMAKE_CUDA_RESOLVE_DEVICE_SYMBOLS": "OFF",
+      "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "OFF",
+      "CMAKE_VERBOSE_MAKEFILE": "ON",
+      "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+    },
+    "generated_files": [
+      {
+        "path": "/synthetic/NOT_A_REAL_INPUT",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "path": "/synthetic/NOT_A_REAL_INPUT",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "path": "/synthetic/NOT_A_REAL_INPUT",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "path": "/synthetic/NOT_A_REAL_INPUT",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "path": "/synthetic/NOT_A_REAL_INPUT",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "path": "/synthetic/NOT_A_REAL_INPUT",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "path": "/synthetic/NOT_A_REAL_INPUT",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "executables": {
+    "A": {
+      "path": "/synthetic/NOT_A_REAL_INPUT",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "B": {
+      "path": "/synthetic/NOT_A_REAL_INPUT",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "assets": {
+    "model": {
+      "path": "/synthetic/NOT_A_REAL_INPUT",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "images": {
+      "path": "/synthetic/NOT_A_REAL_INPUT",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "labels": {
+      "path": "/synthetic/NOT_A_REAL_INPUT",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "official_manifest": {
+      "path": "/synthetic/NOT_A_REAL_INPUT",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "settings": {
+    "N": 10000,
+    "batch": 512,
+    "backend": "fused",
+    "warmup_samples": 512
+  },
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_DEVICE_ORDER": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MODULE_LOADING": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_LAUNCH_BLOCKING": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_FORCE_PTX_JIT": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_DISABLE_PTX_JIT": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_CACHE_DISABLE": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_CACHE_PATH": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MPS_PIPE_DIRECTORY": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MPS_LOG_DIRECTORY": {
+      "state": "unset",
+      "value": null
+    }
+  },
+  "device": null,
+  "device_status": "unqueried_until_actual_infer"
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "stage_a_cpu_validation_NOT_GPU_EVIDENCE",
+  "request_id": "fused-slow-state-diagnostic/validation-build-h20-pilot",
+  "task_update_commit": "114cc148d4799edfaa850cf6bfd23b232473a2e2",
+  "source_commit": "657ddbceb54780c87ac49da7dedf53e5045807fc",
+  "source_branch_pointer_before_publication": "473f16262a150268a0caa1cdf5c1d2bf32dd6cac",
+  "source_checkout": "/workspace/GPUwork-stage-a-657ddbc-20261106",
+  "environment": {"os": "Debian GNU/Linux 13.6 (trixie), x86_64, cloud CPU environment", "python": "3.12.14", "jsonschema": "4.26.0", "referencing": "0.37.0"},
+  "stage_a": {
+    "status": "completed_passed",
+    "py_compile": {"files": 4, "exit_code": 0},
+    "import_smoke": {"modules": 4, "exit_code": 0, "child_main_executed": false},
+    "unittest": {"tests": 20, "failures": 0, "errors": 0, "exit_code": 0},
+    "schema": {"draft": "2020-12", "schemas_checked": 8, "local_references_resolved": 107, "synthetic_instance_checks": 22, "positive_acceptances": 11, "expected_negative_rejections": 11, "format_checker_enabled": true, "network_reference_resolution": false, "exit_code": 0},
+    "git_diff_check_exit": 0,
+    "source_unchanged_exit": 0,
+    "source_checkout_clean": true,
+    "dependency_installation": "none; preinstalled validator used",
+    "runtime_source_modified": false
+  },
+  "stage_b": {
+    "status": "blocked_at_windows_source_upload_gate_not_performed",
+    "executor": "user through Windows-local ssh gemini; never Codex cloud",
+    "blockers": [
+      "The inspected GitHub sync v2 profile at fe3d5cb9041972a6068a4860fa2ceee5f9584bce excludes diagnostics/; actual Windows-installed tool version has not been observed.",
+      "Prepare/Push advances to tracked upstream HEAD; the reviewed source commit is 657ddbc while the observed diagnostic branch tip is pointer child 473f162. No immutable-ref packaging option exists in the inspected tool. The task's exact-commit requirement needs an explicit handling decision."
+    ],
+    "toolchain_build_device_evidence": "unavailable; no H20 execution"
+  },
+  "stage_c": {"status": "not_performed_gate_not_satisfied", "pilot_infer_processes_started": 0, "reason": "H20 build evidence and independent review not available"},
+  "not_performed": ["Windows filesystem/PowerShell/SSH config/private-key access", "SSH/SCP/H20 access", "CMake/compiler/nvcc/toolchain preflight/build", "CUDA/infer/train/profiler/device query", "Pilot/Window1/Window2/101-pair runs", "finalize.py/pack.py/final submission packaging/default promotion/PR/merge"],
+  "fixtures_notice": "All synthetic_schema_fixtures are artificial validator inputs. Their accuracy/timing/device/approval/build fields are NOT observations, NOT authorization, and must NEVER be used as Pilot or model evidence."
+}

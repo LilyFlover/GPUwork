@@ -1,0 +1,30 @@
+test_existing_incomplete_tail_blocks_append_before_write_and_finalizer (test_driver.HistoryFaultTests.test_existing_incomplete_tail_blocks_append_before_write_and_finalizer) ... evidence persistence incomplete; inspect surviving artifacts; no retry
+ok
+test_fsync_failure_latches_even_with_newline_terminated_bytes (test_driver.HistoryFaultTests.test_fsync_failure_latches_even_with_newline_terminated_bytes) ... ok
+test_missing_or_empty_history_and_complete_lf_record_allow_append (test_driver.HistoryFaultTests.test_missing_or_empty_history_and_complete_lf_record_allow_append) ... ok
+test_partial_history_then_finalizer_preserves_tail_and_reports_snapshot (test_driver.HistoryFaultTests.test_partial_history_then_finalizer_preserves_tail_and_reports_snapshot) ... evidence persistence incomplete; inspect surviving artifacts; no retry
+ok
+test_environment_redaction_and_blocking (test_driver.ProtocolTests.test_environment_redaction_and_blocking) ... ok
+test_invalid_predictions_never_accepted (test_driver.ProtocolTests.test_invalid_predictions_never_accepted) ... ok
+test_literal_schedules (test_driver.ProtocolTests.test_literal_schedules) ... ok
+test_nonfinite_rejected (test_driver.ProtocolTests.test_nonfinite_rejected) ... ok
+test_nonzero_exit_keeps_raw (test_driver.ProtocolTests.test_nonzero_exit_keeps_raw) ... ok
+test_optional_identity_policy (test_driver.ProtocolTests.test_optional_identity_policy) ... ok
+test_state_boundaries_and_quantiles (test_driver.ProtocolTests.test_state_boundaries_and_quantiles) ... ok
+test_timeout_no_retry (test_driver.ProtocolTests.test_timeout_no_retry) ... ok
+test_zero_denominator (test_driver.ProtocolTests.test_zero_denominator) ... ok
+test_checkpoint_failure_still_attempts_other_artifacts (test_driver.SnapshotFaultTests.test_checkpoint_failure_still_attempts_other_artifacts) ... evidence persistence incomplete; inspect surviving artifacts; no retry
+ok
+test_failure_artifact_error_does_not_prevent_partial_summary (test_driver.SnapshotFaultTests.test_failure_artifact_error_does_not_prevent_partial_summary) ... evidence persistence incomplete; inspect surviving artifacts; no retry
+ok
+test_fsync_failure_preserves_old_ledger (test_driver.SnapshotFaultTests.test_fsync_failure_preserves_old_ledger) ... ok
+test_interruption_after_temp_creation (test_driver.SnapshotFaultTests.test_interruption_after_temp_creation) ... ok
+test_replace_failure_preserves_old_ledger (test_driver.SnapshotFaultTests.test_replace_failure_preserves_old_ledger) ... ok
+test_summary_storage_failure_still_attempts_failure_artifact (test_driver.SnapshotFaultTests.test_summary_storage_failure_still_attempts_failure_artifact) ... evidence persistence incomplete; inspect surviving artifacts; no retry
+ok
+test_write_failure_preserves_partial_temp (test_driver.SnapshotFaultTests.test_write_failure_preserves_partial_temp) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.016s
+
+OK

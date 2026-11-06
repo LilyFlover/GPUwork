@@ -1,0 +1,57 @@
+{
+  "status": "owner_approved",
+  "phase": "pilot",
+  "run_id": "synthetic-schema-only-never-run",
+  "review_reference": "SYNTHETIC_SCHEMA_FIXTURE_NOT_AUTHORIZATION",
+  "build_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "order_csv_sha256": "83870828e02291378bae1d5f204347cc21c9d741070ab8e0ff8de905b5608316",
+  "approved_environment": {
+    "CUDA_VISIBLE_DEVICES": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_DEVICE_ORDER": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MODULE_LOADING": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_LAUNCH_BLOCKING": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_FORCE_PTX_JIT": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_DISABLE_PTX_JIT": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_CACHE_DISABLE": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_CACHE_PATH": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MPS_PIPE_DIRECTORY": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MPS_LOG_DIRECTORY": {
+      "state": "unset",
+      "value": null
+    }
+  },
+  "expected_device": {
+    "name": "SYNTHETIC_WRONG_DEVICE",
+    "cc_major": 9,
+    "cc_minor": 0
+  },
+  "optional_identity_policy": "require_available",
+  "pilot_relative_difference_threshold": 0.1
+}

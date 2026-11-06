@@ -1,0 +1,586 @@
+{
+  "kind": "CPU_SCHEMA_VALIDATION_NOT_GPU_EVIDENCE",
+  "source_commit": "657ddbceb54780c87ac49da7dedf53e5045807fc",
+  "schema_count": 8,
+  "local_reference_count": 107,
+  "instances": [
+    {
+      "label": "synthetic_runtime_A",
+      "schema": "runtime.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "synthetic_runtime_B_signed_residual",
+      "schema": "runtime.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "synthetic_run_header",
+      "schema": "run.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "synthetic_ledger_planned",
+      "schema": "ledger.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "synthetic_history_line",
+      "schema": "history.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "synthetic_ledger_valid_shape",
+      "schema": "ledger.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "synthetic_summary_shape_from_pure_host_helper",
+      "schema": "summary.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "synthetic_partial_summary",
+      "schema": "summary.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "synthetic_failure",
+      "schema": "failure.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "synthetic_approval_shape_NOT_AUTHORIZATION",
+      "schema": "approval.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "synthetic_build_manifest_shape_NOT_BUILD_EVIDENCE",
+      "schema": "manifest.schema.json",
+      "synthetic": true,
+      "expected_valid": true,
+      "observed_valid": true,
+      "errors": []
+    },
+    {
+      "label": "unresolved_manifest_template_must_reject",
+      "schema": "manifest.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [
+            "status"
+          ],
+          "schema_path": [
+            "properties",
+            "status",
+            "const"
+          ],
+          "message": "'captured_awaiting_independent_review' was expected"
+        },
+        {
+          "path": [
+            "implementation_commit"
+          ],
+          "schema_path": [
+            "properties",
+            "implementation_commit",
+            "type"
+          ],
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": [
+            "source_review_reference"
+          ],
+          "schema_path": [
+            "properties",
+            "source_review_reference",
+            "type"
+          ],
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": [
+            "diagnostic_sources"
+          ],
+          "schema_path": [
+            "properties",
+            "diagnostic_sources",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "build_directory"
+          ],
+          "schema_path": [
+            "properties",
+            "build_directory",
+            "type"
+          ],
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": [
+            "toolchain"
+          ],
+          "schema_path": [
+            "properties",
+            "toolchain",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "toolchain_attestation"
+          ],
+          "schema_path": [
+            "properties",
+            "toolchain_attestation",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "build_evidence"
+          ],
+          "schema_path": [
+            "properties",
+            "build_evidence",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "executables",
+            "A"
+          ],
+          "schema_path": [
+            "properties",
+            "executables",
+            "properties",
+            "A",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "executables",
+            "B"
+          ],
+          "schema_path": [
+            "properties",
+            "executables",
+            "properties",
+            "B",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "assets",
+            "model"
+          ],
+          "schema_path": [
+            "properties",
+            "assets",
+            "properties",
+            "model",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "assets",
+            "images"
+          ],
+          "schema_path": [
+            "properties",
+            "assets",
+            "properties",
+            "images",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "assets",
+            "labels"
+          ],
+          "schema_path": [
+            "properties",
+            "assets",
+            "properties",
+            "labels",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "assets",
+            "official_manifest"
+          ],
+          "schema_path": [
+            "properties",
+            "assets",
+            "properties",
+            "official_manifest",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "environment"
+          ],
+          "schema_path": [
+            "properties",
+            "environment",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        }
+      ]
+    },
+    {
+      "label": "unresolved_approval_template_must_reject",
+      "schema": "approval.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [
+            "status"
+          ],
+          "schema_path": [
+            "properties",
+            "status",
+            "const"
+          ],
+          "message": "'owner_approved' was expected"
+        },
+        {
+          "path": [
+            "phase"
+          ],
+          "schema_path": [
+            "properties",
+            "phase",
+            "enum"
+          ],
+          "message": "None is not one of ['pilot', 'window1', 'window2']"
+        },
+        {
+          "path": [
+            "run_id"
+          ],
+          "schema_path": [
+            "properties",
+            "run_id",
+            "type"
+          ],
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": [
+            "review_reference"
+          ],
+          "schema_path": [
+            "properties",
+            "review_reference",
+            "type"
+          ],
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": [
+            "build_manifest_sha256"
+          ],
+          "schema_path": [
+            "properties",
+            "build_manifest_sha256",
+            "type"
+          ],
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": [
+            "order_csv_sha256"
+          ],
+          "schema_path": [
+            "properties",
+            "order_csv_sha256",
+            "type"
+          ],
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": [
+            "approved_environment"
+          ],
+          "schema_path": [
+            "properties",
+            "approved_environment",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "expected_device"
+          ],
+          "schema_path": [
+            "properties",
+            "expected_device",
+            "type"
+          ],
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": [
+            "optional_identity_policy"
+          ],
+          "schema_path": [
+            "properties",
+            "optional_identity_policy",
+            "enum"
+          ],
+          "message": "None is not one of ['require_available', 'allow_unavailable_with_explicit_review']"
+        },
+        {
+          "path": [
+            "pilot_relative_difference_threshold"
+          ],
+          "schema_path": [
+            "properties",
+            "pilot_relative_difference_threshold",
+            "type"
+          ],
+          "message": "None is not of type 'number'"
+        }
+      ]
+    },
+    {
+      "label": "reject_missing_header_hash",
+      "schema": "run.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [],
+          "schema_path": [
+            "required"
+          ],
+          "message": "'build_manifest_sha256' is a required property"
+        }
+      ]
+    },
+    {
+      "label": "reject_invalid_utc_format",
+      "schema": "run.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [
+            "start_utc"
+          ],
+          "schema_path": [
+            "properties",
+            "start_utc",
+            "pattern"
+          ],
+          "message": "'invalid-date-time' does not match 'T.*(Z|\\\\+00:00)$'"
+        }
+      ]
+    },
+    {
+      "label": "reject_A_instrumentation",
+      "schema": "runtime.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [
+            "stage_count"
+          ],
+          "schema_path": [
+            "then",
+            "properties",
+            "stage_count",
+            "const"
+          ],
+          "message": "0 was expected"
+        }
+      ]
+    },
+    {
+      "label": "reject_B_139_intervals",
+      "schema": "runtime.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [
+            "stage_times"
+          ],
+          "schema_path": [
+            "else",
+            "properties",
+            "stage_times",
+            "minItems"
+          ],
+          "message": "[{'batch_index': 0, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 0, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 0, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 0, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 0, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 0, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 0, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 1, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 1, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 1, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 1, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 1, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 1, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 1, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 2, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 2, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 2, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 2, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 2, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 2, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 2, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 3, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 3, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 3, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 3, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 3, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 3, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 3, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 4, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 4, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 4, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 4, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 4, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 4, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 4, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 5, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 5, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 5, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 5, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 5, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 5, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 5, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 6, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 6, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 6, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 6, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 6, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 6, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 6, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 7, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 7, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 7, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 7, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 7, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 7, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 7, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 8, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 8, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 8, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 8, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 8, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 8, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 8, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 9, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 9, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 9, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 9, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 9, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 9, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 9, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 10, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 10, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 10, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 10, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 10, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 10, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 10, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 11, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 11, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 11, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 11, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 11, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 11, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 11, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 12, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 12, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 12, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 12, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 12, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 12, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 12, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 13, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 13, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 13, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 13, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 13, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 13, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 13, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 14, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 14, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 14, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 14, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 14, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 14, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 14, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 15, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 15, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 15, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 15, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 15, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 15, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 15, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 16, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 16, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 16, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 16, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 16, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 16, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 16, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 17, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 17, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 17, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 17, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 17, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 17, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 17, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 18, 'batch_size': 512, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 18, 'batch_size': 512, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 18, 'batch_size': 512, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 18, 'batch_size': 512, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 18, 'batch_size': 512, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 18, 'batch_size': 512, 'stage': 'argmax', 'ms': 0.01}, {'batch_index': 18, 'batch_size': 512, 'stage': 'd2h', 'ms': 0.01}, {'batch_index': 19, 'batch_size': 272, 'stage': 'h2d', 'ms': 0.01}, {'batch_index': 19, 'batch_size': 272, 'stage': 'conv1_relu_pool', 'ms': 0.01}, {'batch_index': 19, 'batch_size': 272, 'stage': 'conv2_relu_pool', 'ms': 0.01}, {'batch_index': 19, 'batch_size': 272, 'stage': 'fc1_relu', 'ms': 0.01}, {'batch_index': 19, 'batch_size': 272, 'stage': 'fc2', 'ms': 0.01}, {'batch_index': 19, 'batch_size': 272, 'stage': 'argmax', 'ms': 0.01}] is too short"
+        }
+      ]
+    },
+    {
+      "label": "reject_47_entry_ledger",
+      "schema": "ledger.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [],
+          "schema_path": [
+            "oneOf"
+          ],
+          "message": "[{'id': 'p001-A-external_warmup', 'sequence': 1, 'pair': 1, 'variant': 'A', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p001-A-measurement', 'sequence': 2, 'pair': 1, 'variant': 'A', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p001-B-external_warmup', 'sequence': 3, 'pair': 1, 'variant': 'B', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p001-B-measurement', 'sequence': 4, 'pair': 1, 'variant': 'B', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p002-B-external_warmup', 'sequence': 5, 'pair': 2, 'variant': 'B', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p002-B-measurement', 'sequence': 6, 'pair': 2, 'variant': 'B', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p002-A-external_warmup', 'sequence': 7, 'pair': 2, 'variant': 'A', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p002-A-measurement', 'sequence': 8, 'pair': 2, 'variant': 'A', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p003-B-external_warmup', 'sequence': 9, 'pair': 3, 'variant': 'B', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p003-B-measurement', 'sequence': 10, 'pair': 3, 'variant': 'B', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p003-A-external_warmup', 'sequence': 11, 'pair': 3, 'variant': 'A', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p003-A-measurement', 'sequence': 12, 'pair': 3, 'variant': 'A', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p004-A-external_warmup', 'sequence': 13, 'pair': 4, 'variant': 'A', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p004-A-measurement', 'sequence': 14, 'pair': 4, 'variant': 'A', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p004-B-external_warmup', 'sequence': 15, 'pair': 4, 'variant': 'B', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p004-B-measurement', 'sequence': 16, 'pair': 4, 'variant': 'B', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p005-B-external_warmup', 'sequence': 17, 'pair': 5, 'variant': 'B', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p005-B-measurement', 'sequence': 18, 'pair': 5, 'variant': 'B', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p005-A-external_warmup', 'sequence': 19, 'pair': 5, 'variant': 'A', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p005-A-measurement', 'sequence': 20, 'pair': 5, 'variant': 'A', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p006-A-external_warmup', 'sequence': 21, 'pair': 6, 'variant': 'A', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p006-A-measurement', 'sequence': 22, 'pair': 6, 'variant': 'A', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p006-B-external_warmup', 'sequence': 23, 'pair': 6, 'variant': 'B', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p006-B-measurement', 'sequence': 24, 'pair': 6, 'variant': 'B', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p007-A-external_warmup', 'sequence': 25, 'pair': 7, 'variant': 'A', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p007-A-measurement', 'sequence': 26, 'pair': 7, 'variant': 'A', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p007-B-external_warmup', 'sequence': 27, 'pair': 7, 'variant': 'B', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p007-B-measurement', 'sequence': 28, 'pair': 7, 'variant': 'B', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p008-B-external_warmup', 'sequence': 29, 'pair': 8, 'variant': 'B', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p008-B-measurement', 'sequence': 30, 'pair': 8, 'variant': 'B', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p008-A-external_warmup', 'sequence': 31, 'pair': 8, 'variant': 'A', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p008-A-measurement', 'sequence': 32, 'pair': 8, 'variant': 'A', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p009-A-external_warmup', 'sequence': 33, 'pair': 9, 'variant': 'A', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p009-A-measurement', 'sequence': 34, 'pair': 9, 'variant': 'A', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p009-B-external_warmup', 'sequence': 35, 'pair': 9, 'variant': 'B', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p009-B-measurement', 'sequence': 36, 'pair': 9, 'variant': 'B', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p010-B-external_warmup', 'sequence': 37, 'pair': 10, 'variant': 'B', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p010-B-measurement', 'sequence': 38, 'pair': 10, 'variant': 'B', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p010-A-external_warmup', 'sequence': 39, 'pair': 10, 'variant': 'A', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p010-A-measurement', 'sequence': 40, 'pair': 10, 'variant': 'A', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p011-A-external_warmup', 'sequence': 41, 'pair': 11, 'variant': 'A', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p011-A-measurement', 'sequence': 42, 'pair': 11, 'variant': 'A', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p011-B-external_warmup', 'sequence': 43, 'pair': 11, 'variant': 'B', 'role': 'external_warmup', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p011-B-measurement', 'sequence': 44, 'pair': 11, 'variant': 'B', 'role': 'measurement', 'order': 'AB', 'status': 'not_started', 'return_code': None}, {'id': 'p012-B-external_warmup', 'sequence': 45, 'pair': 12, 'variant': 'B', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p012-B-measurement', 'sequence': 46, 'pair': 12, 'variant': 'B', 'role': 'measurement', 'order': 'BA', 'status': 'not_started', 'return_code': None}, {'id': 'p012-A-external_warmup', 'sequence': 47, 'pair': 12, 'variant': 'A', 'role': 'external_warmup', 'order': 'BA', 'status': 'not_started', 'return_code': None}] is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "label": "reject_valid_ledger_entry_without_runtime",
+      "schema": "ledger.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [
+            0
+          ],
+          "schema_path": [
+            "items",
+            "allOf",
+            3,
+            "then",
+            "required"
+          ],
+          "message": "'runtime' is a required property"
+        }
+      ]
+    },
+    {
+      "label": "reject_failure_missing_history_status",
+      "schema": "failure.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [
+            "persistence"
+          ],
+          "schema_path": [
+            "properties",
+            "persistence",
+            "required"
+          ],
+          "message": "'history_append' is a required property"
+        }
+      ]
+    },
+    {
+      "label": "reject_summary_missing_history_status",
+      "schema": "summary.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [
+            "persistence"
+          ],
+          "schema_path": [
+            "properties",
+            "persistence",
+            "required"
+          ],
+          "message": "'history_append' is a required property"
+        }
+      ]
+    },
+    {
+      "label": "reject_wrong_approval_device",
+      "schema": "approval.schema.json",
+      "synthetic": true,
+      "expected_valid": false,
+      "observed_valid": false,
+      "errors": [
+        {
+          "path": [
+            "expected_device",
+            "name"
+          ],
+          "schema_path": [
+            "properties",
+            "expected_device",
+            "properties",
+            "name",
+            "const"
+          ],
+          "message": "'NVIDIA H20' was expected"
+        }
+      ]
+    }
+  ]
+}

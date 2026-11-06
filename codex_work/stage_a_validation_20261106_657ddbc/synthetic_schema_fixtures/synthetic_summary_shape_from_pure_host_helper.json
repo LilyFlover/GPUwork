@@ -1,0 +1,917 @@
+{
+  "schema_version": 1,
+  "phase": "pilot",
+  "status": "completed_awaiting_review",
+  "pilot_feasibility_status": "feasibility_complete",
+  "pilot_observation": "no_obvious_discrepancy_observed_in_pilot",
+  "slow_state_observed": false,
+  "ledger_counts": {
+    "not_started": 0,
+    "started": 0,
+    "completed": 0,
+    "valid": 48,
+    "failed": 0
+  },
+  "valid_recorded_count": 24,
+  "complete_pair_count": 12,
+  "incomplete_pair_count": 0,
+  "warmups_in_statistics": false,
+  "per_variant": {
+    "A": {
+      "full_path_ms": {
+        "n": 12,
+        "mean": 1.25,
+        "median": 1.25,
+        "sample_sd": 0.0,
+        "q1": 1.25,
+        "q3": 1.25,
+        "iqr": 0.0,
+        "p90": 1.25,
+        "p95": 1.25,
+        "min": 1.25,
+        "max": 1.25,
+        "quantile_method": "nearest_rank"
+      },
+      "enqueue_ms": {
+        "n": 12,
+        "mean": 0.5,
+        "median": 0.5,
+        "sample_sd": 0.0,
+        "q1": 0.5,
+        "q3": 0.5,
+        "iqr": 0.0,
+        "p90": 0.5,
+        "p95": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "quantile_method": "nearest_rank"
+      },
+      "completion_wait_ms": {
+        "n": 12,
+        "mean": 0.2,
+        "median": 0.2,
+        "sample_sd": 0.0,
+        "q1": 0.2,
+        "q3": 0.2,
+        "iqr": 0.0,
+        "p90": 0.2,
+        "p95": 0.2,
+        "min": 0.2,
+        "max": 0.2,
+        "quantile_method": "nearest_rank"
+      },
+      "process_ms": {
+        "n": 12,
+        "mean": 2.0,
+        "median": 2.0,
+        "sample_sd": 0.0,
+        "q1": 2.0,
+        "q3": 2.0,
+        "iqr": 0.0,
+        "p90": 2.0,
+        "p95": 2.0,
+        "min": 2.0,
+        "max": 2.0,
+        "quantile_method": "nearest_rank"
+      },
+      "full_path_states": {
+        "F": 12,
+        "M": 0,
+        "S": 0
+      },
+      "full_path_state_proportions": {
+        "F": 1.0,
+        "M": 0.0,
+        "S": 0.0
+      }
+    },
+    "B": {
+      "full_path_ms": {
+        "n": 12,
+        "mean": 1.25,
+        "median": 1.25,
+        "sample_sd": 0.0,
+        "q1": 1.25,
+        "q3": 1.25,
+        "iqr": 0.0,
+        "p90": 1.25,
+        "p95": 1.25,
+        "min": 1.25,
+        "max": 1.25,
+        "quantile_method": "nearest_rank"
+      },
+      "enqueue_ms": {
+        "n": 12,
+        "mean": 0.5,
+        "median": 0.5,
+        "sample_sd": 0.0,
+        "q1": 0.5,
+        "q3": 0.5,
+        "iqr": 0.0,
+        "p90": 0.5,
+        "p95": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "quantile_method": "nearest_rank"
+      },
+      "completion_wait_ms": {
+        "n": 12,
+        "mean": 0.2,
+        "median": 0.2,
+        "sample_sd": 0.0,
+        "q1": 0.2,
+        "q3": 0.2,
+        "iqr": 0.0,
+        "p90": 0.2,
+        "p95": 0.2,
+        "min": 0.2,
+        "max": 0.2,
+        "quantile_method": "nearest_rank"
+      },
+      "process_ms": {
+        "n": 12,
+        "mean": 2.0,
+        "median": 2.0,
+        "sample_sd": 0.0,
+        "q1": 2.0,
+        "q3": 2.0,
+        "iqr": 0.0,
+        "p90": 2.0,
+        "p95": 2.0,
+        "min": 2.0,
+        "max": 2.0,
+        "quantile_method": "nearest_rank"
+      },
+      "full_path_states": {
+        "F": 12,
+        "M": 0,
+        "S": 0
+      },
+      "full_path_state_proportions": {
+        "F": 1.0,
+        "M": 0.0,
+        "S": 0.0
+      }
+    }
+  },
+  "states_A_rows_B_columns": {
+    "FF": 12,
+    "FM": 0,
+    "FS": 0,
+    "MF": 0,
+    "MM": 0,
+    "MS": 0,
+    "SF": 0,
+    "SM": 0,
+    "SS": 0
+  },
+  "both_fast": 12,
+  "both_slow": 0,
+  "A_only_slow": 0,
+  "B_only_slow": 0,
+  "middle_cells": {
+    "FM": 0,
+    "MF": 0,
+    "MM": 0,
+    "MS": 0,
+    "SM": 0
+  },
+  "paired": [
+    {
+      "pair": 1,
+      "order": "AB",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p001-A-external_warmup",
+        "p001-A-measurement",
+        "p001-B-external_warmup",
+        "p001-B-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 2,
+      "order": "BA",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p002-B-external_warmup",
+        "p002-B-measurement",
+        "p002-A-external_warmup",
+        "p002-A-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 3,
+      "order": "BA",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p003-B-external_warmup",
+        "p003-B-measurement",
+        "p003-A-external_warmup",
+        "p003-A-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 4,
+      "order": "AB",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p004-A-external_warmup",
+        "p004-A-measurement",
+        "p004-B-external_warmup",
+        "p004-B-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 5,
+      "order": "BA",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p005-B-external_warmup",
+        "p005-B-measurement",
+        "p005-A-external_warmup",
+        "p005-A-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 6,
+      "order": "AB",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p006-A-external_warmup",
+        "p006-A-measurement",
+        "p006-B-external_warmup",
+        "p006-B-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 7,
+      "order": "AB",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p007-A-external_warmup",
+        "p007-A-measurement",
+        "p007-B-external_warmup",
+        "p007-B-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 8,
+      "order": "BA",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p008-B-external_warmup",
+        "p008-B-measurement",
+        "p008-A-external_warmup",
+        "p008-A-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 9,
+      "order": "AB",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p009-A-external_warmup",
+        "p009-A-measurement",
+        "p009-B-external_warmup",
+        "p009-B-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 10,
+      "order": "BA",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p010-B-external_warmup",
+        "p010-B-measurement",
+        "p010-A-external_warmup",
+        "p010-A-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 11,
+      "order": "AB",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p011-A-external_warmup",
+        "p011-A-measurement",
+        "p011-B-external_warmup",
+        "p011-B-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    },
+    {
+      "pair": 12,
+      "order": "BA",
+      "state": "FF",
+      "metrics": {
+        "full_path_ms": {
+          "A": 1.25,
+          "B": 1.25,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "enqueue_ms": {
+          "A": 0.5,
+          "B": 0.5,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "completion_wait_ms": {
+          "A": 0.2,
+          "B": 0.2,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        },
+        "process_ms": {
+          "A": 2.0,
+          "B": 2.0,
+          "B_minus_A": 0.0,
+          "B_over_A": 1.0,
+          "ratio_status": "available"
+        }
+      },
+      "process_sequence": [
+        "p012-B-external_warmup",
+        "p012-B-measurement",
+        "p012-A-external_warmup",
+        "p012-A-measurement"
+      ],
+      "sequence_gaps_ms": [
+        0.0009,
+        0.0009,
+        0.0009
+      ],
+      "A_start_utc": "2020-01-01T00:00:00+00:00",
+      "A_end_utc": "2020-01-01T00:00:00+00:00",
+      "B_start_utc": "2020-01-01T00:00:00+00:00",
+      "B_end_utc": "2020-01-01T00:00:00+00:00"
+    }
+  ],
+  "paired_distributions": {
+    "full_path_ms": {
+      "B_minus_A": {
+        "n": 12,
+        "mean": 0.0,
+        "median": 0.0,
+        "sample_sd": 0.0,
+        "q1": 0.0,
+        "q3": 0.0,
+        "iqr": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "quantile_method": "nearest_rank"
+      },
+      "B_over_A": {
+        "n": 12,
+        "mean": 1.0,
+        "median": 1.0,
+        "sample_sd": 0.0,
+        "q1": 1.0,
+        "q3": 1.0,
+        "iqr": 0.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "quantile_method": "nearest_rank"
+      },
+      "zero_denominator_count": 0
+    },
+    "enqueue_ms": {
+      "B_minus_A": {
+        "n": 12,
+        "mean": 0.0,
+        "median": 0.0,
+        "sample_sd": 0.0,
+        "q1": 0.0,
+        "q3": 0.0,
+        "iqr": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "quantile_method": "nearest_rank"
+      },
+      "B_over_A": {
+        "n": 12,
+        "mean": 1.0,
+        "median": 1.0,
+        "sample_sd": 0.0,
+        "q1": 1.0,
+        "q3": 1.0,
+        "iqr": 0.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "quantile_method": "nearest_rank"
+      },
+      "zero_denominator_count": 0
+    },
+    "completion_wait_ms": {
+      "B_minus_A": {
+        "n": 12,
+        "mean": 0.0,
+        "median": 0.0,
+        "sample_sd": 0.0,
+        "q1": 0.0,
+        "q3": 0.0,
+        "iqr": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "quantile_method": "nearest_rank"
+      },
+      "B_over_A": {
+        "n": 12,
+        "mean": 1.0,
+        "median": 1.0,
+        "sample_sd": 0.0,
+        "q1": 1.0,
+        "q3": 1.0,
+        "iqr": 0.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "quantile_method": "nearest_rank"
+      },
+      "zero_denominator_count": 0
+    },
+    "process_ms": {
+      "B_minus_A": {
+        "n": 12,
+        "mean": 0.0,
+        "median": 0.0,
+        "sample_sd": 0.0,
+        "q1": 0.0,
+        "q3": 0.0,
+        "iqr": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "quantile_method": "nearest_rank"
+      },
+      "B_over_A": {
+        "n": 12,
+        "mean": 1.0,
+        "median": 1.0,
+        "sample_sd": 0.0,
+        "q1": 1.0,
+        "q3": 1.0,
+        "iqr": 0.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "quantile_method": "nearest_rank"
+      },
+      "zero_denominator_count": 0
+    }
+  },
+  "interpretation": "Feasibility/observations only. No causal cost, unbiasedness, historical-root-cause or next-phase approval.",
+  "run_id": "synthetic-schema-only-never-run",
+  "build_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "source_base_commit": "94a604bd387207f9659aa915770a234b0def6510",
+  "order_csv_sha256": "83870828e02291378bae1d5f204347cc21c9d741070ab8e0ff8de905b5608316",
+  "persistence": {
+    "ledger_checkpoint": "written",
+    "history_append": "written",
+    "errors_before_summary": []
+  }
+}

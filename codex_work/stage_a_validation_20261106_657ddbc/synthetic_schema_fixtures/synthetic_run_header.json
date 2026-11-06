@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "kind": "fused_diagnostic_run",
+  "request_id": "fused-slow-state-diagnostic/runtime-implementation",
+  "phase": "pilot",
+  "run_id": "synthetic-schema-only-never-run",
+  "build_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "source_base_commit": "94a604bd387207f9659aa915770a234b0def6510",
+  "order_csv_sha256": "83870828e02291378bae1d5f204347cc21c9d741070ab8e0ff8de905b5608316",
+  "start_utc": "2020-01-01T00:00:00+00:00",
+  "approval_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "planned_processes": 48,
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_DEVICE_ORDER": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MODULE_LOADING": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_LAUNCH_BLOCKING": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_FORCE_PTX_JIT": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_DISABLE_PTX_JIT": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_CACHE_DISABLE": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_CACHE_PATH": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MPS_PIPE_DIRECTORY": {
+      "state": "unset",
+      "value": null
+    },
+    "CUDA_MPS_LOG_DIRECTORY": {
+      "state": "unset",
+      "value": null
+    }
+  },
+  "timeout_seconds": 180,
+  "no_retry": true,
+  "timing_scope": {
+    "full_path_ms": "SYNTHETIC schema fixture; see source for actual timing boundaries",
+    "enqueue_ms": "SYNTHETIC schema fixture; see source for actual timing boundaries",
+    "completion_wait_ms": "SYNTHETIC schema fixture; see source for actual timing boundaries",
+    "process_ms": "SYNTHETIC schema fixture; see source for actual timing boundaries"
+  },
+  "historical_scope": "new frozen source/profile/binaries/environment only; historical Cohort B binary not recovered"
+}

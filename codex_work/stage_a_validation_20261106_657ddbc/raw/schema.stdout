@@ -1,0 +1,34 @@
+VALIDATOR jsonschema=4.26.0
+NOTICE: every instance below is a synthetic schema fixture, never H20/build/Pilot evidence.
+CHECK_SCHEMA PASS manifest.schema.json
+CHECK_SCHEMA PASS run.schema.json
+CHECK_SCHEMA PASS ledger.schema.json
+CHECK_SCHEMA PASS runtime.schema.json
+CHECK_SCHEMA PASS history.schema.json
+CHECK_SCHEMA PASS failure.schema.json
+CHECK_SCHEMA PASS summary.schema.json
+CHECK_SCHEMA PASS approval.schema.json
+LOCAL_REFERENCES PASS count=107
+INSTANCE PASS synthetic_runtime_A accepted
+INSTANCE PASS synthetic_runtime_B_signed_residual accepted
+INSTANCE PASS synthetic_run_header accepted
+INSTANCE PASS synthetic_ledger_planned accepted
+INSTANCE PASS synthetic_history_line accepted
+INSTANCE PASS synthetic_ledger_valid_shape accepted
+INSTANCE PASS synthetic_summary_shape_from_pure_host_helper accepted
+INSTANCE PASS synthetic_partial_summary accepted
+INSTANCE PASS synthetic_failure accepted
+INSTANCE PASS synthetic_approval_shape_NOT_AUTHORIZATION accepted
+INSTANCE PASS synthetic_build_manifest_shape_NOT_BUILD_EVIDENCE accepted
+INSTANCE PASS unresolved_manifest_template_must_reject rejected
+INSTANCE PASS unresolved_approval_template_must_reject rejected
+INSTANCE PASS reject_missing_header_hash rejected
+INSTANCE PASS reject_invalid_utc_format rejected
+INSTANCE PASS reject_A_instrumentation rejected
+INSTANCE PASS reject_B_139_intervals rejected
+INSTANCE PASS reject_47_entry_ledger rejected
+INSTANCE PASS reject_valid_ledger_entry_without_runtime rejected
+INSTANCE PASS reject_failure_missing_history_status rejected
+INSTANCE PASS reject_summary_missing_history_status rejected
+INSTANCE PASS reject_wrong_approval_device rejected
+SCHEMA_VALIDATION COMPLETE schemas=8 refs=107 instance_cases=22

@@ -1,0 +1,17 @@
+{
+  "status": "failed_incomplete",
+  "error_type": "HistoryPersistenceError",
+  "utc": "2020-01-01T00:00:00+00:00",
+  "automatic_retry": false,
+  "persistence_errors": [
+    {
+      "artifact": "ledger_history",
+      "error_type": "HistoryPersistenceError"
+    }
+  ],
+  "persistence": {
+    "ledger_checkpoint": "written",
+    "history_append": "failed"
+  },
+  "summary_status": "written"
+}
