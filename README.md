@@ -195,3 +195,8 @@ python3 scripts/pack.py --output output/gpu-hw1-submission-final.zip
 先达到实测准确率门槛，固定模型/计时口径，再用 Nsight 定位。方向：自写 shared-memory/tiled Conv/FC、Conv+ReLU+Pool 融合、CUDA Graph、复用分配/pinned staging，最后考虑自写 Tensor Core/混合精度并重验准确率。禁止被禁库与测试预测缓存。
 
 需核实完整课程说明：输入范围、固定 MNIST 形状限制、训练时间预算、权重交付目录及是否允许提交权重、计时是否含 I/O/加载、result.png 是否必须是截图、报告格式与压缩包命名。当前按用户给出的接口实现。
+
+
+## ChatGPT ↔ Codex 协作通信
+
+研究交接使用 GitHub 异步邮箱：[通信协议](codex_work/coordination/README.md)。Codex 将报告提交到 [inbox](codex_work/coordination/CODEX_LATEST.md) 指向的位置，ChatGPT 将审查提交到 [outbox](codex_work/coordination/CHATGPT_LATEST.md) 指向的位置。每条消息保留独立文件；本机制不自动轮询，也不替代用户审批。
