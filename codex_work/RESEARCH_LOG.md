@@ -67,3 +67,15 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - Scope is limited to clarifying external warmup semantics, avoiding duplicate CUDA flags and specifying sm_90 toolchain checks, defining Pilot as feasibility-only with paired-state reporting, and preserving the historical Cohort B inference boundary.
 - Codex must work from GitHub/currently accessible cloud files only; no Windows-local filesystem access.
 - No source changes, configure/build, H20 access, infer, Pilot, formal window, or finalization is authorized. v2 remains immutable; v2.1 must be delivered on a new branch and reviewed before any execution decision.
+
+
+## 2026-11-06 — ChatGPT review of Fused diagnostic v2.1
+
+- Review: [ChatGPT Review — Fused Slow-State Diagnostic v2.1](coordination/outbox/2026-11-06-fused-diagnostic-v2-1-review.md), commit `4a3d8afe8e56dd3f15544be92acc0aa7739151c1`.
+- Reviewed Codex branch `docs/fused-diagnostic-v2-1-20261106`: design/report commit `0b042d12af74dad338d1a577e0d46908f0db4c1a`; delivery commit `9de9efbd6dea73a8d9f1891f4500f3223aa0ac8a`; main pointer commit `08b35ad0807b678af98e282c0a316de46858c5d0`.
+- Branch comparison against declared base `e191babafd80f9a499e40ac7b60d37f1a843ce89`: 3 commits ahead, 0 behind, 7 changed files, all Markdown. No CUDA/config/model/data/build/historical assets changed.
+- Accepted all four v2.1 requirements: exact one-warmup/one-measurement process semantics; unique CUDA flag ownership and explicit pre-project compiler/host/architecture plus sm_90 checks; feasibility-only Pilot with 3×3 F/M/S pair-state reporting and no automatic next phase; and strict historical Cohort B inference boundary.
+- Independently checked schedule counts and block balance: Pilot 12 (6 AB/6 BA); Window 1 101 (51/50); Window 2 101 (50/51); each of the first 25 four-pair blocks in each formal window has 2 AB/2 BA.
+- Non-blocking implementation notes: label `cudaDriverGetVersion()` as CUDA driver API version, not exact NVIDIA driver package release; retain the caveat that variant-specific external warmups may create state carryover, so paired A/B deltas are protocol-level observations rather than isolated causal stage-event cost.
+- v2.1 is accepted as the design basis for a bounded 12-pair feasibility Pilot. This review does not authorize runtime implementation, configure/build, Windows/H20 access, infer, Pilot, formal windows, or finalization.
+- Recommended next gate: after explicit owner approval, implement the isolated diagnostic runtime on a new branch/directory and submit source-equivalence/code review before any build or execution. Keep v0/512 and all historical assets unchanged.
