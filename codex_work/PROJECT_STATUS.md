@@ -8,14 +8,14 @@ This is the shared entry point for ChatGPT and Codex. Read this file first, then
 
 The CUDA MNIST CNN has real H20 experiment evidence at 98.94% accuracy. The 2026-11-06 batch-512 triad-interleaved cohort passed its read-only data-integrity audit (36/36, zero errors), but Fused shows a pronounced two-state timing distribution. The compile-time default remains v0/512; no new finalization decision has been made.
 
-## Isolated diagnostic runtime delivery — pending code review
+## Isolated diagnostic runtime delivery — static source review accepted; execution validation pending
 
 Codex delivered source implementation on `codex/fused-diagnostic-runtime-20261106`: immutable implementation/report/handoff commit [`530b13e487accd892051232c1d025b761dddf07a`](https://github.com/LilyFlover/GPUwork/commit/530b13e487accd892051232c1d025b761dddf07a), delivery pointer head `25d728b414cd0462a8871b481dc16e10a248857c`.
 
 - [Runtime source / future command contract](https://github.com/LilyFlover/GPUwork/tree/530b13e487accd892051232c1d025b761dddf07a/diagnostics/fused_slow_state_v2_1).
 - [Implementation report](https://github.com/LilyFlover/GPUwork/blob/530b13e487accd892051232c1d025b761dddf07a/codex_work/coordination/inbox/20261106-1947-fused-diagnostic-runtime-implementation.md), [handoff](https://github.com/LilyFlover/GPUwork/blob/530b13e487accd892051232c1d025b761dddf07a/codex_work/fused_diagnostics_runtime_20261106/HANDOFF_IMPLEMENTATION.md), [source audit](https://github.com/LilyFlover/GPUwork/blob/530b13e487accd892051232c1d025b761dddf07a/codex_work/fused_diagnostics_runtime_20261106/SOURCE_EQUIVALENCE_AUDIT.md).
 - Static file evidence only: four byte-identical frozen snapshots, original five launch statements, fixed schedule hashes and protected-file diff. No syntax, build, CPU test, CUDA/runtime/numerical/performance verification performed or claimed.
-- Next gate: **Huazai static code review**, then explicit owner decision. Configure/generate, toolchain/compiler preflight, build/link, any program/test, Windows/H20/SSH access, Pilot/windows and finalization remain unauthorized. Default v0/512 and all historical evidence remain unchanged.
+- Static review: FDR-01 through FDR-04 are now accepted at static-source-review level in the [third review](coordination/outbox/2026-11-06-fdr04-third-static-review.md). No Python tests, syntax/import checks, Schema validation, build or runtime validation have been executed. Next gate: explicit owner decision on CPU-only mock tests, syntax/import checks and Schema validation. Configure/generate, toolchain/compiler preflight, build/link, infer/CUDA, Windows/H20/SSH access, Pilot/windows and finalization remain separately unauthorized. Default v0/512 and all historical evidence remain protected.
 - No code merged into main. This main update contains coordination/status/log documents only; all commits use `[skip ci]` to prevent accidental CUDA CI builds.
 
 ## Current configuration and invariants
@@ -79,7 +79,7 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 3. In a new run directory, record CPU enqueue duration and separate H2D, kernel-stage, and D2H timings while retaining the original full-path metric.
 4. Query device properties inside the actual inference process. Do not rely on the currently empty nvidia-smi output.
 5. Predeclare run order and repetition count; retain all observations and report median, mean, tail percentiles, and slow-state frequency.
-6. Codex v2.1 design passed ChatGPT review and remains the accepted basis for a future bounded 12-pair feasibility Pilot. The owner approved isolated diagnostic-runtime implementation only; Codex delivered it on `codex/fused-diagnostic-runtime-20261106` (immutable implementation commit `530b13e487accd892051232c1d025b761dddf07a`, branch pointer head `25d728b414cd0462a8871b481dc16e10a248857c`). ChatGPT's static code review at `coordination/outbox/2026-11-06-fused-diagnostic-runtime-code-review.md` returned **CHANGES REQUESTED**: P1 interruption-safe ledger snapshot persistence; P2 duplicate integrity hashing/inter-slot gap; P2 incomplete run/ledger/runtime schemas. No configure/build/test/infer/H20/Pilot or later phase is authorized. Root inference sources/config/default, model/data and historical assets remain protected.
+6. Codex v2.1 design remains the accepted basis for a future bounded 12-pair feasibility Pilot. The owner approved isolated diagnostic-runtime implementation only; Codex delivered it on codex/fused-diagnostic-runtime-20261106 (implementation commit 530b13e487accd892051232c1d025b761dddf07a). Static review cycles subsequently accepted FDR-01 through FDR-04, with the third review recorded at coordination/outbox/2026-11-06-fdr04-third-static-review.md. This is source-review acceptance only: no Python tests/syntax/import checks, Schema validation, configure/build, infer, H20 access or Pilot has been performed or authorized. Root inference sources/config/default, model/data and historical assets remain protected.
 7. Keep inference_config.h at v0/512 until the formal acceptance workflow confirms a candidate under the project's correctness and performance criteria.
 
 ## Instructions for ChatGPT and Codex
@@ -117,13 +117,13 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 - This playbook applies to coursework, research, writing, data analysis, and engineering. GPU-specific technical and asset-protection rules in this repository remain stricter where applicable.
 
 
-## Current coordination gate — targeted JSONL history-tail correction requested
+## Current coordination gate — FDR-04 static review accepted; validation approval pending
 
-- Owner-approved diagnostic implementation and first static correction cycle remain isolated on `codex/fused-diagnostic-runtime-20261106`; no PR or merge.
-- Review baseline selected: shared remote code correction `a06661002dcb972b811106ed5350ddac032c76bf`; current branch HEAD `5575eacdd99cd3f546c3a54ea360e52bad037a85` changes only the branch-local Codex pointer after the code correction. The unpushed local commits `9831f8f` / `1aba216` were not accessible and are not part of this review.
-- Second ChatGPT static review: [2026-11-06-fused-diagnostic-runtime-second-review.md](coordination/outbox/2026-11-06-fused-diagnostic-runtime-second-review.md), review commit `41ba85c13fb01e4489e74e2a8da84f934e0a1f70`.
-- FDR-01 (unique ledger snapshot temp + independent finalization), FDR-02 (duplicate integrity check removed/inter-slot I/O documented), and FDR-03 (connected output schemas) are accepted at static-source-review level. Eight schema JSON documents parsed and all local relative refs resolved; no JSON Schema validator/instance validation or tests run.
-- New FDR-04 P2: a partial `ledger_history.jsonl` append may be followed by finalization retry appending a new JSON record without checking the previous tail newline, concatenating onto an incomplete record. See second review for evidence and required guard/test source.
-- Targeted Codex task: [2026-11-06-fused-diagnostic-runtime-history-tail-correction.md](coordination/outbox/2026-11-06-fused-diagnostic-runtime-history-tail-correction.md), task commit `42dba7577fc144131dc96ef2c9f348410810b8af`. Codex may add a fail-closed newline-tail guard, synthetic test source and documentation only on the same branch; then stop for another static review. No PR/merge.
-- Prohibited: Python project imports/execution/tests/syntax checks, JSON Schema validation, CMake configure/generate, toolchain preflight, compiler/nvcc/build/link, executables/infer/profiler/CUDA/device query, Windows-local or H20/SSH/SCP access, Pilot/Window 1/2/finalization, root source/config/default/model/data/historical-asset changes.
-- CPU tests, schema validation, toolchain/build and every experiment phase require separate explicit owner approval. Default remains v0/512; historical cohorts remain separate.
+- Owner-approved diagnostic implementation remains isolated on codex/fused-diagnostic-runtime-20261106; no PR or merge.
+- Formal correction baseline: a06661002dcb972b811106ed5350ddac032c76bf.
+- Latest code commit: 657ddbceb54780c87ac49da7dedf53e5045807fc; verified branch HEAD: 473f16262a150268a0caa1cdf5c1d2bf32dd6cac.
+- Third ChatGPT review: [2026-11-06-fdr04-third-static-review.md](coordination/outbox/2026-11-06-fdr04-third-static-review.md). FDR-04 tail guard, per-run latch and independent finalization are accepted at static-source-review level. FDR-01 through FDR-03 remain accepted from the preceding review.
+- No Python tests/syntax/import checks, Schema parser/validator or instance validation have run. No configure/build, infer/CUDA/profiler/device query, Windows-local/H20/SSH/SCP, Pilot/windows or finalization has run.
+- Next gate: owner may explicitly approve a bounded CPU-only validation task (mock tests, syntax/import checks and Schema validation). Toolchain preflight/configure/build, executable validation, H20 access and the 12-pair feasibility Pilot each remain separate approval gates.
+- Prohibited until separately approved: all execution listed above; no PR/merge, default promotion, or changes to root source/config/default/model/data/historical assets.
+- Keep v0/512 as the compile-time default and preserve both historical cohorts and all raw evidence.
