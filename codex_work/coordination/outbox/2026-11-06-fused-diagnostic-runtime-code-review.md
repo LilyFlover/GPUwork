@@ -10,11 +10,11 @@
 - Branch head: `25d728b414cd0462a8871b481dc16e10a248857c`
 - Immutable source/report/handoff commit: `530b13e487accd892051232c1d025b761dddf07a`
 - Exact implementation base: `94a604bd387207f9659aa915770a234b0def6510`
-- Controlling design: [DESIGN_V2_1.md](../fused_diagnostics_v2_1_20261106/DESIGN_V2_1.md)
+- Controlling design: [DESIGN_V2_1.md](../../fused_diagnostics_v2_1_20261106/DESIGN_V2_1.md)
 - Codex delivery: [implementation report](inbox/20261106-1947-fused-diagnostic-runtime-implementation.md)
-- Handoff: [HANDOFF_IMPLEMENTATION.md](../fused_diagnostics_runtime_20261106/HANDOFF_IMPLEMENTATION.md)
-- Static audit: [SOURCE_EQUIVALENCE_AUDIT.md](../fused_diagnostics_runtime_20261106/SOURCE_EQUIVALENCE_AUDIT.md)
-- Runtime directory: [diagnostics/fused_slow_state_v2_1](../../../../diagnostics/fused_slow_state_v2_1)
+- Handoff: [HANDOFF_IMPLEMENTATION.md](../../fused_diagnostics_runtime_20261106/HANDOFF_IMPLEMENTATION.md)
+- Static audit: [SOURCE_EQUIVALENCE_AUDIT.md](../../fused_diagnostics_runtime_20261106/SOURCE_EQUIVALENCE_AUDIT.md)
+- Runtime directory: [diagnostics/fused_slow_state_v2_1](../../../diagnostics/fused_slow_state_v2_1)
 
 ## 1. Review scope and evidence boundary
 
@@ -42,7 +42,7 @@ These checks establish source provenance and substantial design conformance, not
 
 ### FDR-01 — P1: interrupted ledger snapshot can prevent failure finalization
 
-Location: [run_diagnostic.py, save_snapshot](../../../../diagnostics/fused_slow_state_v2_1/run_diagnostic.py#L38-L43) and the phase-finalization `finally` block.
+Location: [run_diagnostic.py, save_snapshot](../../../diagnostics/fused_slow_state_v2_1/run_diagnostic.py#L38-L43) and the phase-finalization `finally` block.
 
 `save_snapshot()` always uses the same `ledger.json.next` path and opens it with exclusive-create mode (`xb`). If SIGINT/SIGTERM or a write/fsync/replace error occurs after that temporary file is created but before `os.replace()` completes, the partial or complete `.next` file remains. The outer `finally` then calls `persist()` again and attempts to create the same `.next` path; that fails with `FileExistsError`. As a result, the intended final ledger checkpoint and `partial_summary.json` may never be written on a caught interruption or transient persistence failure.
 
@@ -53,7 +53,7 @@ Required correction:
 
 ### FDR-02 — P2: duplicate post-pair integrity hashing adds an unplanned inter-pair gap
 
-Location: [run_diagnostic.py, slot postcheck and phase loop](../../../../diagnostics/fused_slow_state_v2_1/run_diagnostic.py#L450-L468).
+Location: [run_diagnostic.py, slot postcheck and phase loop](../../../diagnostics/fused_slow_state_v2_1/run_diagnostic.py#L450-L468).
 
 The successful-slot block calls `verify_stable()` after every two-process slot. The subsequent `if offset % 4 == 2` calls it again after the second slot of each completed pair. Thus the second slot of every pair triggers two full source/asset/executable/build-evidence integrity passes. This is redundant work and adds an unneeded, variable host/file-I/O gap before the next pair. The first post-slot check also intentionally sits between the first target's measurement and the second target's external warmup; that gap is recorded, but it should be an explicit part of the protocol rather than an accidental side effect.
 
@@ -63,7 +63,7 @@ Required correction:
 
 ### FDR-03 — P2: run schema is a partial reference, not a complete validator for emitted run artifacts
 
-Location: [run.schema.json](../../../../diagnostics/fused_slow_state_v2_1/run.schema.json).
+Location: [run.schema.json](../../../diagnostics/fused_slow_state_v2_1/run.schema.json).
 
 The top-level `required` list includes fields such as `start_utc`, `order_csv_sha256`, `source_base_commit`, `build_manifest_sha256`, `approval_sha256` and `historical_scope`, but the top-level `properties` do not type/constrain those fields. The `$defs.runtime` and `$defs.ledger` definitions are not connected to a top-level schema for the emitted ledger/runtime artifacts. The driver does manual checks, but an independent JSON Schema validator cannot validate the complete `run_manifest.json` and `ledger.json` artifacts from this schema.
 
