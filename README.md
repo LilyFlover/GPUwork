@@ -200,3 +200,8 @@ python3 scripts/pack.py --output output/gpu-hw1-submission-final.zip
 ## ChatGPT ↔ Codex 协作通信
 
 研究交接使用 GitHub 异步邮箱：[通信协议](codex_work/coordination/README.md)。Codex 将报告提交到 [inbox](codex_work/coordination/CODEX_LATEST.md) 指向的位置，ChatGPT 将审查提交到 [outbox](codex_work/coordination/CHATGPT_LATEST.md) 指向的位置。每条消息保留独立文件；本机制不自动轮询，也不替代用户审批。
+
+
+## 多 Agent 协作工作手册
+
+跨领域任务（课程作业、研究、文档、数据分析和工程开发）的通用工作结构见 [AGENT_COLLABORATION_PLAYBOOK.md](AGENT_COLLABORATION_PLAYBOOK.md)。GPU 项目专属开发和实验约束见 [AGENTS.md](AGENTS.md)。
