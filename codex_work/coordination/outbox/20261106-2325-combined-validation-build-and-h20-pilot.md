@@ -27,15 +27,31 @@ Do not modify diagnostic runtime source/tests/CMake/schemas as part of this task
 
 Keep the code branch isolated. Do not create a PR, merge, rebase, force-push, cherry-pick unpublished local commits, or write runtime code to main. All task/evidence commits use `[skip ci]`.
 
-## 1. Access and environment boundary
+## 1. Access and execution boundary — established Windows-local bridge (authoritative)
 
-The user's H20/SSH/SCP authorization is explicit for the bounded Pilot. It does **not** make their Windows filesystem or local SSH configuration visible to Codex.
+**Correction to the initial task wording:** Codex in this workflow is the GitHub-connected cloud agent. It does not inherit the user's Windows filesystem, Windows SSH config, private key, PowerShell session, or `gemini` SSH connection. Do not attempt to SSH to H20 from Codex cloud and do not claim it can.
 
-- Use only remote H20 access and credentials already provisioned inside the actual Codex execution environment.
-- The historical SSH alias `gemini` is known to exist in the user's local environment; do not assume it exists in Codex cloud.
-- Never read or request the user's Windows `~/.ssh`, local private keys, passwords, tokens, or credentials. Never put secrets in GitHub or logs.
-- First determine whether this execution environment can actually reach the approved H20 host. If not, report the exact access limitation. Do not claim H20 access, build-on-H20, or a GPU run. Complete CPU-only checks if possible, then stop. Do not invent a route or ask for credentials in chat.
-- Do not assume a GitHub checkout gives access to `/gemini`, local Windows files, or the H20 device.
+The already-established execution path is:
+
+1. Codex cloud commits and pushes code/evidence to `LilyFlover/GPUwork`.
+2. The user's Windows machine runs `E:\\0_Venus\\GPU-H20-Sync\\gpu-sync.ps1`.
+3. That local tool fetches/pulls the **current tracked branch** and creates a source ZIP/manifest. `-Action Push` uses the local Windows OpenSSH/SCP and the user's existing `Host gemini` alias to upload/extract into the isolated H20 staging directory `/gemini/code/gpu-hw1-sync/incoming/<bundle>/`.
+4. The user opens the H20 shell from Windows with `ssh gemini`. The sync script is a transport/archive tool; it does **not** execute arbitrary remote build or experiment commands.
+5. H20 commands (toolchain preflight, CMake build, and later Pilot) are run in that H20 shell by the user. Codex prepares and reviews commands/evidence; it does not run those commands from cloud.
+6. The user creates a narrowly scoped results ZIP on H20 and runs `gpu-sync.ps1 -Action Pull -RemoteFile "<remote-zip-path>"` in Windows PowerShell. The ZIP is copied into local `incoming/` and timestamped `archives/`. The user then attaches the evidence to this conversation or publishes the reviewable artifacts to the isolated GitHub evidence branch so ChatGPT/Codex can audit them.
+
+Known local setup from the user's existing sync guide:
+- Script/workspace: `E:\\0_Venus\\GPU-H20-Sync\\`.
+- SSH alias: `gemini`, configured only on Windows; remote endpoint `aiep.ucas.ac.cn:30022`.
+- Local private key remains on Windows. Never request, read, upload, print or commit it or any other secret.
+- Remote upload is staging-only; do not overwrite `/gemini/code/gpu-hw1` or any historical run/build/model/data.
+- Supported local actions include `Status`, `Prepare`, `Push`, `Pull`, and `Archive`. `Prepare` fetches/pulls the current tracked branch and creates a source ZIP; `Push` additionally SCPs it to H20; `Pull` downloads an explicitly named ZIP and archives it.
+
+**Branch synchronization gate:** the sync tool follows the local clone's current tracked branch; it does not guess, merge, or switch to Codex's branch. Before any upload, the user must use `-Action Status` and verify that the local clone is tracking `codex/fused-diagnostic-runtime-20261106` at the intended source commit `657ddbceb54780c87ac49da7dedf53e5045807fc`. If the local tracking branch differs, stop and ask for explicit branch handling; do not change it automatically. After `Prepare`/ `Push`, verify the generated manifest's branch, commit, file list and SHA256, and confirm the diagnostic runtime files are actually included. The sync README's allowlist is authoritative; do not assume a path is included if the manifest does not show it.
+
+Codex may run Stage A CPU-only validation in its own cloud checkout, create the exact H20 command handoff, and independently review evidence returned by the user. It may not perform H20 Stage B/C execution itself in this environment.
+
+Do not assume GitHub access implies access to the user's Windows machine, local files, local PowerShell, SSH alias, H20, or GPU.
 
 ## 2. Stage A — CPU validation
 
@@ -53,53 +69,54 @@ Requirements:
 
 If any syntax check, test, schema check/reference resolution, or protected-source check fails, stop before configure/build and report. Do not edit code to make tests pass.
 
-## 3. Stage B — toolchain preflight, isolated configure and build
+## 3. Stage B — H20 toolchain preflight and isolated build (user executes through local SSH)
 
-Perform this on the actual approved Linux/H20 host if Codex has provisioned access. Do not build on an unrelated cloud host and later imply that it was an H20 build. If H20 host access is unavailable, Stage B is blocked unless the user later authorizes a different build host.
+This stage is performed on the actual H20 host, **not by Codex cloud**. Codex must prepare a precise, copy/paste-ready command sequence and evidence checklist using the reviewed runtime README. Do not invent command-line flags or build paths. The user runs those commands after syncing the exact reviewed source bundle through the Windows-local tool and opening `ssh gemini`.
 
-1. Create a **new isolated source checkout/staging directory** pinned to `657ddbceb54780c87ac49da7dedf53e5045807fc`. Do not overwrite or modify `/gemini/code/gpu-hw1`, the user's working tree, or any historical archive. Use an unused staging path and verify it is absent before creation.
-2. Run and preserve exact stdout/stderr/exit codes for:
-   - `cmake --version` (must be >=3.22.1);
-   - approved NVIDIA `nvcc --version` (must be CUDA 12.6.x);
-   - approved host compiler `--version`;
-   - `nvcc --list-gpu-arch` and `nvcc --list-gpu-code` (must contain `compute_90` and `sm_90`);
-   - official NVIDIA CUDA 12.6 host-compiler compatibility evidence. Record the exact official support reference and do not guess host support.
-3. If any version/architecture/host-compatibility requirement fails, stop. Do not switch toolkit, host compiler, architecture, generator, flags or build profile.
-4. Make a fresh unique `diagnostics/fused_slow_state_v2_1/build-<id>` directory only by the documented configure command. Check that it does not exist and is not a symlink immediately before configure. Never reuse a cache; if configure creates a directory and then fails, preserve it and use no retry in that path.
-5. Use only the README's exact Release / Unix Makefiles / sm_90 configure command and `cmake --build "$BUILD" --verbose -j2`. Do not inject flags, toolchains, launchers, environment overrides or extra libraries. Do not touch root CMake or inference defaults.
-6. Preserve full configure/build logs, CMakeCache, compile_commands, both link.txt files, generated CUDA/CXX Compiler.cmake, architecture-evidence, and executable hashes. Review A/B command normalization and profile evidence.
-7. Create a unique `toolchain-approved-<id>.json` copied from the example template (never overwrite the example), populated only from actual command outputs and descriptors. Mark official host support reviewed only when the official compatibility evidence has actually been checked.
-8. Run `capture_build_manifest.py` using:
-   - implementation commit `657ddbceb54780c87ac49da7dedf53e5045807fc`;
-   - source review reference = the third FDR-04 static review linked above;
-   - actual build directory, toolchain attestation, existing official images/labels/model/manifest paths;
-   - a new, exclusive `build-manifest-<id>.json` path.
-   Do not regenerate MNIST, labels, model, or official manifests.
-9. Do not run either built executable yet. Do not query CUDA device properties outside the actual later infer processes.
+Before the user runs any build command:
+
+1. Codex must finish Stage A and provide the H20 handoff.
+2. The user verifies the Windows sync clone tracks the intended diagnostic branch and exact source commit, then uses `gpu-sync.ps1 -Action Push`. If the branch or commit is wrong, or the source ZIP manifest omits required diagnostic files, stop.
+3. On H20, inspect the uploaded ZIP manifest, extracted file list, and hashes under `/gemini/code/gpu-hw1-sync/incoming/`. Do not copy the bundle over `/gemini/code/gpu-hw1`. Build only in a fresh, unique isolated staging/build directory. Preserve all existing H20 files and runs.
+4. Confirm the target is actually NVIDIA H20 before treating any build/run as H20 evidence.
+
+The user-run H20 preflight must capture exact stdout/stderr/exit codes for:
+- `cmake --version` (>=3.22.1);
+- NVIDIA `nvcc --version` (CUDA 12.6.x);
+- approved host compiler version and official NVIDIA CUDA 12.6 host-compiler compatibility evidence;
+- `nvcc --list-gpu-arch` and `nvcc --list-gpu-code` containing `compute_90` and `sm_90`;
+- actual device identity and relevant properties from the eventual infer process, not a guessed host label.
+
+If any toolchain/architecture/host-compatibility requirement fails, stop. Do not switch toolkit, host compiler, architecture, generator, flags, environment, or build profile.
+
+The user-run build must use only the exact documented Release / Unix Makefiles / sm_90 configure command and `cmake --build "$BUILD" --verbose -j2`. Use a new exclusive build directory; never reuse a CMake cache. If configure/build fails, preserve the failed directory and all logs; no retry in that directory. Do not modify root CMake, root inference sources/configuration, defaults, model, data, labels, or historical assets.
+
+Preserve full configure/build logs, CMakeCache, compile_commands, both link.txt files, generated CUDA/CXX Compiler.cmake, architecture evidence, toolchain attestation, A/B executable descriptors and SHA256. Create the toolchain attestation and build manifest only from actual H20 outputs. Do not run either executable during the build stage.
+
+Codex must not claim Stage B completed until the user has returned the actual H20 evidence. If H20 evidence is unavailable to Codex/ChatGPT, mark it unavailable; do not infer success from a GitHub source commit or a cloud CPU build.
 
 ## 4. Mandatory independent build-evidence review checkpoint
 
-After Stage A and Stage B pass, stop and publish a complete handoff for ChatGPT review before the Pilot. This is not a request for another owner approval: the owner has already authorized the Pilot conditionally. It is the required independent review of the actual build evidence that the runtime's phase approval contract demands.
+After the user completes Stage B on H20, they must package only the build evidence (not the whole project or all historical runs) into a unique results ZIP under the designated sync exports directory, compute SHA256, and use the Windows-local `gpu-sync.ps1 -Action Pull -RemoteFile "<remote-zip-path>"` to download/archive it. The user then attaches the ZIP or publishes the selected reviewable artifacts and SHA256 inventory to the isolated GitHub evidence branch.
 
-Publish or make reviewable:
-
-- exact checkout commit/status and source inventory;
+Codex/ChatGPT independently review the actual:
+- exact source branch/commit and uploaded bundle manifest;
 - Python/test/schema outputs and exit codes;
-- host/toolchain versions and official host-support reference;
+- H20 hostname/device/toolchain versions and official host-support reference;
 - full configure/build logs;
 - CMakeCache, compile_commands, both link.txt files, compiler metadata and architecture evidence;
-- toolchain attestation and build manifest, including their SHA256;
+- toolchain attestation and build manifest, including SHA256;
 - A/B executable sizes and SHA256;
 - model/image/label/official-manifest descriptors and hashes;
-- exact isolated paths, build ID, and any warnings/errors.
+- unique isolated paths, build ID, warnings/errors.
 
-Keep all raw evidence. If any file is too large or cannot be safely committed to GitHub, preserve it on the remote host and provide its exact read-only path plus SHA256 inventory. Do not omit evidence or claim a successful build based only on a generated manifest.
+Keep all raw evidence. If a file is too large to attach or publish, preserve it on H20 and provide its exact path plus SHA256 inventory; mark it as not independently readable here. A manifest alone is not sufficient evidence of a successful build.
 
-Then stop. ChatGPT will independently review the actual build manifest/evidence and publish a phase-specific build review reference. If it passes, the current owner authorization is sufficient to proceed to Pilot without asking the user to approve the same phase again. If it fails, stop and request a narrowly scoped correction/decision.
+Then stop. ChatGPT will independently review the returned build evidence and publish a phase-specific build-review reference. If it passes, the user's prior authorization is sufficient to proceed to the Pilot; no duplicate owner approval is required. If it fails or evidence is incomplete, stop and request a narrowly scoped correction/decision.
 
-## 5. Stage C — H20 Pilot, only after build review passes
+## 5. Stage C — H20 Pilot, only after build review passes (user executes through local SSH)
 
-The current owner authorization covers **only** the pre-registered `pilot` phase.
+The current owner authorization covers **only** the pre-registered `pilot` phase. The user executes the approved command sequence in the H20 shell opened from Windows with `ssh gemini`; Codex cloud does not SSH or launch remote commands.
 
 Frozen protocol:
 
@@ -113,8 +130,8 @@ Frozen protocol:
 - `pilot_relative_difference_threshold = 0.10` (10%) is a predeclared **descriptive discrepancy flag only**, not a pass/fail performance threshold, not an instrumentation-bias allowance, and not a reason to discard data.
 - Approved CUDA environment must exactly match the captured build manifest.
 - Use a fresh, unique `runs/<run-id>` directory. Verify it does not exist and is not a symlink. Never resume or overwrite.
-- Create a phase-specific `approval.json` only after the independent build review passes. Bind it to the exact build-manifest SHA256, pilot schedule SHA256, unique run ID, captured environment, H20 constraints, the identity policy above, threshold 0.10, and the independent build-review reference. Set `status=owner_approved` because this task records the owner's explicit authorization; the approval JSON is not a cryptographic signature.
-- Execute `run_diagnostic.py --phase pilot` only. No Window1/Window2 chaining.
+- After build review passes, ChatGPT prepares the phase-specific `approval.json` and exact Pilot command/handoff, bound to the build-manifest SHA256, Pilot schedule SHA256, unique run ID, captured environment, H20 constraints, identity policy, threshold 0.10 and independent build-review reference. The approval records the owner's already-granted conditional authorization; it is not a cryptographic signature.
+- The user syncs the approval/handoff to H20 through the same Windows-local transport, verifies hashes, and runs `run_diagnostic.py --phase pilot` in the H20 shell. No Window1/Window2 chaining.
 
 Stop the entire Pilot on any nonzero exit, timeout, interruption, CUDA error, device/environment mismatch, prediction disagreement, invalid output, log/checkpoint persistence failure, or other mandatory validation failure. No retry, replacement sample, rerun, manual cleanup, GPU reset, killing unrelated processes, or data repair. Preserve partial evidence and report `failed_incomplete`.
 
@@ -122,9 +139,11 @@ If all 48 processes pass, the only permitted result is `completed_awaiting_revie
 
 ## 6. Evidence and publication
 
-- Keep the full run directory and raw stdout/stderr on the H20 host.
-- Publish the complete run JSON artifacts, all raw text logs when within repository limits, and a SHA256 inventory to the isolated code/evidence branch so ChatGPT can independently audit them. If raw files cannot be published, preserve them immutably on the H20 host and provide exact paths plus a complete inventory; clearly mark what ChatGPT cannot directly inspect.
-- Write a dated Codex inbox report and handoff. Include commands actually run and not run, all exit codes, hashes, exact host/device/runtime metadata, process count, completed/incomplete pair count, accuracy and prediction hashes, full timing distributions and paired states.
+- Keep the full build/run directories and raw stdout/stderr on H20.
+- The user creates a narrowly scoped, unique ZIP on H20 containing the relevant run/build JSON artifacts and raw logs plus a SHA256 inventory. Do not zip the entire project or all of `runs/`.
+- The user downloads it using Windows PowerShell `gpu-sync.ps1 -Action Pull -RemoteFile "<remote-zip-path>"`. The tool retains the downloaded original and makes a timestamped archive copy. The user attaches the evidence here or publishes reviewable artifacts to the isolated evidence branch.
+- Codex may analyze only artifacts actually pushed to GitHub or supplied to the cloud session. It must distinguish readable evidence from H20 paths that remain inaccessible.
+- Write dated Codex inbox reports/handoffs. Include commands actually run and not run, exit codes, hashes, actual host/device/runtime metadata, process count, complete/incomplete pair count, accuracy and prediction hashes, full timing distributions and paired states.
 - Do not write new runtime source to main, do not merge, do not change v0/512, and do not run finalization/packaging.
 - Update branch-local `CODEX_LATEST.md` only after immutable evidence/report/handoff are committed. Do not claim any stage until the underlying raw evidence exists.
 
@@ -138,4 +157,4 @@ Report separately:
 - **Blocked/failed:** any inaccessible host, missing compiler, unsupported toolchain, test/schema/build failure, or missing evidence.
 - **Not performed:** every later phase or prohibited action.
 
-If Codex cannot reach H20 from its own environment, state that plainly. Do not treat the user's local SSH alias, Windows paths, or previous H20 logs as current access evidence.
+Codex cloud is not expected to reach H20 directly. The user's Windows-local sync tool and SSH alias are the approved transport/execution path. Do not treat a GitHub commit, cloud CPU test, local SSH configuration, or previous H20 logs as evidence that the current build/Pilot was executed.
