@@ -58,3 +58,12 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - Verified from current `scripts/evaluate.py` that `warmups=1` is one additional full-N infer subprocess using the same executable and runtime settings before each measured process; its own 512-sample inner warmup remains separate. Requested v2.1 to state this protocol explicitly, resolve possible duplicate CUDA flags between existing `add_compile_options` and proposed `CMAKE_CUDA_FLAGS`, preflight CMake/nvcc support for sm_90, and make the Pilot's feasibility-only decision boundary and paired-state reporting explicit.
 - The original Cohort B metrics/binary were not independently available in inspected GitHub/cloud materials. Without upload, any new diagnostic only characterizes its new frozen build; it cannot establish the cause of the historical B slow state.
 - No implementation, build, H20 access, infer, profiler, Pilot, formal window, or finalization is approved. The Windows-local recovery recommendation is withdrawn; Codex must use only GitHub and actually accessible cloud files. Main default remains v0/512 and historical evidence remains protected.
+
+
+## 2026-11-06 — v2.1 documentation task issued to Codex
+
+- Task: [Fused diagnostic v2.1 minimal documentation revision](coordination/outbox/2026-11-06-fused-diagnostic-v2-1-request.md).
+- Task commit: `9b7f74de4c527e12f50810beafaa39db1a631c53`; ChatGPT latest-pointer commit: `fc72b8c2124d379f7c5f8cb3bd582376670cf3c1`; project status commit: `0690f4af43656e44eb6388cf0b4756937a229207`.
+- Scope is limited to clarifying external warmup semantics, avoiding duplicate CUDA flags and specifying sm_90 toolchain checks, defining Pilot as feasibility-only with paired-state reporting, and preserving the historical Cohort B inference boundary.
+- Codex must work from GitHub/currently accessible cloud files only; no Windows-local filesystem access.
+- No source changes, configure/build, H20 access, infer, Pilot, formal window, or finalization is authorized. v2 remains immutable; v2.1 must be delivered on a new branch and reviewed before any execution decision.
