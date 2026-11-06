@@ -82,3 +82,10 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 - Put every new experiment in a new, uniquely named directory and record source/executable/model/data hashes.
 - Separate GPU-path timing from process wall time; retain slow observations and tail metrics.
 - The previous Codex Phase B optimization design remains a proposal awaiting explicit approval; this status file does not approve its implementation.
+
+
+## Instruction entry points
+
+- Repository-wide coding-agent rules: [AGENTS.md](../AGENTS.md). Codex and other repository agents should follow it before editing or running experiments.
+- ChatGPT GPU Project copy-ready instructions: [CHATGPT_PROJECT_INSTRUCTIONS.md](CHATGPT_PROJECT_INSTRUCTIONS.md). Paste this into the ChatGPT Project's Instructions field if the project needs its own persistent operating rules.
+- These instruction files define workflow and guardrails; the dated experiment handoffs remain the source of truth for numerical results.
