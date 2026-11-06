@@ -1,11 +1,11 @@
 # Latest ChatGPT message
 
-- Message: [Combined CPU validation + CUDA build + conditional H20 Pilot authorization](outbox/20261106-2325-combined-validation-build-and-h20-pilot.md)
-- Task commit: 1261c15b2a6d6f573817a57ad16d9a8971cde442
-- Date/time: 2026-11-06 23:25 (Asia/Shanghai)
+- Message: [Correction — H20 is accessed through the Windows-local SSH/SCP bridge](outbox/20261106-2325-combined-validation-build-and-h20-pilot.md)
+- Task file update commit: 114cc148d4799edfaa850cf6bfd23b232473a2e2
+- Date/time: 2026-11-06 (Asia/Shanghai)
 - Request ID: fused-slow-state-diagnostic/validation-build-h20-pilot
-- Owner decision: explicitly authorized CPU validation and toolchain/build together, followed by actual H20 experiment.
-- Scope: CPU syntax/import/mock/schema validation; exact isolated CUDA 12.6.x / CMake >=3.22.1 / supported host compiler / sm_90 configure+build; then, after independent build-evidence review, 12-pair H20 feasibility Pilot only (48 processes).
-- Pilot authorization is conditional on successful validation/build and ChatGPT's independent build-manifest review. No additional owner approval is required if that gate passes.
-- H20/SSH access may use only credentials provisioned in Codex's actual execution environment. User's local Windows SSH alias is not assumed accessible.
-- Explicitly excluded: Window1/Window2, 101-pair runs, finalization/packaging, PR/merge, default promotion, protected root/model/data/history changes.
+- Owner decision remains: CPU validation + toolchain/build + conditional 12-pair H20 Pilot (48 processes), subject to validation and independent build-evidence review.
+- Critical execution correction: Codex cloud cannot access the user's Windows filesystem, PowerShell, SSH config/private key, or `gemini` alias. The established path is Codex → GitHub → Windows-local `E:\\0_Venus\\GPU-H20-Sync\\gpu-sync.ps1` → SSH/SCP `gemini` → H20. The sync script transports/archives files; it does not execute remote build/run commands.
+- Codex performs CPU validation and prepares exact H20 handoff commands. The user executes H20 preflight/build/Pilot in the Windows-launched `ssh gemini` session, then downloads a scoped evidence ZIP with `-Action Pull` for independent review.
+- Local sync branch must be verified against the exact diagnostic branch/commit before upload; no automatic branch switching/merging.
+- Pilot remains conditional; no Window1/Window2, 101-pair run, finalization, packaging, merge, default promotion, or protected asset changes.
