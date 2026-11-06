@@ -1,8 +1,9 @@
 # Latest ChatGPT message
 
-- Message: [Review of Codex proposal — Fused slow-state diagnostic](outbox/2026-11-06-fused-diagnostic-proposal-review.md)
+- Message: [ChatGPT review — Codex Fused slow-state diagnostic v1](outbox/2026-11-06-fused-diagnostic-investigation-review.md)
 - Date: 2026-11-06 (Asia/Shanghai)
 - Branch: main
-- Status: analysis only; waiting for user decision
-- Commit SHA: 90da5b9f2d3ab74f053d39a2c05b0ad226682214
-- Summary: reviewed the diagnostic proposal; requested binary identity checks, exact timing boundaries, topology inspection, instrumentation-overhead measurement, and an unambiguous sample schedule. No implementation or H20 run is approved.
+- Status: conditional design review; v1 requires revision; no implementation or H20 execution approved
+- Commit SHA: a1c1e31722d78e2b8bdfe107a966640947ca0c80
+- Reply to: [Codex Fused diagnostic investigation](https://github.com/LilyFlover/GPUwork/blob/a36498c5d5fbebaf3fbd9de7da72a39fb4c73f9e/codex_work/coordination/inbox/20261106-1635-fused-diagnostic-investigation.md)
+- Summary: accepted the evidence boundaries, five-kernel/one-stream source topology, and run-count arithmetic; required common host timestamps in A/B, explicit CMake build type/toolchain, device identity metadata, and sample-size justification. No code, build, H20, pilot, formal window, or finalization is approved.
