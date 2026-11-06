@@ -1,5 +1,59 @@
 # 实验报告：从零 CUDA CNN 识别 MNIST
 
+## 2026-11-06：Phase 1 三方交错实验（batch=512）
+
+本节记录独立的 triad-interleaved 实验队列，数据归档于学校服务器：
+
+/gemini/code/gpu-hw1-sync/archive/phase1-20261106/
+
+本队列包含 12 轮 × 3 个后端（v0、specialized、fused），共36次正式测量；每次完整处理官方 MNIST 测试集 N=10000，batch=512。它与 codex_work/phase_a_review 中 fused/batch=1024 的101次可靠性实验是不同队列，不能混合样本或统计量。
+
+### 归档与一致性审计
+
+归档创建记录：TRIAD FILES=144、V0 FILES=22、ARCHIVED FILES=167、READ_ONLY=True、MANIFEST=OK。后续清单审计核对了167个 manifest 条目、168条 SHA256SUMS 记录和169个实际文件（含 manifest 与 SHA256SUMS），全部通过。
+
+36/36组记录成功解析，审计 ERROR=0、WARNING=15。模型、图像、标签、预测文件的记录哈希各自只有一个唯一值；每个后端12轮的 infer_sha256 各自一致；metrics.json 与 stdout.json 一致。三种后端预测一致，记录准确率为9894/10000（98.94%）。
+
+警告来自历史元数据缺失：V0 的12份 metrics 中 gpu 字段为空，24条 V0 stderr 计时记录没有 device_name 和 warmup_samples；V0 timing_protocol 仍记录 inner_warmup_samples=512，但旧版 stderr 没有独立输出该字段。36份记录的 gpu_driver_query 全为空。Specialized/Fused 的日志和 metrics 明确记录 NVIDIA H20。审计时 nvidia-smi 可执行文件存在，但两条查询均返回退出码0且 stdout/stderr 为空。因此不能用其他后端的设备记录填补 V0 的空字段，也不能据此断言当前没有 GPU。
+
+### GPU 路径性能
+
+单位为 ms；每个后端 n=12。
+
+| 后端 | Mean | Median | Q1 | Q3 | IQR | Min | Max | SD |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| V0 | 90.3295 | 83.2768 | 82.5956 | 95.0901 | 12.4945 | 82.4065 | 114.6429 | 12.1515 |
+| Specialized | 35.3692 | 29.1059 | 28.8001 | 36.7244 | 7.9243 | 28.5580 | 54.7156 | 11.2541 |
+| Fused | 12.7401 | 2.1071 | 1.9711 | 26.8757 | 24.9046 | 1.9489 | 29.4185 | 13.2883 |
+
+Process wall-time median 分别为 V0 1818.2339 ms、Specialized 1611.6342 ms、Fused 1609.1238 ms。GPU 路径时间不是纯 kernel 时间，也不是整个进程时间；Fused 的 GPU 路径优势不能直接等同为端到端程序加速。
+
+### 配对加速比
+
+按相同轮次配对：
+
+| 比较 | 配对比值中位数 | 配对比值几何平均 |
+|---|---:|---:|
+| V0 / Specialized | 2.8787× | 2.6359× |
+| Specialized / Fused | 14.2359× | 5.6790× |
+| V0 / Fused | 42.1477× | 14.9694× |
+
+总体中位数之比 V0/Fused 约39.52×，它与“配对比值中位数”42.1477×及“配对比值几何平均”14.9694×是不同统计量，报告时必须明确标注。
+
+### Fused 双状态
+
+按正式测量值分类：7/12次低于5 ms，平均2.0049 ms；5/12次高于20 ms，平均27.7694 ms；没有观测落在5–20 ms。快慢两组均值相差约13.85倍。
+
+检查外部预热进程和正式测量进程的两条 stderr 记录后，发现慢状态不总是只出现在正式测量进程：有的轮次预热快而测量慢，有的两次都慢，也有预热慢而测量快。因此不能简单归因于“首次 CUDA 初始化”。目前没有分段 H2D/kernel/D2H 计时或逐次 CPU enqueue 时间，根因尚未确定。
+
+### 当前决定
+
+- 保持 inference_config.h 默认 v0/512。
+- 不运行 finalize.py，不根据12次样本选择最终配置。
+- 不修改 CUDA 源码、模型、数据、图片或原始归档。
+- 下一步在独立目录中记录 CPU enqueue、H2D、各 kernel 阶段、D2H 和 CUDA device properties；保留所有慢样本。
+- 完整表格、12轮配对数据、警告解释和下一步约束见 [Phase 1 Handoff](codex_work/phase1_triads_20261106/PHASE1_HANDOFF.md)。
+
 ## 2026-11-04：V0 已有成绩与本轮候选状态
 
 用户提供的真实 H20 V0 结果为：官方测试 10000 张，9894 正确、98.94%；完整 H2D+Forward+D2H 中位 82.769 ms；进程中位 1804.615 ms。该结果来自用户提供的截图/说明，云端没有原 model/model.bin、result.png、完整 metrics.json，不能声称已在云端复制了缺失文件或复测了该成绩。
@@ -78,24 +132,21 @@ error: cudaGetDeviceCount(&count): CUDA driver version is insufficient for CUDA 
 
 上述失败不能记为 GPU 测试通过。尚未完成 GPU 数值检查、MNIST 全量训练或 H20 计时；**没有准确率 ≥96% 的实测结论**。不提供 result.png 或虚构权重；最终提交包必须等待真实评测。
 
-## H20 实测记录（待执行并填写）
+## 当前 H20 实测与最终验收状态（截至 2026-11-06）
 
-| 项目 | 实测值 |
+| 项目 | 当前证据与状态 |
 |---|---|
-| GPU/驱动/nvcc/CMake | 未验证 |
-| CUDA 12.6 编译 | CI 与 Codex 云端均通过：nvcc 12.6.85 / sm_90，三个目标均编译链接成功 |
-| CPU 工具测试 | CI 与云端均 6/6 通过；语法检查和源包生成通过 |
-| CTest GPU 数值检查 | 云端已尝试，CUDA 初始化失败；H20 数值检查待执行 |
-| 真实 64 张 smoke | 未验证 |
-| 训练数据/模型 SHA256 | 未生成 |
-| 最后一轮训练 loss/accuracy | 未测试 |
-| 官方测试正确数 / 10000 | 未测试 |
-| 官方测试准确率 ≥96% | 未验证 |
-| 全 N H2D+forward+D2H 中位时间 | 未测试 |
-| 整个 infer 子进程中位时间 | 未测试 |
-| 提交包大小、result.png | 待真实评测 |
+| 官方测试准确率 | 已有实测记录：9894/10000，98.94% |
+| batch-512 三方交错实验 | 36次正式测量，12次/后端；归档完整性审计0 errors |
+| GPU路径中位数 | V0 83.2768 ms；Specialized 29.1059 ms；Fused 2.1071 ms |
+| Fused 稳定性 | 7/12 <5 ms，5/12 >20 ms；根因未明 |
+| Process Time 中位数 | V0 1818.2339 ms；Specialized 1611.6342 ms；Fused 1609.1238 ms |
+| H20 设备元数据 | Specialized/Fused 显式记录 NVIDIA H20；V0 自身设备字段缺失；历史 driver query 为空 |
+| 当前默认配置 | v0/512，未改变 |
+| scripts/finalize.py 最终验收 | 本次 triad 队列未执行；不能据此宣布最终配置已验收 |
+| 提交包与最终结果图 | 不由本次 triad 审计生成或更新 |
 
-运行命令见 README.md。评测工具自动保存真实指标、预测、stderr、哈希和混淆矩阵；图片由这些结果渲染。准确率不足会保留真实失败结果，最终打包会拒绝。
+另有独立的 batch-1024 / 101次 Fused 可靠性审查，详见 codex_work/phase_a_review/CODE_REVIEW.md。该队列与本节 batch-512 数据不可合并。
 
 ## 计时、风险及优化方向
 
