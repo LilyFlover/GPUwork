@@ -133,3 +133,8 @@ Use codex_work/coordination/README.md for asynchronous ChatGPT ↔ Codex communi
 - Never overwrite timestamped messages. Update only the latest-pointer files.
 - A message or recommendation is not user approval. Keep all experiment and protected-asset approval rules above.
 - GitHub is not a real-time chat or polling service; the user initiates each review/response cycle.
+
+
+## 10. General human-led multi-agent workflow
+
+For cross-domain work (coursework, research, documents, data analysis, engineering, and multi-agent delegation), also follow the repository's [AGENT_COLLABORATION_PLAYBOOK.md](AGENT_COLLABORATION_PLAYBOOK.md). It defines the general Owner → Orchestrator → Executor → Reviewer workflow, task briefs, risk/approval levels, validation, reporting, and handoff. This general playbook supplements rather than replaces the GPU-specific constraints in this file.
