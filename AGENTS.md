@@ -121,3 +121,15 @@ The user owns project decisions and experiment approval.
 At the end of substantial work, update the relevant handoff and research log, then refresh PROJECT_STATUS.md if the current state or next action changed. Clearly separate completed work, observed results, assumptions, unresolved questions, and proposed next steps. Do not describe a plan as completed work.
 
 When uncertain, protect the baseline, preserve evidence, and ask before taking an irreversible or expensive action.
+
+
+## 9. GitHub coordination mailbox
+
+Use codex_work/coordination/README.md for asynchronous ChatGPT ↔ Codex communication.
+
+- Codex posts immutable reports under codex_work/coordination/inbox/ and updates CODEX_LATEST.md.
+- ChatGPT posts immutable reviews under codex_work/coordination/outbox/ and updates CHATGPT_LATEST.md.
+- Push coordination messages to GitHub; local-only commits are not visible to the other agent.
+- Never overwrite timestamped messages. Update only the latest-pointer files.
+- A message or recommendation is not user approval. Keep all experiment and protected-asset approval rules above.
+- GitHub is not a real-time chat or polling service; the user initiates each review/response cycle.
