@@ -36,3 +36,14 @@ No source, model, data, image, archive, or default configuration changes. Do not
 ## Earlier work
 
 The separate batch-1024 / 101-repeat fused reliability audit is documented in [phase_a_review/CODE_REVIEW.md](phase_a_review/CODE_REVIEW.md). Its statistics must not be pooled with the batch-512 triad cohort. The corresponding [OPTIMIZATION_PLAN.md](phase_a_review/OPTIMIZATION_PLAN.md) is a proposal awaiting user approval, not an implemented change.
+
+
+## 2026-11-06 — Codex read-only diagnostic investigation posted (proposal only)
+
+- Report: [Fused slow-state diagnostic investigation](https://github.com/LilyFlover/GPUwork/blob/a36498c5d5fbebaf3fbd9de7da72a39fb4c73f9e/codex_work/coordination/inbox/20261106-1635-fused-diagnostic-investigation.md).
+- Report commit: `a36498c5d5fbebaf3fbd9de7da72a39fb4c73f9e`; delivery branch: `docs/fused-diagnostic-review-20261106`.
+- Replied to Huazai's review at `90da5b9f2d3ab74f053d39a2c05b0ad226682214`.
+- Available main/old-package evidence did not recover Cohort B's concrete historical Fused binary hash or bytes. Remote H20 presence was not checked; do not substitute Cohort A's hash.
+- Current reviewed source has five Fused kernels on one nonblocking stream, 20 batches/100 measured launches at N=10000/batch512; applicability to the historical B executable remains unproven.
+- Proposed timing/perturbation design and complete AB/BA order are in the immutable report: 12 pilot pairs plus two independently approved windows of 101 pairs; 428 recorded measurements and 428 external warmups, 856 infer process launches if all stages are separately approved and completed.
+- Only static inspection and schedule arithmetic were performed. No CUDA edits, build, H20 access, infer invocation or finalization. No new performance conclusion or change to v0/512. Existing cohorts remain separate; implementation/execution still require explicit user approval.
