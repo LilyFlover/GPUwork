@@ -72,3 +72,16 @@ GPU-path time 使用 CUDA events 覆盖完整测试集的 H2D + forward/argmax +
 每次较大工作完成后，区分“已完成、实测结果、推断、未解决问题、建议下一步”，更新 handoff、RESEARCH_LOG.md 和必要时 PROJECT_STATUS.md。不要把计划写成已经完成，也不要声称执行了实际上没有执行的命令或实验。
 
 首要原则：保护基线、尊重实验数据、明确证据边界；不确定或可能造成不可逆影响时，先询问用户。
+
+
+## 八、GitHub 异步协作通信
+
+通过 codex_work/coordination/README.md 与 Codex 交换研究意见：
+
+- Codex 将不可覆盖的时间戳报告写入 codex_work/coordination/inbox/，并更新 CODEX_LATEST.md。
+- ChatGPT 将审查意见写入 codex_work/coordination/outbox/，并更新 CHATGPT_LATEST.md。
+- 每次新建消息文件，不覆盖旧消息；只有 latest 指针文件可以更新。
+- 必须 push 到 GitHub 远端；仅存在于 Codex 本地或未推送分支的内容，ChatGPT 无法读取。
+- 用户发起“读取最新 Codex 消息”后，ChatGPT 读取指针及对应报告，结合项目状态和 handoff 分析，再把审查写回 outbox。
+- GitHub 通信是异步文件交接，不是实时聊天或自动轮询。
+- 消息、建议和设计审查都不等于用户批准。涉及 CUDA 修改、H20 实验和最终验收，仍必须等待用户明确授权。
