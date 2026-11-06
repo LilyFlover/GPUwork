@@ -1,5 +1,7 @@
 # CUDA C++ MNIST CNN
 
+
+项目协作规则：仓库级 agent 指令见 [AGENTS.md](AGENTS.md)；ChatGPT GPU Project 可复制指令见 [CHATGPT_PROJECT_INSTRUCTIONS.md](codex_work/CHATGPT_PROJECT_INSTRUCTIONS.md)。开始新工作前先阅读 [PROJECT_STATUS.md](codex_work/PROJECT_STATUS.md)。
 官方 MNIST 10000 张测试集已有 H20 实测记录：9894/10000，准确率 98.94%。2026-11-06 的 batch-512 三方交错实验已完成 36/36 组只读审计（0 errors、15 条历史元数据 warnings）；Fused 出现明显快/慢双状态，尚未完成根因诊断或最终配置验收。**当前默认仍为 v0/512**，不要把候选实验成绩当作已接受的最终配置。最新状态见 [共享项目状态](codex_work/PROJECT_STATUS.md) 和 [2026-11-06 实验交接](codex_work/phase1_triads_20261106/PHASE1_HANDOFF.md)。
 
 此前 Codex 的 batch-1024 / 101 次可靠性审查单独记录在 [Phase A Code Review](codex_work/phase_a_review/CODE_REVIEW.md)，不得与 batch-512 的36组数据合并统计。此前 Dense+Argmax 优化设计仍是待确认提案，见 [OPTIMIZATION_PLAN.md](codex_work/phase_a_review/OPTIMIZATION_PLAN.md)。
