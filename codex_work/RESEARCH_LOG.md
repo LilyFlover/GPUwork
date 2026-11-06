@@ -157,3 +157,13 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - Pilot is not final acceptance and does not authorize Window1/Window2, 101-pair runs, finalization/packaging, default promotion, merge, or protected asset changes. Keep v0/512 and all historical evidence protected.
 - No execution or experiment is claimed by this authorization/task publication.
 
+
+
+## 2026-11-06 — Correction: H20 execution uses the established Windows-local SSH bridge
+
+- Corrected the combined validation/build/Pilot task after identifying that Codex cloud cannot access the user's Windows filesystem, PowerShell, SSH config/private key or `gemini` alias.
+- Authoritative task file: [20261106-2325-combined-validation-build-and-h20-pilot.md](coordination/outbox/20261106-2325-combined-validation-build-and-h20-pilot.md), correction commit `114cc148d4799edfaa850cf6bfd23b232473a2e2`.
+- Established topology: Codex cloud commits/pushes GitHub; Windows-local `E:\\0_Venus\\GPU-H20-Sync\\gpu-sync.ps1` fetches/pulls the current tracked branch and uses local SSH/SCP alias `gemini` to transfer files to H20 staging; the user runs actual H20 shell commands through `ssh gemini`; result ZIPs return via `-Action Pull` for review.
+- The sync script transports and archives only; it is not a remote command executor. Codex performs CPU validation, prepares commands and reviews returned evidence. The user executes H20 toolchain/build/Pilot.
+- Before upload, verify the local clone tracks the exact diagnostic branch/commit and that the generated ZIP manifest includes required diagnostic paths. The sync tool does not automatically switch branches or merge.
+- Owner's conditional 12-pair Pilot authorization remains unchanged. No H20 execution, build, or Pilot is claimed by this correction. No Window1/Window2, finalization, default promotion, merge, or protected asset changes.
