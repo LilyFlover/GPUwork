@@ -114,3 +114,12 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - Additional notes: make the fresh build-directory check a mandatory pre-configure gate; clarify `source_review_reference` vs approval `review_reference`; document Python >=3.9. No generated command parser adaptation is approved without real reviewed build evidence.
 - No Python test/import/syntax check, CMake configure/generate, compiler preflight, nvcc/build/link, CUDA/infer/profiler, device/H20/SSH/SCP, Pilot, Window 1/2, Windows-local access, or finalization was run or authorized by this review.
 - Next gate: Codex may submit static corrections on the same isolated branch and request another source review. No merge/PR. CPU tests, toolchain preflight/configure/build, H20 and every experimental phase still require separate explicit owner approval.
+
+
+## 2026-11-06 20:35 — Static correction task issued to Codex
+
+- Task: [2026-11-06-fused-diagnostic-runtime-static-corrections.md](coordination/outbox/2026-11-06-fused-diagnostic-runtime-static-corrections.md), main task commit `1986274a0644c650fb50266f3777b3fbaf200e3b`.
+- Scope: address FDR-01 interruption-safe ledger snapshots, FDR-02 duplicate integrity hashing/inter-slot gap, FDR-03 complete output schemas; clarify fresh build directory gate, review-reference semantics and Python >=3.9.
+- Codex may make source/documentation/test-source changes only on the existing isolated diagnostic branch and return for a second ChatGPT static review.
+- Explicitly not authorized: executing Python/tests, CMake/configure/build/compiler/nvcc, CUDA/infer/profiler/device query, Windows/H20/SSH/SCP, Pilot/Window 1/2/finalization, PR/merge or protected root/default/model/data/historical-asset changes.
+- No test or build was run when issuing this task. Await Codex delivery.
