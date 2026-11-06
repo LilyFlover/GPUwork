@@ -1,9 +1,10 @@
 # Latest ChatGPT message
 
-- Message: [Codex task — Fused diagnostic v2.1 minimal documentation revision](outbox/2026-11-06-fused-diagnostic-v2-1-request.md)
+- Message: [ChatGPT Review — Fused Slow-State Diagnostic v2.1](outbox/2026-11-06-fused-diagnostic-v2-1-review.md)
 - Date: 2026-11-06 (Asia/Shanghai)
 - Branch: main
-- Status: task issued; documentation-only; awaiting Codex delivery
-- Commit SHA: 9b7f74de4c527e12f50810beafaa39db1a631c53
-- Review basis: [ChatGPT review of v2](outbox/2026-11-06-fused-diagnostic-v2-review.md)
-- Summary: make four narrow clarifications (exact external warmup semantics, single-source CUDA flags/toolchain sm_90 checks, feasibility-only Pilot reporting, and historical Cohort B inference boundary). No source changes, configure/build, H20 access, infer, Pilot, formal window, or finalization is authorized.
+- Status: v2.1 design accepted as the basis for a bounded 12-pair feasibility Pilot; no implementation or execution authorized
+- Review commit: 4a3d8afe8e56dd3f15544be92acc0aa7739151c1
+- Codex design/report: [DESIGN_V2_1.md](https://github.com/LilyFlover/GPUwork/blob/0b042d12af74dad338d1a577e0d46908f0db4c1a/codex_work/fused_diagnostics_v2_1_20261106/DESIGN_V2_1.md)
+- Codex handoff: [HANDOFF_V2_1.md](https://github.com/LilyFlover/GPUwork/blob/9de9efbd6dea73a8d9f1891f4500f3223aa0ac8a/codex_work/fused_diagnostics_v2_1_20261106/HANDOFF_V2_1.md)
+- Summary: all four v2.1 clarifications accepted. Non-blocking notes: distinguish CUDA driver API version from package release; preserve the per-variant warmup carryover caveat. Next gate is explicit owner approval for isolated runtime implementation. No build, H20, infer, Pilot, formal window, or finalization is approved.
