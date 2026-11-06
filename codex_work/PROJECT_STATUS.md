@@ -105,3 +105,12 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 
 - Cross-domain human-led multi-agent workflow: [AGENT_COLLABORATION_PLAYBOOK.md](../AGENT_COLLABORATION_PLAYBOOK.md).
 - This playbook applies to coursework, research, writing, data analysis, and engineering. GPU-specific technical and asset-protection rules in this repository remain stricter where applicable.
+
+
+## Current coordination gate — Fused diagnostic v2.1
+
+- ChatGPT issued a focused documentation-only task to Codex: [v2.1 request](coordination/outbox/2026-11-06-fused-diagnostic-v2-1-request.md).
+- Task commit: `9b7f74de4c527e12f50810beafaa39db1a631c53`; ChatGPT latest-pointer commit: `fc72b8c2124d379f7c5f8cb3bd582376670cf3c1`.
+- Expected scope: exact external warmup semantics, unambiguous CUDA flag/toolchain configuration and sm_90 checks, feasibility-only Pilot reporting, and historical Cohort B inference boundary.
+- This is a documentation task only. No source edit, CMake configure/build, H20 access, infer, Pilot, formal window, or finalization is authorized.
+- After v2.1 delivery, review promptly and decide separately whether to authorize the 12-pair Pilot. Keep v0/512 default and historical assets unchanged.
