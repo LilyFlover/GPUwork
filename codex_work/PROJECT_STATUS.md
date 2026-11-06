@@ -117,13 +117,14 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 - This playbook applies to coursework, research, writing, data analysis, and engineering. GPU-specific technical and asset-protection rules in this repository remain stricter where applicable.
 
 
-## Current coordination gate — FDR-04 static review accepted; validation approval pending
+## Current coordination gate — combined validation/build authorized; H20 Pilot conditionally authorized
 
-- Owner-approved diagnostic implementation remains isolated on codex/fused-diagnostic-runtime-20261106; no PR or merge.
-- Formal correction baseline: a06661002dcb972b811106ed5350ddac032c76bf.
-- Latest code commit: 657ddbceb54780c87ac49da7dedf53e5045807fc; verified branch HEAD: 473f16262a150268a0caa1cdf5c1d2bf32dd6cac.
-- Third ChatGPT review: [2026-11-06-fdr04-third-static-review.md](coordination/outbox/2026-11-06-fdr04-third-static-review.md). FDR-04 tail guard, per-run latch and independent finalization are accepted at static-source-review level. FDR-01 through FDR-03 remain accepted from the preceding review.
-- No Python tests/syntax/import checks, Schema parser/validator or instance validation have run. No configure/build, infer/CUDA/profiler/device query, Windows-local/H20/SSH/SCP, Pilot/windows or finalization has run.
-- Next gate: owner may explicitly approve a bounded CPU-only validation task (mock tests, syntax/import checks and Schema validation). Toolchain preflight/configure/build, executable validation, H20 access and the 12-pair feasibility Pilot each remain separate approval gates.
-- Prohibited until separately approved: all execution listed above; no PR/merge, default promotion, or changes to root source/config/default/model/data/historical assets.
-- Keep v0/512 as the compile-time default and preserve both historical cohorts and all raw evidence.
+- FDR-01 through FDR-04 are accepted at static-source-review level only: [third ChatGPT review](coordination/outbox/2026-11-06-fdr04-third-static-review.md).
+- Owner explicitly authorized CPU validation and CUDA toolchain/configure/build as one combined work package, followed by an actual H20 experiment.
+- Codex task: [combined validation + build + conditional H20 Pilot](coordination/outbox/20261106-2325-combined-validation-build-and-h20-pilot.md), task commit `1261c15b2a6d6f573817a57ad16d9a8971cde442`.
+- Code source remains the isolated branch `codex/fused-diagnostic-runtime-20261106`, immutable source commit `657ddbceb54780c87ac49da7dedf53e5045807fc`, branch pointer HEAD `473f16262a150268a0caa1cdf5c1d2bf32dd6cac`. No PR/merge.
+- Work sequence: CPU syntax/import/mock/schema validation → supported toolchain preflight and isolated Release build → independent ChatGPT review of actual build manifest/evidence → 12-pair H20 Pilot only (48 fresh processes).
+- The user has pre-authorized the Pilot conditional on the preceding gates. If build evidence passes independent review, no duplicate owner approval is required; phase approval must bind the exact build manifest, schedule hash, H20 identity constraints and environment.
+- Pilot predeclares 10% paired-difference discrepancy as a descriptive flag only; requires H20 / CC 9.0 and available CUDA UUID + PCI bus ID. Missing identity fails closed.
+- Codex must use only H20 access provisioned inside its own execution environment. The user's local Windows SSH alias/config is not assumed accessible. If unavailable, report blocked; never claim H20 execution.
+- No Window1/Window2, 101-pair run, `finalize.py`, `pack.py`, default promotion, merge, or root source/config/model/data/historical-asset changes are authorized. Default remains v0/512; preserve both historical cohorts and all raw evidence.
