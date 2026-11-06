@@ -145,3 +145,15 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - FDR-01 through FDR-04 are now accepted at static-source-review level only. Documented limits remain: single-writer/no concurrency lock, LF check is not full JSONL validation, in-memory latch is not crash recovery.
 - No Python test/import/syntax execution, Schema parsing/validation, CMake/toolchain/build, infer/CUDA/profiler/device query, Windows-local/H20/SSH/SCP, Pilot/windows or finalization was run. No new accuracy/performance evidence and no protected asset/default changes.
 - Next gate is an explicit owner decision on bounded CPU-only mock tests, syntax/import checks and Schema validation. Toolchain/build and H20 Pilot remain separate approvals.
+
+
+## 2026-11-06 — Owner authorization: combined validation/build and conditional H20 Pilot
+
+- Owner explicitly authorized CPU validation and CUDA toolchain/configure/build together, followed by an actual H20 experiment.
+- Task dispatched to Codex: [20261106-2325-combined-validation-build-and-h20-pilot.md](coordination/outbox/20261106-2325-combined-validation-build-and-h20-pilot.md), task commit `1261c15b2a6d6f573817a57ad16d9a8971cde442`.
+- Authorized sequence: CPU syntax/import/mock/schema validation; supported CUDA 12.6.x/CMake >=3.22.1/host compiler/sm_90 preflight and isolated Release build; independent ChatGPT review of actual build manifest/evidence; then the pre-registered 12-pair H20 feasibility Pilot only (48 processes).
+- Pilot authorization is conditional on passing the validation/build gate and independent build-evidence review. No repeated owner approval is required if the gate passes.
+- H20 access may use only credentials provisioned in Codex's actual environment. The user's local Windows SSH alias/config is not assumed available to Codex.
+- Pilot is not final acceptance and does not authorize Window1/Window2, 101-pair runs, finalization/packaging, default promotion, merge, or protected asset changes. Keep v0/512 and all historical evidence protected.
+- No execution or experiment is claimed by this authorization/task publication.
+
