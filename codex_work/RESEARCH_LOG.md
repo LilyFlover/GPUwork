@@ -134,3 +134,14 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - New FDR-04 P2: if a `ledger_history.jsonl` append fails after a partial record reaches disk, finalization calls `persist()` again; the second append does not verify the file tail ends in newline and may concatenate another record onto the incomplete tail. This can damage subsequent JSONL parseability and conflicts with the stated incomplete-tail preservation boundary.
 - Targeted static correction task: [2026-11-06-fused-diagnostic-runtime-history-tail-correction.md](coordination/outbox/2026-11-06-fused-diagnostic-runtime-history-tail-correction.md), commit `42dba7577fc144131dc96ef2c9f348410810b8af`. Codex may add a fail-closed newline-tail guard, synthetic test source and docs only on the same isolated branch; then stop for another static review.
 - No local files were accessed. No Python project execution/import/tests, schema validator, CMake/toolchain/compiler/nvcc/build, CUDA/infer/profiler/device query, Windows/H20/SSH/SCP, Pilot, Window 1/2 or finalization was run or authorized. CPU tests require separate owner approval.
+
+
+## 2026-11-06 — Third static review of Fused Diagnostic Runtime / FDR-04
+
+- Review: [ChatGPT Third Static Review — FDR-04 Explicit JSONL Tail Guard](coordination/outbox/2026-11-06-fdr04-third-static-review.md).
+- Reviewed owner-selected baseline a06661002dcb972b811106ed5350ddac032c76bf, code commit 657ddbceb54780c87ac49da7dedf53e5045807fc, and verified branch HEAD 473f16262a150268a0caa1cdf5c1d2bf32dd6cac on codex/fused-diagnostic-runtime-20261106.
+- Independently inspected the binary read-only final-byte guard, HistoryJournal failure latch, signature advancement point, independent snapshot/history finalizer callbacks, main call sites, synthetic test source, persistence schemas and README/handoff.
+- Finding: no blocking static defect in FDR-04. A nonempty history whose final byte is not LF is rejected before append-mode open; the failure latch prevents any subsequent reopen in the same run; original tail bytes are not repaired or overwritten. Snapshot, partial summary and failure artifacts remain independent attempts.
+- FDR-01 through FDR-04 are now accepted at static-source-review level only. Documented limits remain: single-writer/no concurrency lock, LF check is not full JSONL validation, in-memory latch is not crash recovery.
+- No Python test/import/syntax execution, Schema parsing/validation, CMake/toolchain/build, infer/CUDA/profiler/device query, Windows-local/H20/SSH/SCP, Pilot/windows or finalization was run. No new accuracy/performance evidence and no protected asset/default changes.
+- Next gate is an explicit owner decision on bounded CPU-only mock tests, syntax/import checks and Schema validation. Toolchain/build and H20 Pilot remain separate approvals.
