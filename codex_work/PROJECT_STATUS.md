@@ -68,7 +68,7 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 3. In a new run directory, record CPU enqueue duration and separate H2D, kernel-stage, and D2H timings while retaining the original full-path metric.
 4. Query device properties inside the actual inference process. Do not rely on the currently empty nvidia-smi output.
 5. Predeclare run order and repetition count; retain all observations and report median, mean, tail percentiles, and slow-state frequency.
-6. Only after the diagnostic design is reviewed should code changes or new GPU runs begin.
+6. Codex's Fused diagnostic v1 has received a design review; v2 revisions are required (common host timestamps in A/B, explicit build type/toolchain, device identity metadata, sample-size rationale). No implementation, build, H20 access/run, or pilot is approved. Recover local Cohort B artifacts read-only first; any remote H20 archive access requires separate user authorization. Only a revised design may be considered for a separately approved 12-pair pilot.
 7. Keep inference_config.h at v0/512 until the formal acceptance workflow confirms a candidate under the project's correctness and performance criteria.
 
 ## Instructions for ChatGPT and Codex
