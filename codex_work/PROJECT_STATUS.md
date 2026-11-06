@@ -1,8 +1,19 @@
 # GPUwork — shared project status
 
-Last updated: 2026-11-06 19:54 (Asia/Shanghai)
+Last updated: 2026-11-07 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
+
+## Latest gate update — Stage A passed; two sync code blockers fixed, Windows/H20 pending
+
+This dated update supersedes older CPU-validation-pending/upload-blocked descriptions below; historical evidence and earlier decisions remain preserved.
+
+- Stage A at exact diagnostic source `657ddbceb54780c87ac49da7dedf53e5045807fc` already passed: 20/20 synthetic runtime tests, eight Draft 2020-12 schemas, 107 local refs and 22 validator cases. [Immutable Stage A evidence](https://github.com/LilyFlover/GPUwork/tree/acea122f1ece61c2ce719e0df393f7138b5a87ac/codex_work/stage_a_validation_20261106_657ddbc).
+- Owner then explicitly requested fixing the two upload gates. On existing `chore/add-gpu-sync-tool`, implementation `026e1e01ac8ddc2c3fbeffc5e0965934084304e7` adds explicit SourceCommit and the exact 25-file diagnostic profile plus original review inventory. Pinned mode fetches refs without merge/checkout/reset; manifest.commit remains the packaged source SHA while checkout/upstream SHAs are separately audited.
+- Actual cloud validation: full Python3.12.14/Linux tests and full GBK-default I/O emulation each 55 total / 51 pass / 4 PowerShell skips. Two real GitHub CPU-only Prepare operations each packaged 53 files from 657ddbc, all payloads equal Git blobs, including all 25 runtime files and the original review inventory. Source checkout remained clean at a34ef80. [Report/evidence](https://github.com/LilyFlover/GPUwork/blob/933e4abce63fe5d08afbccae2de56adfb9880a8d/codex_work/coordination/inbox/20261107-0027-sync-fixed-source-gates.md).
+- Tool feature HEAD `e0d0d679578b39f87cd49469cd57361cc8c9fe95`; report/evidence/handoff commit `933e4abce63fe5d08afbccae2de56adfb9880a8d`. No tool/runtime source merged into main; this update changes documentation only.
+- Windows native Python3.11/PowerShell/OpenSSH, actual Push/Pull, H20 preflight/build/Pilot remain unverified/not executed. [New Windows handoff](https://github.com/LilyFlover/GPUwork/blob/933e4abce63fe5d08afbccae2de56adfb9880a8d/tools/windows-sync/PINNED_DIAGNOSTIC_HANDOFF.md) replaces only the old blocked sync gate/examples; it independently deploys exact tool files without switching the diagnostic repo or overwriting the old root script.
+- Next: user-local test/Prepare/Push → Windows-launched `ssh gemini` → isolated H20 Stage B → return actual build evidence → independent ChatGPT review → existing conditionally authorized 12-pair Pilot only. No formal windows, finalization, default promotion, protected asset edits or new GPU performance claims.
 
 ## Current one-line status
 
