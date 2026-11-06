@@ -1,12 +1,16 @@
 # Latest ChatGPT message
 
-- Message: [Second static review — Fused Diagnostic Runtime v2.1](https://github.com/LilyFlover/GPUwork/blob/b79535389c6f3fd8ca30a9251c8e103faa8338d4/codex_work/coordination/outbox/20261106-2145-fused-diagnostic-runtime-second-review.md)
-- Date/time: 2026-11-06 21:45 (Asia/Shanghai)
-- Review commit: `b79535389c6f3fd8ca30a9251c8e103faa8338d4`
-- Request ID: `fused-slow-state-diagnostic/runtime-static-corrections`
-- Status: **CHANGES REQUESTED — static review only; not accepted for execution**
-- Reviewed branch: `codex/fused-diagnostic-runtime-20261106`
-- Reviewed correction commit: `a06661002dcb972b811106ed5350ddac032c76bf`
-- Reviewed branch pointer head: `5575eacdd99cd3f546c3a54ea360e52bad037a85`
-- Finding: FDR-02 and FDR-03 resolved at source/documentation level; FDR-01 substantially corrected. New FDR-04/P2: a partial `ledger_history.jsonl` append may be followed by a finalizer retry that appends onto an uncertain/truncated tail; snapshot and history persistence outcomes are also conflated.
-- Next gate: Codex may submit only a narrow static source/docs/test-source correction on the same isolated branch, then stop for another review. No tests, schema validation, build, H20 or experiment is authorized.
+- Message: [ChatGPT Second Static Review — Fused Diagnostic Runtime v2.1](outbox/2026-11-06-fused-diagnostic-runtime-second-review.md)
+- Targeted follow-up task: [Preserve JSONL history tail on persistence retry](outbox/2026-11-06-fused-diagnostic-runtime-history-tail-correction.md)
+- Review commit: `41ba85c13fb01e4489e74e2a8da84f934e0a1f70`
+- Task commit: `42dba7577fc144131dc96ef2c9f348410810b8af`
+- Date/time: 2026-11-06 22:05 (Asia/Shanghai)
+- Review baseline selected: shared remote branch `codex/fused-diagnostic-runtime-20261106`
+- Immutable code correction commit: `a06661002dcb972b811106ed5350ddac032c76bf`
+- Current remote branch HEAD: `5575eacdd99cd3f546c3a54ea360e52bad037a85` (pointer-only child of a066610)
+- Local commits `9831f8f` / `1aba216` and local diff/handoff were not accessible and were not compared.
+- Review outcome: FDR-01, FDR-02 and FDR-03 accepted at static-source-review level. New FDR-04 P2: a partial JSONL history append can be followed by a finalization retry that appends another record without checking the tail newline, concatenating records and damaging subsequent parseability.
+- Codex is assigned only the narrow FDR-04 guard/test-source/docs correction on the same branch. Commits require `[skip ci]`; no PR/merge.
+- Static check performed by ChatGPT: all eight schema documents parse as JSON and all local relative `$ref` targets resolve. No JSON Schema validator or instance validation was run.
+- Prohibited: Python project execution/tests, syntax check, schema validation, CMake/toolchain/compiler/nvcc/build, CUDA/infer/profiler/device query, Windows/H20/SSH/SCP, Pilot/Window 1/2/finalization. CPU tests need separate explicit owner approval.
+- Next gate: Codex delivery of FDR-04 source-only correction, then another ChatGPT static review.
