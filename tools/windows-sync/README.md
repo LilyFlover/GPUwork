@@ -27,13 +27,57 @@
 
 | Action | 行为 |
 |---|---|
-| Prepare | 检查干净仓库及 upstream，fetch 后仅允许快进；读取固定 commit 的 Git blob 打包；不连接 H20 |
+| Prepare | 检查干净仓库及 upstream；默认 fetch 后仅允许快进，指定 SourceCommit 时只更新远端引用、不移动 HEAD；读取选定 commit 的 Git blob 打包；不连接 H20 |
 | Push | Prepare 后向独立远端操作目录上传 ZIP/manifest，独立验证并安全解压；不覆盖原项目 |
 | Pull | 读取远端 ZIP 元数据，下载至临时文件，两端验证后保存与归档；不执行 ZIP 内代码 |
 | Archive | 检查本地 ZIP 全部内容、复制并复核归档；保留输入文件 |
 | Status | 仅检查本地 Git 与本工具操作状态，不 fetch、不连接 GPU、不创建工作区；upstream 信息明确标为可能过期 |
 
 `-ExpectedBranch` 可限制 Prepare/Push 的当前分支。即使本地分支领先 upstream，脚本也会拒绝，不会替你 push。v2 manifest 是 JSON，旧 `.manifest.txt` 仍原样保留，但不作为 v2 完整性证明。
+
+### 固定已审查源码与诊断 profile
+
+新增 `-SourceCommit <完整40位小写Git SHA>` / `--source-commit`，以及
+`-SourceProfile course-source|fused-diagnostic-v2.1` / `--source-profile`。
+默认 `course-source` 保留原打包范围；省略 SourceCommit 时保留原 fetch/快进语义。
+
+固定提交模式必须同时指定 `-ExpectedBranch`。本地分支与 `origin/<ExpectedBranch>`
+须对应、工作区须干净，本地 HEAD 不得领先/分叉，指定提交须已存在且为该 upstream
+的祖先 commit。短 SHA、树对象、不相关历史、错误分支或未取得的对象会拒绝。
+**只 fetch 远端引用，不 merge、checkout、reset，也不因 upstream 前进而改变包内源码。**
+浅克隆未取得历史提交时停止，不自动扩大取源范围；由操作者明确处理 Git 历史。
+
+`fused-diagnostic-v2.1` 必须显式固定提交：在原源码范围之外，只添加
+`remote.DIAGNOSTIC_FILES` 中的 25 条精确路径及
+`codex_work/fused_diagnostics_runtime_20261106/FDR04_TAIL_GUARD_SHA256SUMS`。
+不开放整个 diagnostics 目录；原目录中的构建、运行结果、新增未审查文件仍排除。
+`build_manifest.example.json` 是唯一精确允许的该名称示例，不能据此上传 build 目录。
+任一必需文件缺失、原审查清单格式/集合/逐文件哈希不符，均在 SSH 前失败。
+远端也复核该清单，COMPLETE 必须返回相同 commit/profile。
+
+manifest 的 `commit` 始终指**包内源码提交**；`source_selection` 另记
+`mode`、`requested_commit`、`checkout_commit`、`upstream_commit`、`upstream_ref`。
+例如工作区 HEAD=a34ef80、包内源码=657ddbc 是可追溯的两个事实，不把工作区 HEAD
+冒充已审查源码。旧 schema-2 manifest 缺省 profile 按 course-source 解释。
+
+示例（只打包，访问 GitHub，不连接 H20）：
+
+```powershell
+# 工具目录与被打包仓库可分离；已验证的三个工具文件须始终相邻。
+# 下列路径是由用户在 Windows 上设置的参数，云端不会读取它们。
+$RepoDir = 'E:\0_Venus\GPU-H20-Sync\GPUwork'
+$WorkspaceDir = 'E:\0_Venus\GPU-H20-Sync'
+& .\tools\windows-sync\gpu-sync.ps1 -Action Prepare `
+  -RepoDir $RepoDir -WorkspaceDir $WorkspaceDir `
+  -ExpectedBranch codex/fused-diagnostic-runtime-20261106 `
+  -SourceCommit 657ddbceb54780c87ac49da7dedf53e5045807fc `
+  -SourceProfile fused-diagnostic-v2.1
+```
+
+先用 Status 核对**被打包仓库**的当前分支/跟踪关系；错误分支不得自动切换。
+升级工具时不要把诊断源码仓库切到工具分支；从工具提交独立部署三个相邻文件，
+再显式传 RepoDir/WorkspaceDir。不要覆盖已有 Windows 根目录脚本或 H20 项目。
+新参数仅扩展源码交接，未授权云端 SSH/H20 或任何新实验。
 
 ## 传输判定与异常
 
@@ -76,7 +120,7 @@ op-.../
 
 `git ls-tree -z` 枚举固定提交，`git cat-file blob` 读取不可变内容；不读取工作区源码。因此 `core.autocrlf`、smudge filter 和打包期间工作区变化不会改变已固定提交的内容。路径排序、ZIP 时间戳和权限固定；不同 Python/zlib 版本不承诺 ZIP 压缩字节完全一致，逐文件 SHA256 是内容复现依据。
 
-manifest schema 2 记录：仓库、branch、完整 commit、operation ID、ZIP 精确字节数/哈希、每条相对路径/大小/SHA256。manifest 自身的精确大小和哈希另外保存于传输事件及远端 COMPLETE，避免循环自哈希。
+manifest schema 2 记录：仓库、branch、完整源码 commit、source_profile、source_selection、operation ID、ZIP 精确字节数/哈希、每条相对路径/大小/SHA256。manifest 自身的精确大小和哈希另外保存于传输事件及远端 COMPLETE，避免循环自哈希。
 
 - 保留原源码范围：根目录必需文件及 scripts/tests/v0 等指定前缀。
 - **显式排除 tools/**，Windows 工具、测试和原脚本备份不会进入 GPU 源码包。
@@ -84,6 +128,7 @@ manifest schema 2 记录：仓库、branch、完整 commit、operation ID、ZIP 
 - 必需的 CMake、main.cu 和两个网络头文件缺失时拒绝打包；选中的 Git symlink/submodule 会被拒绝。
 - 模型、数据、build、runs、私钥及凭据文件不打包。`data/manifest.json` 仅在被 Git 跟踪时保留该单个元数据文件。
 - `codex_work/phase1_dense_argmax/` 不在此源码 profile 中，不能用本包冒充已同步独立候选。将来需要时应单独审查明确的 profile。
+- 诊断 profile 的附加范围以上述精确清单为准；不会因此扩大默认 profile 或 `.tsv` 等全局扩展名范围。
 
 本工具生成的是**源码交接包**，不是课程最终提交 ZIP；后者继续使用原项目的提交流程。
 
@@ -116,6 +161,11 @@ pwsh -NoProfile -File tools/windows-sync/tests/run-tests.ps1
 测试会自动检测两种 PowerShell；已安装的版本均执行 wrapper 测试。未安装版本不能视为已验证。Linux 真实路径/符号链接测试在 Windows 上明确 skip；其 Linux 实测记录见 VALIDATION.md。
 
 测试覆盖 SCP 0/1/255 完整、缺失、截断、同长度错误哈希、断线、超时后完整、manifest 单独损坏、独立 SSH 校验失败、错误响应 ID、远端完成后断线、下载期间源变化、重复和并发操作、CRC 损坏、归档及状态、CRLF 与中文路径等。全部使用合成 fixture，不是新 GPU 性能结果。
+
+新增测试覆盖历史提交固定、工作区落后时不快进、重复包内容一致、无效/树/非祖先对象、
+错误分支/upstream、脏/游离/领先/分叉仓库、25 文件及清单完整性、默认范围隔离、
+新 profile 的模拟非零 SCP 成功和伪造 COMPLETE profile 拒绝。
+`tests/run_gbk_tests.py` 模拟默认 GBK 文本 I/O；不等同 Windows 原生验收。
 
 再执行只读 Status；即使指定不存在的 GPU 配置，此操作也不会调用 SSH：
 

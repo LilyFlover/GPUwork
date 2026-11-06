@@ -29,6 +29,25 @@ EXTENSIONS = {'.py', '.cu', '.cuh', '.h', '.hpp', '.cpp', '.cc', '.cmake',
               '.txt', '.md', '.json', '.yml', '.yaml', '.sh', '.ps1', '.bat', '.sum'}
 # Referenced by CODE_REVIEW.md: allow this exact inventory, not every TSV.
 INVENTORY = 'codex_work/phase_a_review/HANDOFF_FILES.tsv'
+DEFAULT_PROFILE = 'course-source'
+DIAGNOSTIC_PROFILE = 'fused-diagnostic-v2.1'
+PROFILES = (DEFAULT_PROFILE, DIAGNOSTIC_PROFILE)
+DIAGNOSTIC_ROOT = 'diagnostics/fused_slow_state_v2_1/'
+# Exact reviewed runtime only: never admit the whole diagnostics tree, outputs,
+# future files, or every file whose extension happens to be .json/.cu.
+DIAGNOSTIC_FILES = frozenset(DIAGNOSTIC_ROOT + name for name in (
+    '.gitignore', 'CMakeLists.txt', 'README.md', 'approval.example.json',
+    'approval.schema.json', 'build_manifest.example.json',
+    'capture_build_manifest.py', 'diagnostic_forward.cuh', 'failure.schema.json',
+    'frozen/CMakeLists.txt', 'frozen/SHA256.json', 'frozen/inference_config.h',
+    'frozen/main.cu', 'frozen/optimized_infer.cuh', 'history.schema.json',
+    'infer_diagnostic.cu', 'ledger.schema.json', 'manifest.schema.json',
+    'protocol.py', 'run.schema.json', 'run_diagnostic.py', 'runtime.schema.json',
+    'summary.schema.json', 'tests/test_driver.py', 'toolchain.example.json',
+))
+DIAGNOSTIC_INVENTORY = ('codex_work/fused_diagnostics_runtime_20261106/'
+                        'FDR04_TAIL_GUARD_SHA256SUMS')
+MAX_INVENTORY = 64 * 1024
 
 
 class GuardError(Exception):
@@ -61,13 +80,17 @@ def relative(name):
     return name
 
 
-def allowed(name):
+def allowed(name, profile=DEFAULT_PROFILE):
     relative(name)
+    require(profile in PROFILES, 'unknown_source_profile')
     if name.startswith(('tools/', '.github/')):
         return False
-    if re.search(r'(^|/)(build[^/]*|runs|model|\.git|__pycache__|\.venv|venv)(/|$)', name, re.I):
-        return False
     if re.search(r'(secret|credential|token|password|\.env)', name, re.I):
+        return False
+    # The exact example build_manifest filename is source, not a build output.
+    if profile == DIAGNOSTIC_PROFILE and name in DIAGNOSTIC_FILES | {DIAGNOSTIC_INVENTORY}:
+        return True
+    if re.search(r'(^|/)(build[^/]*|runs|model|\.git|__pycache__|\.venv|venv)(/|$)', name, re.I):
         return False
     if name in ROOT_FILES or name in ('data/manifest.json', INVENTORY):
         return True
@@ -104,23 +127,66 @@ def check_manifest(m):
     require(isinstance(m, dict) and m.get('schema') == SCHEMA and m.get('kind') == 'source', 'manifest_schema')
     require(m.get('repository') == 'LilyFlover/GPUwork' and
             re.fullmatch(r'[0-9a-f]{40}', m.get('commit', '')) is not None, 'manifest_commit')
+    profile = m.get('source_profile', DEFAULT_PROFILE)  # schema-2 legacy remains readable
+    require(profile in PROFILES, 'unknown_source_profile')
+    selection = m.get('source_selection')
+    if profile == DIAGNOSTIC_PROFILE:
+        require(isinstance(selection, dict) and selection.get('mode') == 'pinned_commit',
+                'diagnostic_requires_pinned_commit')
+    if selection is not None:
+        require(isinstance(selection, dict) and selection.get('mode') in ('pinned_commit', 'upstream_tip'),
+                'manifest_selection')
+        for key in ('checkout_commit', 'upstream_commit'):
+            require(isinstance(selection.get(key), str) and
+                    re.fullmatch(r'[0-9a-f]{40}', selection[key]) is not None, 'manifest_selection')
+        require(isinstance(m.get('branch'), str) and bool(m['branch']) and
+                isinstance(selection.get('upstream_ref'), str) and
+                selection['upstream_ref'].startswith('origin/'), 'manifest_selection')
+        if selection['mode'] == 'pinned_commit':
+            require(selection.get('requested_commit') == m['commit'] and
+                    selection['upstream_ref'] == 'origin/' + m['branch'], 'manifest_selection')
+        else:
+            require(selection.get('requested_commit') is None and
+                    selection['checkout_commit'] == selection['upstream_commit'] == m['commit'],
+                    'manifest_selection')
     files = m.get('files')
     require(isinstance(files, list) and 0 < len(files) <= MAX_FILES, 'manifest_files')
     paths = []
     for item in files:
         require(isinstance(item, dict), 'manifest_entry')
         name = relative(item.get('path'))
-        require(allowed(name), 'entry_not_allowed')
+        require(allowed(name, profile), 'entry_not_allowed')
         require(type(item.get('size')) is int and 0 <= item['size'] <= MAX_EXPANDED and
                 re.fullmatch(r'[0-9a-f]{64}', item.get('sha256', '')) is not None, 'manifest_entry')
         paths.append(name)
     require(len(set(p.casefold() for p in paths)) == len(paths), 'duplicate_entry')
     require(REQUIRED <= set(paths), 'missing_required_source')
+    if profile == DIAGNOSTIC_PROFILE:
+        require(DIAGNOSTIC_FILES | {DIAGNOSTIC_INVENTORY} <= set(paths), 'missing_diagnostic_source')
     require(sum(i['size'] for i in files) <= MAX_EXPANDED, 'expanded_limit')
     require(isinstance(m.get('zip'), dict) and type(m['zip'].get('size')) is int and
             0 < m['zip']['size'] <= MAX_ZIP and
             re.fullmatch(r'[0-9a-f]{64}', m['zip'].get('sha256', '')) is not None, 'manifest_zip')
     return {i['path']: i for i in files}
+
+
+def verify_diagnostic_inventory(data, files):
+    """Cross-check the pinned review inventory, not a newly generated substitute."""
+    require(len(data) <= MAX_INVENTORY, 'diagnostic_inventory_limit')
+    try:
+        text = data.decode('utf-8', errors='strict')
+    except UnicodeDecodeError as exc:
+        raise GuardError('diagnostic_inventory_encoding') from exc
+    hashes = {}
+    for line in text.splitlines():
+        match = re.fullmatch(r'([0-9a-f]{64})  (.+)', line)
+        require(match is not None, 'diagnostic_inventory_format')
+        sha, name = match.groups()
+        require(name in DIAGNOSTIC_FILES and name not in hashes, 'diagnostic_inventory_paths')
+        hashes[name] = sha
+    require(set(hashes) == DIAGNOSTIC_FILES, 'diagnostic_inventory_paths')
+    require(all(name in files and files[name]['sha256'] == sha for name, sha in hashes.items()),
+            'diagnostic_inventory_mismatch')
 
 
 def check_zip(path, manifest=None):
@@ -157,6 +223,9 @@ def check_zip(path, manifest=None):
             require(set(found) == set(expected), 'entry_set_mismatch')
             for name, actual in found.items():
                 require(actual == {k: expected[name][k] for k in ('size', 'sha256')}, 'entry_integrity_mismatch')
+            if manifest.get('source_profile') == DIAGNOSTIC_PROFILE:
+                with z.open(DIAGNOSTIC_INVENTORY) as f:
+                    verify_diagnostic_inventory(f.read(MAX_INVENTORY + 1), found)
     file_paths = {p.casefold() for p in found}
     for name in file_paths:
         parts = name.split('/')
@@ -248,7 +317,8 @@ def dispatch(req):
     publish(zip_path, root / 'source.zip')
     publish(manifest_path, root / 'manifest.json')
     result = {'schema': SCHEMA, 'operation_id': req['operation_id'], 'state': 'complete',
-              'commit': manifest['commit'], 'zip': req['zip'],
+              'commit': manifest['commit'],
+              'source_profile': manifest.get('source_profile', DEFAULT_PROFILE), 'zip': req['zip'],
               'manifest': req['manifest'], 'file_count': len(actual)}
     exclusive_json(root / 'COMPLETE.json', result)
     return result

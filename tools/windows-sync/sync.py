@@ -163,6 +163,13 @@ class Sync:
         return result.stdout
 
     def ensure_repo(self):
+        pinned = self.args.source_commit
+        remote.require(self.args.source_profile in remote.PROFILES, 'unknown_source_profile')
+        if pinned:
+            remote.require(re.fullmatch(r'[0-9a-f]{40}', pinned) is not None, 'invalid_source_commit')
+            remote.require(bool(self.args.expected_branch), 'pinned_requires_expected_branch')
+        if self.args.source_profile == remote.DIAGNOSTIC_PROFILE:
+            remote.require(bool(pinned), 'diagnostic_requires_pinned_commit')
         remote.require(self.args.repo_url in REPOSITORIES, 'repository_url_not_allowed')
         if not self.repo.exists():
             remote.require(bool(self.args.repo), 'repository_missing_set_repo')
@@ -181,17 +188,34 @@ class Sync:
             remote.require(branch == self.args.expected_branch, 'unexpected_branch')
         upstream = self.git('rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}').decode().strip()
         remote.require(upstream.startswith('origin/'), 'unexpected_upstream')
+        if pinned:
+            remote.require(upstream == 'origin/' + branch, 'unexpected_upstream')
         self.git('fetch', 'origin')
         head = self.git('rev-parse', 'HEAD').decode().strip()
         tip = self.git('rev-parse', '@{u}').decode().strip()
-        if head != tip:
+        if pinned:
+            # Fetch updates remote refs only. Never merge/checkout/reset a
+            # pinned operation, even if the local branch is behind upstream.
+            self.git('merge-base', '--is-ancestor', head, tip)
+            remote.require(self.git('cat-file', '-t', pinned).strip() == b'commit', 'source_not_commit')
+            self.git('merge-base', '--is-ancestor', pinned, tip)
+            commit = pinned
+            remote.require(self.git('rev-parse', 'HEAD').decode().strip() == head and
+                           self.git('branch', '--show-current').decode().strip() == branch,
+                           'checkout_changed')
+        if not pinned and head != tip:
             # Reject ahead/diverged histories before modifying the working tree.
             self.git('merge-base', '--is-ancestor', head, tip)
             self.git('merge', '--ff-only', tip)
-        commit = self.git('rev-parse', 'HEAD').decode().strip()
-        remote.require(commit == tip, 'head_upstream_mismatch')
+        if not pinned:
+            commit = self.git('rev-parse', 'HEAD').decode().strip()
+            remote.require(commit == tip, 'head_upstream_mismatch')
         remote.require(not self.git('status', '--porcelain', '--untracked-files=all').strip(), 'dirty_repository')
-        return {'commit': commit, 'branch': branch, 'upstream': upstream}
+        return {'commit': commit, 'branch': branch, 'upstream': upstream,
+                'source_selection': {'mode': 'pinned_commit' if pinned else 'upstream_tip',
+                                     'requested_commit': pinned or None,
+                                     'checkout_commit': head if pinned else commit,
+                                     'upstream_commit': tip, 'upstream_ref': upstream}}
 
     def ssh_options(self):
         result = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15',
@@ -234,6 +258,7 @@ class Sync:
 
     def bundle(self, info):
         commit = info['commit']
+        profile = self.args.source_profile
         remote.require(re.fullmatch(r'[0-9a-f]{40}', commit) is not None, 'invalid_commit')
         entries, total = [], 0
         # -z avoids core.quotePath/newline parsing. Read immutable blobs, never
@@ -244,7 +269,7 @@ class Sync:
             metadata, raw_name = record.split(b'\t', 1)
             mode, kind, oid, size = metadata.split()
             name = raw_name.decode('utf-8', errors='strict')
-            if not remote.allowed(name):
+            if not remote.allowed(name, profile):
                 continue
             remote.require(mode in (b'100644', b'100755') and kind == b'blob', 'git_link_or_submodule')
             total += int(size)
@@ -254,6 +279,9 @@ class Sync:
         remote.require(0 < len(entries) <= remote.MAX_FILES, 'source_entry_limit')
         names = {e[0] for e in entries}
         remote.require(remote.REQUIRED <= names, 'missing_required_source')
+        if profile == remote.DIAGNOSTIC_PROFILE:
+            remote.require(remote.DIAGNOSTIC_FILES | {remote.DIAGNOSTIC_INVENTORY} <= names,
+                           'missing_diagnostic_source')
         if 'codex_work/phase_a_review/CODE_REVIEW.md' in names:
             remote.require(remote.INVENTORY in names, 'missing_review_inventory')
         zip_path = self.op / 'source.zip.partial'
@@ -271,7 +299,9 @@ class Sync:
         zip_info = remote.file_info(zip_path)
         manifest = {'schema': remote.SCHEMA, 'kind': 'source', 'repository': 'LilyFlover/GPUwork',
                     'operation_id': self.op_id, 'commit': commit, 'branch': info['branch'],
-                    'zip': zip_info, 'files': files}
+                    'source_profile': profile, 'zip': zip_info, 'files': files}
+        if 'source_selection' in info:
+            manifest['source_selection'] = info['source_selection']
         remote.check_zip(zip_path, manifest)
         manifest_path = self.op / 'manifest.json'
         write_json(manifest_path, manifest)
@@ -294,11 +324,13 @@ class Sync:
         self.upload(manifest_path, 'manifest.json.partial', manifest_info)
         completed = self.remote('finish', zip=manifest['zip'], manifest=manifest_info)
         remote.require(completed.get('state') == 'complete' and completed.get('commit') == info['commit']
+                       and completed.get('source_profile') == manifest['source_profile']
                        and completed.get('zip') == manifest['zip'] and completed.get('manifest') == manifest_info
                        and completed.get('file_count') == len(manifest['files'])
                        and completed.get('operation_id') == self.op_id, 'remote_completion_mismatch')
         write_json(self.op / 'REMOTE_COMPLETE.json', completed)
-        return {'commit': info['commit'], 'file_count': len(manifest['files']),
+        return {'commit': info['commit'], 'source_profile': manifest['source_profile'],
+                'file_count': len(manifest['files']),
                 'remote_stage_suffix': self.op_id + '/source'}
 
     def archive(self, source, expected=None):
@@ -386,7 +418,8 @@ class Sync:
                     result = self.push(info)
                 else:
                     _, _, manifest = self.bundle(info)
-                    result = {'commit': info['commit'], 'file_count': len(manifest['files'])}
+                    result = {'commit': info['commit'], 'source_profile': manifest['source_profile'],
+                              'file_count': len(manifest['files'])}
             elif action == 'Pull':
                 result = self.pull()
             else:
@@ -410,9 +443,11 @@ def parser():
                           ('ssh-target', 'gemini'), ('remote-project', remote.PROTECTED),
                           ('remote-staging', '/gemini/code/gpu-hw1-sync/incoming'), ('remote-file', ''),
                           ('input-zip', ''), ('ssh-exe', 'ssh'), ('scp-exe', 'scp'), ('ssh-config', ''),
-                          ('gpu-identity', ''), ('git-ssh-command', ''), ('expected-branch', '')]:
+                          ('gpu-identity', ''), ('git-ssh-command', ''), ('expected-branch', ''),
+                          ('source-commit', '')]:
         p.add_argument('--' + name, default=default)
     p.add_argument('--timeout', type=int, default=300)
+    p.add_argument('--source-profile', choices=remote.PROFILES, default=remote.DEFAULT_PROFILE)
     p.add_argument('--allow-legacy-rsa', action='store_true')
     return p
 

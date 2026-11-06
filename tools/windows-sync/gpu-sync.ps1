@@ -17,6 +17,9 @@ param(
     [string]$GpuIdentityFile = '',
     [string]$GitSshCommand = '',
     [string]$ExpectedBranch = '',
+    [string]$SourceCommit = '',
+    [ValidateSet('course-source', 'fused-diagnostic-v2.1')]
+    [string]$SourceProfile = 'course-source',
     [ValidateRange(1, 86400)][int]$TimeoutSeconds = 300,
     [switch]$AllowLegacyRsa
 )
@@ -43,13 +46,14 @@ try {
         '--repo-url', $RepoUrl, '--ssh-target', $SshTarget,
         '--remote-project', $RemoteProjectDir, '--remote-staging', $RemoteStagingDir,
         '--ssh-exe', $SshExe, '--scp-exe', $ScpExe,
-        '--timeout', [string]$TimeoutSeconds
+        '--timeout', [string]$TimeoutSeconds, '--source-profile', $SourceProfile
     )
     foreach ($pair in @(
         @('--workspace', $WorkspaceDir), @('--repo', $RepoDir),
         @('--remote-file', $RemoteFile), @('--input-zip', $InputZip),
         @('--ssh-config', $SshConfig), @('--gpu-identity', $GpuIdentityFile),
-        @('--git-ssh-command', $GitSshCommand), @('--expected-branch', $ExpectedBranch)
+        @('--git-ssh-command', $GitSshCommand), @('--expected-branch', $ExpectedBranch),
+        @('--source-commit', $SourceCommit)
     )) {
         if (-not [string]::IsNullOrWhiteSpace($pair[1])) { $engineArgs += $pair }
     }

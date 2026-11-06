@@ -42,7 +42,10 @@ class WrapperTests(unittest.TestCase):
         for shell in SHELLS:
             with self.subTest(shell=shell):
                 result = self.invoke(shell, '-SshConfig', 'nonexistent config with spaces',
-                                     '-GpuIdentityFile', 'nonexistent identity with spaces')
+                                     '-GpuIdentityFile', 'nonexistent identity with spaces',
+                                     '-SourceCommit', 'a' * 40,
+                                     '-SourceProfile', 'fused-diagnostic-v2.1',
+                                     '-ExpectedBranch', 'fixture')
                 self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', errors='replace'))
                 record = json.loads(result.stdout.decode('utf-8-sig'))
                 self.assertTrue(record['repository_present'])
@@ -56,6 +59,31 @@ class WrapperTests(unittest.TestCase):
                 result = self.invoke(shell, '-SshTarget', '-invalid-option')
                 self.assertNotEqual(result.returncode, 0)
                 self.assertNotIn(b'"state": "complete"', result.stdout)
+
+    def test_wrapper_forwards_exact_pinned_profile_arguments(self):
+        tool = self.root / 'standalone tool'
+        tool.mkdir()
+        shutil.copyfile(TOOL / 'gpu-sync.ps1', tool / 'gpu-sync.ps1')
+        (tool / 'sync.py').write_text(
+            'import json,sys\nprint(json.dumps(sys.argv[1:], ensure_ascii=True))\n', encoding='utf-8')
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                result = subprocess.run([
+                    shell, '-NoLogo', '-NoProfile', '-NonInteractive', '-File',
+                    str(tool / 'gpu-sync.ps1'), '-Action', 'Prepare', '-PythonExe', sys.executable,
+                    '-RepoDir', str(self.repo), '-WorkspaceDir', str(self.root / '工作区 with spaces'),
+                    '-ExpectedBranch', 'codex/fused-diagnostic-runtime-20261106',
+                    '-SourceCommit', '6' * 40, '-SourceProfile', 'fused-diagnostic-v2.1'],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=self.env, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', errors='replace'))
+                args = json.loads(result.stdout.decode('utf-8-sig'))
+                self.assertEqual(args[0], 'Prepare')
+                for flag, expected in (
+                    ('--repo', str(self.repo)), ('--workspace', str(self.root / '工作区 with spaces')),
+                    ('--expected-branch', 'codex/fused-diagnostic-runtime-20261106'),
+                    ('--source-commit', '6' * 40), ('--source-profile', 'fused-diagnostic-v2.1')):
+                    self.assertEqual(args.count(flag), 1)
+                    self.assertEqual(args[args.index(flag) + 1], expected)
 
     def test_wrapper_parser_has_no_syntax_errors(self):
         # Parse without running either the wrapper or the archived legacy script.
