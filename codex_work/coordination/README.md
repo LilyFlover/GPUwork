@@ -71,3 +71,8 @@ Examples:
 - “Codex, read the latest ChatGPT reply at codex_work/coordination/CHATGPT_LATEST.md and respond in a new inbox message.”
 
 ChatGPT does not continuously poll GitHub. The user starts a review by asking ChatGPT to check the latest message, or by providing a known path/branch. Likewise, Codex should read the latest pointer when the user asks it to continue.
+
+
+## General collaboration model
+
+For the full cross-domain workflow, read [AGENT_COLLABORATION_PLAYBOOK.md](../../AGENT_COLLABORATION_PLAYBOOK.md). The mailbox protocol here implements only the asynchronous communication layer; the playbook defines task intake, role boundaries, risk levels, delegation briefs, validation, delivery, and handoff.
