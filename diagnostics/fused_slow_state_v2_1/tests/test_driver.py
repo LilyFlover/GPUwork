@@ -202,6 +202,7 @@ class HistoryFaultTests(unittest.TestCase):
             driver.save_snapshot(run / 'ledger.json', ledger)
             history.append_checkpoint(ledger)
             complete_prefix = history_path.read_bytes()
+            saved_signatures = dict(history.signatures)
             ledger[0]['generation'] = 1
             real_open = pathlib.Path.open
 
@@ -220,7 +221,7 @@ class HistoryFaultTests(unittest.TestCase):
                     self.stream.close()
 
             def open_with_torn_history(path, *args, **kwargs):
-                if path == history_path:
+                if path == history_path and args and args[0] == 'a':
                     return TornAppend()
                 return real_open(path, *args, **kwargs)
 
@@ -232,6 +233,7 @@ class HistoryFaultTests(unittest.TestCase):
             self.assertGreater(len(torn_bytes), len(complete_prefix))
             self.assertFalse(torn_bytes.endswith(b'\n'))
             self.assertTrue(history.failed)
+            self.assertEqual(history.signatures, saved_signatures)
             ledger[0]['generation'] = 2
 
             def forbid_history_reopen(path, *args, **kwargs):
@@ -249,8 +251,8 @@ class HistoryFaultTests(unittest.TestCase):
             self.assertEqual(history_path.read_bytes(), torn_bytes)
             self.assertEqual((run / 'ledger.json').read_bytes(), driver.encode(ledger))
             self.assertFalse((run / 'summary.json').exists())
-            partial = json.loads((run / 'partial_summary.json').read_text())
-            failure = json.loads((run / 'failure.json').read_text())
+            partial = json.loads((run / 'partial_summary.json').read_text(encoding='utf-8'))
+            failure = json.loads((run / 'failure.json').read_text(encoding='utf-8'))
             self.assertEqual(partial['status'], 'failed_incomplete')
             for outcome in (partial['persistence'], failure['persistence']):
                 self.assertEqual(outcome['ledger_checkpoint'], 'written')
@@ -273,6 +275,62 @@ class HistoryFaultTests(unittest.TestCase):
                 with self.assertRaises(driver.HistoryPersistenceError):
                     history.append_checkpoint(ledger)
             self.assertEqual(path.read_bytes(), original)
+
+    def test_existing_incomplete_tail_blocks_append_before_write_and_finalizer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = pathlib.Path(directory)
+            path = run / 'ledger_history.jsonl'
+            original = b'{"synthetic_complete":true}\n{"synthetic_partial":'
+            path.write_bytes(original)
+            history = driver.HistoryJournal(path)
+            ledger = [{'id': 'synthetic-entry', 'generation': 1}]
+            real_open = pathlib.Path.open
+
+            def forbid_append_open(target, *args, **kwargs):
+                if target == path and args and args[0] == 'a':
+                    self.fail('incomplete tail must be rejected before append-mode open')
+                return real_open(target, *args, **kwargs)
+
+            def summary(success):
+                return {'status': 'completed_awaiting_review' if success else 'failed_incomplete'}
+
+            with mock.patch.object(pathlib.Path, 'open', new=forbid_append_open):
+                with self.assertRaises(driver.HistoryPersistenceError):
+                    history.append_checkpoint(ledger)
+                self.assertTrue(history.failed)
+                self.assertEqual(history.signatures, {})
+                self.assertFalse(driver.finalize_evidence(
+                    run, lambda: driver.save_snapshot(run / 'ledger.json', ledger),
+                    lambda: history.append_checkpoint(ledger), summary, False, 'HistoryPersistenceError'))
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual((run / 'ledger.json').read_bytes(), driver.encode(ledger))
+            self.assertFalse((run / 'summary.json').exists())
+            for name in ('partial_summary.json', 'failure.json'):
+                record = json.loads((run / name).read_text(encoding='utf-8'))
+                self.assertEqual(record['status'], 'failed_incomplete')
+                self.assertEqual(record['persistence']['ledger_checkpoint'], 'written')
+                self.assertEqual(record['persistence']['history_append'], 'failed')
+
+    def test_missing_or_empty_history_and_complete_lf_record_allow_append(self):
+        for initial in ('missing', 'empty'):
+            with self.subTest(initial=initial), tempfile.TemporaryDirectory() as directory:
+                path = pathlib.Path(directory) / 'ledger_history.jsonl'
+                if initial == 'empty':
+                    path.write_bytes(b'')
+                history = driver.HistoryJournal(path)
+                ledger = [{'id': 'synthetic-entry', 'generation': 0}]
+                history.append_checkpoint(ledger)
+                first = path.read_bytes()
+                first_signatures = dict(history.signatures)
+                self.assertTrue(first.endswith(b'\n'))
+                ledger[0]['generation'] = 1
+                history.append_checkpoint(ledger)
+                combined = path.read_bytes()
+                self.assertTrue(combined.startswith(first))
+                self.assertEqual(combined.count(b'\n'), 2)
+                self.assertTrue(combined.endswith(b'\n'))
+                self.assertFalse(history.failed)
+                self.assertNotEqual(history.signatures, first_signatures)
 
 
 if __name__ == '__main__':

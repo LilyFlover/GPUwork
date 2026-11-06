@@ -167,6 +167,10 @@ phase finalizer 分别尝试最终 canonical ledger snapshot、history append、
 
 **FDR-04：history 失败对当前 run 是终止状态。** 每个 run 仅创建一个 `HistoryJournal` 对象；任何 history 编码/open/write/short-write/flush/fsync/close 或中断异常都会将该对象的 failed latch 置为 true 并传播，主循环停止。之后包括 finalizer 在内的任何 history checkpoint 请求均在 reopen 前抛 `HistoryPersistenceError`，绝不向不确定尾部拼接新的 JSON 对象，也不截断、修复、删除或重写原 history 字节。即使失败文件以换行结束也不推定安全，不重置 latch，不在当前 run 创建新对象绕过它；新 run 也不能 resume 旧目录。
 
+在尚未锁存失败时，每次追加还必须先通过 `require_complete_history_tail()`：用二进制只读方式打开已有 history；不存在或空文件允许首次追加，非空文件必须以字节 `\n` 结尾。否则在任何 append-mode open/write 之前抛 `HistoryPersistenceError`，保留所有原字节，并由现有异常路径锁存 history 失败。读/seek/close 的其他错误也传播并锁存。仅检查末字节，不解析 JSON、不保证此前各行语义正确，也不能用换行绕过已经置位的失败 latch。
+
+因此 finalizer 遇到已有残缺尾部或先前 partial append 时，不再追加新的 JSON 对象；canonical ledger snapshot、partial summary 和 failure.json 仍按现有独立路径尝试，snapshot/history 状态分别报告，最终保持 failed_incomplete/非零。新增测试源码核对只读尾检查拒绝 append、残缺字节保持原样、签名不推进、独立 snapshot/失败记录，以及 missing/empty/LF 完整记录的正常追加边界；没有执行测试、Python、schema 验证或实验。
+
 history 的签名缓存仅在完整 append/flush/fsync/close 成功后推进；失败后保持原缓存，但**不再重试 history append**。finalizer 仍独立尝试 canonical snapshot，因此 history 失败不等于 snapshot 失败。summary 的 `persistence.ledger_checkpoint` 仅描述 canonical snapshot，`persistence.history_append` 单独描述 history；failure.json 的 `persistence` 同样分别报告。`written/failed` 是本次最终尝试的结果，history latch 拒绝后续写请求也报告 failed；不是完整历史/断电持久性承诺。history 错误类别为 `ledger_history`，最终拒绝写入的错误类型为 `HistoryPersistenceError`，阶段原始错误类型另保留在 failure.json 中。
 
 当存储错误连 failure/partial summary 都无法保存时，仅能报告 stderr 不完整并以非零退出；不能宣称已有成功 partial summary。finalizer 捕获常规异常/KeyboardInterrupt，并在收尾期间忽略后续 SIGINT/SIGTERM，不能保证 SIGKILL 或 OS/存储故障可恢复。此实现和故障测试源码均尚未执行验证。

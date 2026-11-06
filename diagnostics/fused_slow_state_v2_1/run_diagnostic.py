@@ -64,6 +64,19 @@ class HistoryPersistenceError(Exception):
     pass
 
 
+def require_complete_history_tail(path):
+    """Read only: an existing nonempty history must end in LF before any append."""
+    try:
+        stream = path.open('rb')
+    except FileNotFoundError:
+        return  # A new history file has no prior tail to damage.
+    with stream:
+        if stream.seek(0, os.SEEK_END):
+            stream.seek(-1, os.SEEK_END)
+            if stream.read(1) != b'\n':
+                raise HistoryPersistenceError('history tail lacks newline; append blocked')
+
+
 class HistoryJournal:
     """One run's append-only history; an uncertain tail is terminal, never repaired."""
 
@@ -77,6 +90,7 @@ class HistoryJournal:
             # Do not even reopen a file whose last append might be incomplete.
             raise HistoryPersistenceError('history append disabled after prior failure')
         try:
+            require_complete_history_tail(self.path)
             changed, pending = [], {}
             for entry in ledger:
                 signature = hashlib.sha256(encode(entry)).hexdigest()
