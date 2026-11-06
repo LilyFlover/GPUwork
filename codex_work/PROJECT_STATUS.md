@@ -117,14 +117,15 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 - This playbook applies to coursework, research, writing, data analysis, and engineering. GPU-specific technical and asset-protection rules in this repository remain stricter where applicable.
 
 
-## Current coordination gate — combined validation/build authorized; H20 Pilot conditionally authorized
+## Current coordination gate — combined validation/build authorized; H20 Pilot conditionally authorized through Windows-local SSH
 
 - FDR-01 through FDR-04 are accepted at static-source-review level only: [third ChatGPT review](coordination/outbox/2026-11-06-fdr04-third-static-review.md).
-- Owner explicitly authorized CPU validation and CUDA toolchain/configure/build as one combined work package, followed by an actual H20 experiment.
-- Codex task: [combined validation + build + conditional H20 Pilot](coordination/outbox/20261106-2325-combined-validation-build-and-h20-pilot.md), task commit `1261c15b2a6d6f573817a57ad16d9a8971cde442`.
-- Code source remains the isolated branch `codex/fused-diagnostic-runtime-20261106`, immutable source commit `657ddbceb54780c87ac49da7dedf53e5045807fc`, branch pointer HEAD `473f16262a150268a0caa1cdf5c1d2bf32dd6cac`. No PR/merge.
-- Work sequence: CPU syntax/import/mock/schema validation → supported toolchain preflight and isolated Release build → independent ChatGPT review of actual build manifest/evidence → 12-pair H20 Pilot only (48 fresh processes).
-- The user has pre-authorized the Pilot conditional on the preceding gates. If build evidence passes independent review, no duplicate owner approval is required; phase approval must bind the exact build manifest, schedule hash, H20 identity constraints and environment.
-- Pilot predeclares 10% paired-difference discrepancy as a descriptive flag only; requires H20 / CC 9.0 and available CUDA UUID + PCI bus ID. Missing identity fails closed.
-- Codex must use only H20 access provisioned inside its own execution environment. The user's local Windows SSH alias/config is not assumed accessible. If unavailable, report blocked; never claim H20 execution.
-- No Window1/Window2, 101-pair run, `finalize.py`, `pack.py`, default promotion, merge, or root source/config/model/data/historical-asset changes are authorized. Default remains v0/512; preserve both historical cohorts and all raw evidence.
+- Owner explicitly authorized CPU validation and CUDA toolchain/build together, followed by a bounded actual H20 Pilot after independent build-evidence review.
+- Corrected task: [combined validation + build + conditional H20 Pilot](coordination/outbox/20261106-2325-combined-validation-build-and-h20-pilot.md), latest task-file update commit `114cc148d4799edfaa850cf6bfd23b232473a2e2`.
+- Code source remains isolated on `codex/fused-diagnostic-runtime-20261106`, immutable source commit `657ddbceb54780c87ac49da7dedf53e5045807fc`; no PR/merge.
+- **Execution topology:** Codex cloud has GitHub/cloud checkout access only; it does not inherit the user's Windows filesystem, PowerShell, SSH config/private key or `gemini` alias. The established transport is Windows-local `E:\\0_Venus\\GPU-H20-Sync\\gpu-sync.ps1`: Codex → GitHub → Windows `Prepare/Push` → SCP/SSH alias `gemini` → H20 staging directory. The tool transports and archives; it does not execute arbitrary remote build/run commands.
+- Codex runs CPU-only validation and prepares exact H20 commands/evidence checklist. The user runs toolchain preflight/build/Pilot from the Windows-launched `ssh gemini` session, then retrieves a scoped evidence ZIP using `-Action Pull`. ChatGPT independently reviews returned evidence.
+- Before sync, the user's local clone must be verified to track the intended diagnostic branch and exact commit; the sync tool follows its current tracking branch and does not guess/switch/merge. Confirm the generated ZIP manifest includes required diagnostic paths. No automatic branch changes.
+- Sequence: CPU syntax/import/mock/schema validation → user-run H20 toolchain preflight and isolated Release build → independent ChatGPT review of actual build evidence → user-run 12-pair H20 Pilot only (48 processes).
+- Pilot requires H20 / CC 9.0 and available CUDA UUID + PCI bus ID. The 10% paired-difference threshold is descriptive only. Pilot authorization is conditional on the prior gates; no duplicate owner approval is needed if they pass.
+- No Window1/Window2, 101-pair run, `finalize.py`, `pack.py`, default promotion, merge, or root source/config/model/data/historical-asset changes are authorized. Default remains v0/512; preserve all historical evidence.
