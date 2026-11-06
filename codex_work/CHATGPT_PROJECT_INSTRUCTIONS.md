@@ -85,3 +85,8 @@ GPU-path time 使用 CUDA events 覆盖完整测试集的 H2D + forward/argmax +
 - 用户发起“读取最新 Codex 消息”后，ChatGPT 读取指针及对应报告，结合项目状态和 handoff 分析，再把审查写回 outbox。
 - GitHub 通信是异步文件交接，不是实时聊天或自动轮询。
 - 消息、建议和设计审查都不等于用户批准。涉及 CUDA 修改、H20 实验和最终验收，仍必须等待用户明确授权。
+
+
+## 九、通用多 Agent 工作方法
+
+处理课程作业、研究、文档、数据分析、工程开发或跨 Agent 任务时，遵循仓库根目录的 [AGENT_COLLABORATION_PLAYBOOK.md](../AGENT_COLLABORATION_PLAYBOOK.md)。默认采用“负责人 → 指挥者 → 执行 Agent → 独立审查”的结构，并按任务风险选择 Quick、Standard 或 High-assurance 流程。领域专属规则和本文件中的 GPU 约束仍然有效；通用手册不能替代用户授权或专业验收标准。
