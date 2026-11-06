@@ -123,3 +123,14 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - Codex may make source/documentation/test-source changes only on the existing isolated diagnostic branch and return for a second ChatGPT static review.
 - Explicitly not authorized: executing Python/tests, CMake/configure/build/compiler/nvcc, CUDA/infer/profiler/device query, Windows/H20/SSH/SCP, Pilot/Window 1/2/finalization, PR/merge or protected root/default/model/data/historical-asset changes.
 - No test or build was run when issuing this task. Await Codex delivery.
+
+
+## 2026-11-06 22:05 — Second static review; remote correction selected
+
+- Review baseline: shared remote branch `codex/fused-diagnostic-runtime-20261106`; code correction commit `a06661002dcb972b811106ed5350ddac032c76bf`; current branch HEAD `5575eacdd99cd3f546c3a54ea360e52bad037a85` is a pointer-only child. The unpushed local commits `9831f8f` / `1aba216` were not accessible or compared.
+- Formal review: [2026-11-06-fused-diagnostic-runtime-second-review.md](coordination/outbox/2026-11-06-fused-diagnostic-runtime-second-review.md), commit `41ba85c13fb01e4489e74e2a8da84f934e0a1f70`.
+- FDR-01, FDR-02 and FDR-03 accepted at static-source-review level. Unique temp checkpoint files, independent summary/failure finalization, duplicate pair-end integrity scan removal, inter-slot I/O documentation, and top-level schemas are present.
+- ChatGPT performed a lightweight JSON syntax parse of all eight schema documents and checked all local relative `$ref` targets resolve. No JSON Schema validator or instance validation was run. No project code/tests/build/GPU was executed.
+- New FDR-04 P2: if a `ledger_history.jsonl` append fails after a partial record reaches disk, finalization calls `persist()` again; the second append does not verify the file tail ends in newline and may concatenate another record onto the incomplete tail. This can damage subsequent JSONL parseability and conflicts with the stated incomplete-tail preservation boundary.
+- Targeted static correction task: [2026-11-06-fused-diagnostic-runtime-history-tail-correction.md](coordination/outbox/2026-11-06-fused-diagnostic-runtime-history-tail-correction.md), commit `42dba7577fc144131dc96ef2c9f348410810b8af`. Codex may add a fail-closed newline-tail guard, synthetic test source and docs only on the same isolated branch; then stop for another static review.
+- No local files were accessed. No Python project execution/import/tests, schema validator, CMake/toolchain/compiler/nvcc/build, CUDA/infer/profiler/device query, Windows/H20/SSH/SCP, Pilot, Window 1/2 or finalization was run or authorized. CPU tests require separate owner approval.
