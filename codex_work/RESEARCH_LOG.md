@@ -100,3 +100,17 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - Actual verification limited to Git/text/file inventory, SHA256/byte equality, launch-text identity and literal schedule hashes. No syntax checker, test, toolchain preflight, configure/build/link, CUDA/infer/profiler, Windows/H20/SSH/SCP, Pilot/windows or finalization performed. All delivery commits include `[skip ci]`.
 - Implementation remains unvalidated. Toolchain paths/versions/device identity and historical Cohort B binary are unresolved; no new accuracy/time result, no historical causal attribution and no default promotion.
 - Next step is Huazai's code review. Any CPU verification, preflight/configure/build, H20 access and each experimental phase need separate explicit owner approval; no automatic continuation.
+
+
+## 2026-11-06 20:27 — ChatGPT static code review of Fused Diagnostic Runtime v2.1
+
+- Reviewed immutable implementation commit `530b13e487accd892051232c1d025b761dddf07a` and branch pointer head `25d728b414cd0462a8871b481dc16e10a248857c`, based on `94a604bd387207f9659aa915770a234b0def6510`.
+- Formal review: [2026-11-06-fused-diagnostic-runtime-code-review.md](coordination/outbox/2026-11-06-fused-diagnostic-runtime-code-review.md), review commit `861742909350a59cc3217017943d0cc198d290c1`. Verdict: **CHANGES REQUESTED; static review only**.
+- Independently confirmed exact Git blob/content equality for all four frozen base snapshots inspected; branch compare shows no root inference/config/default/evaluator/model/data/result/history changes. Both implementation-branch commits contain `[skip ci]`.
+- Positive assessment: the five fused launch arguments/order, shared host timing boundaries, B-only 160 event/140 interval structure, isolated CMake profile and one-phase no-retry driver broadly follow the v2.1 design. This is source inspection only, not compilation or runtime proof.
+- P1 finding FDR-01: fixed `ledger.json.next` exclusive-create path can remain after an interrupted/failed snapshot write; the finalizer then cannot create the next checkpoint and may fail to emit `partial_summary.json`. Require unique per-checkpoint temp paths and synthetic fault-case test source.
+- P2 finding FDR-02: successful-slot integrity check is followed by a duplicate full `verify_stable()` after the second slot of each pair; document checkpoints/inter-slot I/O and remove or justify redundant work.
+- P2 finding FDR-03: `run.schema.json` is incomplete as a validator for emitted run manifest/ledger/runtime artifacts; complete/link the schemas or explicitly split partial references and complete schemas.
+- Additional notes: make the fresh build-directory check a mandatory pre-configure gate; clarify `source_review_reference` vs approval `review_reference`; document Python >=3.9. No generated command parser adaptation is approved without real reviewed build evidence.
+- No Python test/import/syntax check, CMake configure/generate, compiler preflight, nvcc/build/link, CUDA/infer/profiler, device/H20/SSH/SCP, Pilot, Window 1/2, Windows-local access, or finalization was run or authorized by this review.
+- Next gate: Codex may submit static corrections on the same isolated branch and request another source review. No merge/PR. CPU tests, toolchain preflight/configure/build, H20 and every experimental phase still require separate explicit owner approval.
