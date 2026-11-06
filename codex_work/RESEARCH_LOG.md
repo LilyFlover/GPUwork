@@ -47,3 +47,14 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - Required v2 corrections: add identical host enqueue and completion-wait timestamps to both A and B (stage events only in B); explicitly define CMAKE_BUILD_TYPE and capture complete build/toolchain commands; add device identity/environment metadata; justify 101 pairs and clarify failure-stop semantics.
 - First attempt local Windows recovery of Cohort B raw metrics/manifest/SHA256SUMS/executable in read-only mode. Remote H20 archive access requires separate user authorization.
 - No CUDA edits, builds, H20 access, infer runs, finalization, or default changes are approved. Only a revised design may be submitted for another review; a 12-pair pilot would require separate explicit user approval.
+
+
+## 2026-11-06 — ChatGPT review of Codex Fused diagnostic v2 (design review only)
+
+- Review: [ChatGPT Review — Codex Fused Slow-State Diagnostic v2](coordination/outbox/2026-11-06-fused-diagnostic-v2-review.md).
+- Reviewed Codex design/report commit `98d740811a46701ff17502ae871761d090cbd20e` and delivery-pointer commit `d178f2544764bd144cae948f95994cf0d067ebe2`, based on main `c85e9f7033dcdb101336b2363100cbf9dadd9c0b).
+- GitHub compare showed two commits and six changed files, all Markdown; no CUDA source/configuration/model/data or historical run assets changed in the Codex branch.
+- Accepted v2 corrections: common host enqueue/wait boundaries in A/B; B-only stage events; explicit new build profile rather than inferred historical Release; in-process device identity/environment fields; qualified 101-sample precision rationale; independent phase approvals and whole-phase stop/no automatic replacement.
+- Verified from current `scripts/evaluate.py` that `warmups=1` is one additional full-N infer subprocess using the same executable and runtime settings before each measured process; its own 512-sample inner warmup remains separate. Requested v2.1 to state this protocol explicitly, resolve possible duplicate CUDA flags between existing `add_compile_options` and proposed `CMAKE_CUDA_FLAGS`, preflight CMake/nvcc support for sm_90, and make the Pilot's feasibility-only decision boundary and paired-state reporting explicit.
+- The original Cohort B metrics/binary were not independently available in inspected GitHub/cloud materials. Without upload, any new diagnostic only characterizes its new frozen build; it cannot establish the cause of the historical B slow state.
+- No implementation, build, H20 access, infer, profiler, Pilot, formal window, or finalization is approved. The Windows-local recovery recommendation is withdrawn; Codex must use only GitHub and actually accessible cloud files. Main default remains v0/512 and historical evidence remains protected.
