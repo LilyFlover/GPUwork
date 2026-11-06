@@ -98,3 +98,9 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 - Latest ChatGPT reply: [CHATGPT_LATEST.md](coordination/CHATGPT_LATEST.md)
 - Timestamped Codex reports belong in coordination/inbox/; ChatGPT reviews belong in coordination/outbox/.
 - This is an asynchronous GitHub handoff, not real-time agent messaging. A message never substitutes for user approval.
+
+
+## General collaboration playbook
+
+- Cross-domain human-led multi-agent workflow: [AGENT_COLLABORATION_PLAYBOOK.md](../AGENT_COLLABORATION_PLAYBOOK.md).
+- This playbook applies to coursework, research, writing, data analysis, and engineering. GPU-specific technical and asset-protection rules in this repository remain stricter where applicable.
