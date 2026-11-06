@@ -79,3 +79,13 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - Non-blocking implementation notes: label `cudaDriverGetVersion()` as CUDA driver API version, not exact NVIDIA driver package release; retain the caveat that variant-specific external warmups may create state carryover, so paired A/B deltas are protocol-level observations rather than isolated causal stage-event cost.
 - v2.1 is accepted as the design basis for a bounded 12-pair feasibility Pilot. This review does not authorize runtime implementation, configure/build, Windows/H20 access, infer, Pilot, formal windows, or finalization.
 - Recommended next gate: after explicit owner approval, implement the isolated diagnostic runtime on a new branch/directory and submit source-equivalence/code review before any build or execution. Keep v0/512 and all historical assets unchanged.
+
+
+## 2026-11-06 19:12 — Owner approved isolated Fused diagnostic runtime implementation
+
+- Owner explicitly approved implementation-only scope in chat. Task brief: [fused diagnostic runtime implementation](coordination/outbox/2026-11-06-fused-diagnostic-runtime-implementation.md), commit `4f0cd951a8e8782556ad29790c61843a1d6b6a1e`.
+- Working branch `codex/fused-diagnostic-runtime-20261106` was created from main base `94a604bd387207f9659aa915770a234b0def6510`.
+- Authorized outputs: isolated diagnostic CUDA source, standalone CMake profile, standard-library experiment driver, manifest schema, frozen source snapshots, source-equivalence audit and handoff.
+- Explicitly not authorized: configure/generate, compiler/toolchain preflight, nvcc/build/link, execution/tests/infer/profiler, Windows-local access, H20/SSH, Pilot, Window 1/2, finalization, or edits to root inference/config/default/model/data/historical assets.
+- Code branch commits must include `[skip ci]`; no pull request or merge. This prevents the repository's push-triggered CUDA workflow from becoming an accidental build.
+- Current status: implementation task assigned; no implementation output has yet been received or reviewed. After Codex delivery, ChatGPT performs static code review; no later stage starts automatically.
