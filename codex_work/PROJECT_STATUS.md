@@ -14,6 +14,7 @@ The CUDA MNIST CNN has real H20 experiment evidence at 98.94% accuracy. The 2026
 |---|---|
 | Repository | LilyFlover/GPUwork |
 | Default branch | main |
+| Codex file access | GitHub + actually accessible cloud files only; no Windows local filesystem; H20 requires separate user authorization |
 | Compile-time inference default | v0 / batch 512 |
 | Model / training | Do not modify during inference performance diagnosis |
 | Original result.png and prior result_final.png | Preserve |
@@ -68,7 +69,7 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 3. In a new run directory, record CPU enqueue duration and separate H2D, kernel-stage, and D2H timings while retaining the original full-path metric.
 4. Query device properties inside the actual inference process. Do not rely on the currently empty nvidia-smi output.
 5. Predeclare run order and repetition count; retain all observations and report median, mean, tail percentiles, and slow-state frequency.
-6. Codex's Fused diagnostic v1 has received a design review; v2 revisions are required (common host timestamps in A/B, explicit build type/toolchain, device identity metadata, sample-size rationale). No implementation, build, H20 access/run, or pilot is approved. Recover local Cohort B artifacts read-only first; any remote H20 archive access requires separate user authorization. Only a revised design may be considered for a separately approved 12-pair pilot.
+6. Codex has prepared a [v2 design](fused_diagnostics_v2_20261106/DESIGN_V2.md) and [handoff/upload checklist](fused_diagnostics_v2_20261106/HANDOFF.md) for review: common host timestamps in A/B, explicit new build profile, device identity/environment, sample-size rationale and phase-wide failure stop. The cloud executor can inspect GitHub and actually accessible cloud files only; the user has withdrawn the Windows-local recovery recommendation. Missing Cohort B metadata/binary must be uploaded before independent cloud verification. No implementation, build, H20 access/run, pilot or formal window is approved. Each later stage requires separate explicit user approval; pause after documentation delivery.
 7. Keep inference_config.h at v0/512 until the formal acceptance workflow confirms a candidate under the project's correctness and performance criteria.
 
 ## Instructions for ChatGPT and Codex
