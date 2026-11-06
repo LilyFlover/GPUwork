@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gpuwork:fused-diagnostic:1",
+  "title": "Fused diagnostic build manifest (unresolved examples cannot pass runtime validation)",
+  "type": "object",
+  "required": ["schema_version", "kind", "status", "request_id", "source_base_commit", "implementation_commit", "source_review_reference", "diagnostic_sources", "build_directory", "toolchain", "toolchain_attestation", "build_evidence", "executables", "assets", "settings", "environment", "device", "device_status"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "fused_diagnostic_build"},
+    "status": {"const": "captured_awaiting_independent_review"},
+    "request_id": {"const": "fused-slow-state-diagnostic/runtime-implementation"},
+    "source_base_commit": {"const": "94a604bd387207f9659aa915770a234b0def6510"},
+    "implementation_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "source_review_reference": {"type": "string", "minLength": 1},
+    "diagnostic_sources": {"type": "object", "minProperties": 12, "additionalProperties": {"type": "object", "required": ["size", "sha256"], "properties": {"size": {"type": "integer", "minimum": 0}, "sha256": {"$ref": "#/$defs/sha256"}}}},
+    "build_directory": {"type": "string", "pattern": "^/"},
+    "toolchain": {"type": "object", "required": ["status", "cmake_version", "cuda_version", "host_version", "host_compiler_id", "nvcc", "host", "official_host_support_reviewed", "review_reference", "preflight_evidence"], "properties": {
+      "status": {"const": "approved_for_future_build"},
+      "cmake_version": {"type": "string"}, "cuda_version": {"type": "string", "pattern": "^12\\.6\\."},
+      "host_version": {"type": "string"}, "host_compiler_id": {"type": "string"},
+      "nvcc": {"$ref": "#/$defs/file"}, "host": {"$ref": "#/$defs/file"},
+      "official_host_support_reviewed": {"const": true}, "review_reference": {"type": "string", "minLength": 1},
+      "preflight_evidence": {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/file"}}
+    }},
+    "toolchain_attestation": {"$ref": "#/$defs/file"},
+    "build_evidence": {"type": "object", "required": ["cache_profile", "generated_files"], "properties": {"cache_profile": {"type": "object"}, "generated_files": {"type": "array", "minItems": 5, "items": {"$ref": "#/$defs/file"}}}},
+    "executables": {"type": "object", "required": ["A", "B"], "properties": {"A": {"$ref": "#/$defs/file"}, "B": {"$ref": "#/$defs/file"}}, "additionalProperties": false},
+    "assets": {"type": "object", "required": ["model", "images", "labels", "official_manifest"], "properties": {"model": {"$ref": "#/$defs/file"}, "images": {"$ref": "#/$defs/file"}, "labels": {"$ref": "#/$defs/file"}, "official_manifest": {"$ref": "#/$defs/file"}}, "additionalProperties": false},
+    "settings": {"const": {"N": 10000, "batch": 512, "backend": "fused", "warmup_samples": 512}},
+    "environment": {"type": "object", "additionalProperties": {"$ref": "#/$defs/environment_item"}},
+    "device": {"type": "null"}, "device_status": {"const": "unqueried_until_actual_infer"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "file": {"type": "object", "required": ["path", "size", "sha256"], "additionalProperties": false, "properties": {"path": {"type": "string", "pattern": "^/"}, "size": {"type": "integer", "minimum": 0}, "sha256": {"$ref": "#/$defs/sha256"}}},
+    "environment_item": {"type": "object", "required": ["state", "value"], "properties": {"state": {"enum": ["unset", "set_empty", "set"]}, "value": {"type": ["string", "null"]}}}
+  },
+  "$comment": "Documentation schema only; protocol.py and run_diagnostic.py enforce file bytes, source set, approved profile, phase, runtime and ledger contracts without a third-party validator. Runtime record and ledger dictionaries are documented in README and typed/checked by the driver. No actual device/build/run evidence exists in this implementation task."
+}

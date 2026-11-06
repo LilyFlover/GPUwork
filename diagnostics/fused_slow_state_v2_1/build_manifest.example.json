@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "fused_diagnostic_build",
+  "status": "unresolved_do_not_execute",
+  "request_id": "fused-slow-state-diagnostic/runtime-implementation",
+  "source_base_commit": "94a604bd387207f9659aa915770a234b0def6510",
+  "implementation_commit": null,
+  "source_review_reference": null,
+  "diagnostic_sources": null,
+  "build_directory": null,
+  "toolchain": null,
+  "toolchain_attestation": null,
+  "build_evidence": null,
+  "executables": {"A": null, "B": null},
+  "assets": {"images": null, "labels": null, "model": null, "official_manifest": null},
+  "settings": {"N": 10000, "batch": 512, "backend": "fused", "warmup_samples": 512},
+  "environment": null,
+  "device": null,
+  "device_status": "unqueried_until_actual_infer"
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "base_commit": "94a604bd387207f9659aa915770a234b0def6510",
+  "files": {
+    "main.cu": {
+      "sha256": "d548c7123c34a129ba35f2fc8c64c35dcbf9a315296f5c4f9a6700f9f6d2a540",
+      "size": 20546
+    },
+    "optimized_infer.cuh": {
+      "sha256": "fd6b30479b610cba204c4636802956f5658f9f2861d9f4df5a8df9f2be41c103",
+      "size": 6161
+    },
+    "inference_config.h": {
+      "sha256": "158e95c22a9867ac26faf5c296da8852310007debd7c0d968b0b69be4ba340ff",
+      "size": 169
+    },
+    "CMakeLists.txt": {
+      "sha256": "fb804471c032064155362e5f3661c492111bbf53f19b47a6d09d11d1490362d0",
+      "size": 906
+    }
+  }
+}

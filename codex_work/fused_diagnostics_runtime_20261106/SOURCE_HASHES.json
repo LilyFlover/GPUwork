@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "base_commit": "94a604bd387207f9659aa915770a234b0def6510",
+  "method": "static byte hashing only; no code execution",
+  "files": {
+    "diagnostics/fused_slow_state_v2_1/.gitignore": {
+      "size": 28,
+      "sha256": "d352aaa9168e8e3be26c33b525cd58a65b7cd909546af0c5983f9b93a54ff05a"
+    },
+    "diagnostics/fused_slow_state_v2_1/CMakeLists.txt": {
+      "size": 4460,
+      "sha256": "1026307fde3b169c994e50c8eff16ea198e5a87aca330be5ee74d6262104f346"
+    },
+    "diagnostics/fused_slow_state_v2_1/README.md": {
+      "size": 14902,
+      "sha256": "d61fce4ddd9555ae7b9664675f615970854ebb65525b4ebcc83b49b179f156ce"
+    },
+    "diagnostics/fused_slow_state_v2_1/approval.example.json": {
+      "size": 449,
+      "sha256": "b05ef988558e8aa761b8e9331380a741d181b51d04e24cfa07e09368675f8b35"
+    },
+    "diagnostics/fused_slow_state_v2_1/build_manifest.example.json": {
+      "size": 752,
+      "sha256": "5cd072a6ad01539072a9905e9c7d175d466f21fd0ab4cbf52ef55eb77d69a54e"
+    },
+    "diagnostics/fused_slow_state_v2_1/capture_build_manifest.py": {
+      "size": 2896,
+      "sha256": "22762781f35d6141efc0907e7631f3ae2bf15621d5d0ab8ad3c4063b417b6d80"
+    },
+    "diagnostics/fused_slow_state_v2_1/diagnostic_forward.cuh": {
+      "size": 1075,
+      "sha256": "d7ec9f5648613f87cad73a660ff0d56bfca83996b647e08a8c08362cd348fbe7"
+    },
+    "diagnostics/fused_slow_state_v2_1/frozen/CMakeLists.txt": {
+      "size": 906,
+      "sha256": "fb804471c032064155362e5f3661c492111bbf53f19b47a6d09d11d1490362d0"
+    },
+    "diagnostics/fused_slow_state_v2_1/frozen/SHA256.json": {
+      "size": 633,
+      "sha256": "48448bfbbd545beaf07c0c70396a2027183d23c064840ddb4b62d94c80b518f2"
+    },
+    "diagnostics/fused_slow_state_v2_1/frozen/inference_config.h": {
+      "size": 169,
+      "sha256": "158e95c22a9867ac26faf5c296da8852310007debd7c0d968b0b69be4ba340ff"
+    },
+    "diagnostics/fused_slow_state_v2_1/frozen/main.cu": {
+      "size": 20546,
+      "sha256": "d548c7123c34a129ba35f2fc8c64c35dcbf9a315296f5c4f9a6700f9f6d2a540"
+    },
+    "diagnostics/fused_slow_state_v2_1/frozen/optimized_infer.cuh": {
+      "size": 6161,
+      "sha256": "fd6b30479b610cba204c4636802956f5658f9f2861d9f4df5a8df9f2be41c103"
+    },
+    "diagnostics/fused_slow_state_v2_1/infer_diagnostic.cu": {
+      "size": 12299,
+      "sha256": "194b15fe83b35960eeee639879069b8aa7578befb24a42a0a1ac4105434bf4ca"
+    },
+    "diagnostics/fused_slow_state_v2_1/manifest.schema.json": {
+      "size": 4015,
+      "sha256": "8a3e587b0cb20bfa1c93ba54ff36f4df730cfc284c692e98574731e5884f27c2"
+    },
+    "diagnostics/fused_slow_state_v2_1/protocol.py": {
+      "size": 13621,
+      "sha256": "796e89d86f1f00cdace5722dd45fc6bdd4259cc2eb3b72599d72e8960a49b097"
+    },
+    "diagnostics/fused_slow_state_v2_1/run.schema.json": {
+      "size": 4213,
+      "sha256": "388ceaad8fe65d4f2df1927d49bdc8b8a80b4dab72cb0b1aab8835eca4a06af4"
+    },
+    "diagnostics/fused_slow_state_v2_1/run_diagnostic.py": {
+      "size": 28548,
+      "sha256": "a3fb9fd0d0f93a9e62961900819e8b85ad6d339e43c419aa874dae408854238a"
+    },
+    "diagnostics/fused_slow_state_v2_1/tests/test_driver.py": {
+      "size": 4516,
+      "sha256": "1d82ad31ab2a485cefa405ed0c3bcb16003d2faf7ae8fcdbf141ee67b3e44142"
+    },
+    "diagnostics/fused_slow_state_v2_1/toolchain.example.json": {
+      "size": 356,
+      "sha256": "91c2f3dc8016c5becc3aadce99723a5699f1fc6a7e96a82bce74320e7e6afbb5"
+    }
+  }
+}

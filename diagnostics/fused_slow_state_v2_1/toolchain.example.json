@@ -1,0 +1,12 @@
+{
+  "status": "unresolved_do_not_execute",
+  "cmake_version": null,
+  "cuda_version": null,
+  "host_version": null,
+  "host_compiler_id": null,
+  "official_host_support_reviewed": false,
+  "review_reference": null,
+  "nvcc": {"path": null, "size": null, "sha256": null},
+  "host": {"path": null, "size": null, "sha256": null},
+  "preflight_evidence": []
+}

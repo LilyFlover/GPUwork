@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gpuwork:fused-diagnostic-run:1",
+  "title": "Run header (ledger/runtime definitions below; validation implemented in driver)",
+  "type": "object",
+  "required": ["schema_version", "kind", "request_id", "phase", "run_id", "start_utc", "order_csv_sha256", "source_base_commit", "build_manifest_sha256", "approval_sha256", "planned_processes", "environment", "timeout_seconds", "no_retry", "timing_scope", "historical_scope"],
+  "properties": {
+    "schema_version": {"const": 1}, "kind": {"const": "fused_diagnostic_run"},
+    "request_id": {"const": "fused-slow-state-diagnostic/runtime-implementation"},
+    "phase": {"enum": ["pilot", "window1", "window2"]}, "run_id": {"type": "string"},
+    "planned_processes": {"enum": [48, 404]}, "timeout_seconds": {"const": 180}, "no_retry": {"const": true},
+    "environment": {"type": "object"}, "timing_scope": {"type": "object"}
+  },
+  "$defs": {
+    "optional_identity": {"type": "object", "required": ["status", "return_code", "value"], "properties": {"status": {"enum": ["available", "unavailable"]}, "return_code": {"type": "integer"}, "value": {"type": ["string", "null"]}}},
+    "stage": {"type": "object", "required": ["batch_index", "batch_size", "stage", "ms"], "properties": {"batch_index": {"type": "integer", "minimum": 0, "maximum": 19}, "batch_size": {"enum": [512, 272]}, "stage": {"enum": ["h2d", "conv1_relu_pool", "conv2_relu_pool", "fc1_relu", "fc2", "argmax", "d2h"]}, "ms": {"type": "number", "minimum": 0}}},
+    "runtime": {
+      "type": "object",
+      "required": ["record_type", "schema_version", "variant", "source_base_commit", "backend", "N", "batch", "warmup_samples", "measured_batches", "tail_batch_size", "stream_count", "stream_flags", "event_flags", "total_event_count", "stage_count", "shared_host_timestamps", "full_path_ms", "h2d_forward_d2h_ms", "enqueue_ms", "completion_wait_ms", "stage_times", "stage_sum_ms", "timeline_residual_ms", "device", "environment"],
+      "properties": {
+        "record_type": {"const": "fused_diagnostic"}, "variant": {"enum": ["A", "B"]},
+        "full_path_ms": {"type": "number", "exclusiveMinimum": 0}, "enqueue_ms": {"type": "number", "minimum": 0}, "completion_wait_ms": {"type": "number", "minimum": 0},
+        "stage_count": {"enum": [0, 160]}, "stage_times": {"type": ["array", "null"], "items": {"$ref": "#/$defs/stage"}},
+        "stage_sum_ms": {"type": ["number", "null"]}, "timeline_residual_ms": {"type": ["number", "null"]},
+        "device": {"type": "object", "required": ["logical_ordinal", "visible_device_count", "name", "cc_major", "cc_minor", "sm_count", "total_global_memory_bytes", "async_engine_count", "concurrent_kernels", "unified_addressing", "compute_mode", "cuda_runtime_version", "cuda_driver_api_version", "uuid", "pci_bus_id", "nvidia_package_release", "nvidia_package_release_status"], "properties": {"uuid": {"$ref": "#/$defs/optional_identity"}, "pci_bus_id": {"$ref": "#/$defs/optional_identity"}}}
+      }
+    },
+    "ledger_entry": {
+      "type": "object", "required": ["id", "sequence", "pair", "variant", "role", "order", "status", "return_code"],
+      "properties": {
+        "id": {"type": "string"}, "sequence": {"type": "integer", "minimum": 1}, "pair": {"type": "integer", "minimum": 1},
+        "variant": {"enum": ["A", "B"]}, "role": {"enum": ["external_warmup", "measurement"]}, "order": {"enum": ["AB", "BA"]},
+        "status": {"enum": ["not_started", "started", "completed", "valid", "failed"]}, "return_code": {"type": ["integer", "null"]},
+        "process_ms": {"type": "number", "minimum": 0}, "runtime": {"$ref": "#/$defs/runtime"},
+        "prediction": {"type": "object"}, "timing": {"type": "object"}, "failure": {"type": "string"}
+      }
+    },
+    "ledger": {"type": "array", "items": {"$ref": "#/$defs/ledger_entry"}}
+  },
+  "$comment": "No sample observations are included. Use $defs/runtime and $defs/ledger to inspect corresponding artifacts. The stdlib driver implements semantic/state/SHA checks; it does not depend on jsonschema. Optional fields are absent until a process is actually started; failure preserves null rc and partial bytes."
+}

@@ -1,0 +1,16 @@
+{
+  "status": "unresolved_do_not_execute",
+  "phase": null,
+  "run_id": null,
+  "review_reference": null,
+  "build_manifest_sha256": null,
+  "order_csv_sha256": null,
+  "approved_environment": null,
+  "expected_device": null,
+  "optional_identity_policy": null,
+  "optional_identity_unavailability_review": null,
+  "pilot_relative_difference_threshold": null,
+  "prior_phase": null,
+  "prior_phase_review_reference": null,
+  "prior_summary": null
+}
