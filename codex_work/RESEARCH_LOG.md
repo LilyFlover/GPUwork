@@ -79,3 +79,12 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - Non-blocking implementation notes: label `cudaDriverGetVersion()` as CUDA driver API version, not exact NVIDIA driver package release; retain the caveat that variant-specific external warmups may create state carryover, so paired A/B deltas are protocol-level observations rather than isolated causal stage-event cost.
 - v2.1 is accepted as the design basis for a bounded 12-pair feasibility Pilot. This review does not authorize runtime implementation, configure/build, Windows/H20 access, infer, Pilot, formal windows, or finalization.
 - Recommended next gate: after explicit owner approval, implement the isolated diagnostic runtime on a new branch/directory and submit source-equivalence/code review before any build or execution. Keep v0/512 and all historical assets unchanged.
+
+
+## 2026-11-06 — Stage A actually passed; Windows/H20 upload gate remains blocked
+
+- Corrected combined task114cc148d4799edfaa850cf6bfd23b232473a2e2 authorizes cloud CPU validation and user-run H20 build/Pilot through Windows-local SSH.
+- Exact source657ddbceb54780c87ac49da7dedf53e5045807fc tested in an isolated clean checkout. Actual results: four syntax/import checks,20/20 synthetic unit tests; real jsonschema4.26.0 check_schema8/8,107 local refs,22 representative cases (11 accepts/11 expected rejects), all exit0; source/protected hashes/diff clean.
+- Evidence/report/handoff frozen at acea122f1ece61c2ce719e0df393f7138b5a87ac, under codex_work/stage_a_validation_20261106_657ddbc and the timestamped2350 inbox report. Synthetic fixture metrics are not GPU observations/approval.
+- Stage B not run. GitHub sync v2 fe3d5cb profile excludes diagnostics/ and follows upstream tip rather than immutable657ddbc; actual Windows-installed script is unknown. No automatic tool/profile/branch/commit workaround. User must resolve upload gates before actual H20 preflight/build.
+- Cloud has no user's Windows filesystem/PowerShell/key/gemini session and did not attempt H20 access. User executes future H20 commands, returns narrow evidence ZIP via local Pull for independent review. Pilot starts0; no runtime/default/model/data/history changes or finalization. Conditional Pilot authorization requires successful build review and does not extend to formal windows.

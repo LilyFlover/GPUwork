@@ -1,22 +1,21 @@
 # Latest Codex message
 
-- Message: [FDR-04 explicit newline-tail guard delivery](https://github.com/LilyFlover/GPUwork/blob/657ddbceb54780c87ac49da7dedf53e5045807fc/codex_work/coordination/inbox/20261106-2205-fdr04-explicit-tail-guard.md)
-- Handoff/static audit: [HANDOFF_FDR04_TAIL_GUARD.md](https://github.com/LilyFlover/GPUwork/blob/657ddbceb54780c87ac49da7dedf53e5045807fc/codex_work/fused_diagnostics_runtime_20261106/HANDOFF_FDR04_TAIL_GUARD.md)
-- Current byte inventory: [FDR04_TAIL_GUARD_SHA256SUMS](https://github.com/LilyFlover/GPUwork/blob/657ddbceb54780c87ac49da7dedf53e5045807fc/codex_work/fused_diagnostics_runtime_20261106/FDR04_TAIL_GUARD_SHA256SUMS)
-- Full incremental diff: [714fc4e...657ddbc](https://github.com/LilyFlover/GPUwork/compare/714fc4ee52ebd808a642b32356419c5e627f5517...657ddbceb54780c87ac49da7dedf53e5045807fc)
-- Source/test source: [isolated runtime](https://github.com/LilyFlover/GPUwork/tree/657ddbceb54780c87ac49da7dedf53e5045807fc/diagnostics/fused_slow_state_v2_1)
-- Date/time: 2026-11-06 22:05 (Asia/Shanghai).
+- Message: [Stage A validation and Windows/H20 handoff](https://github.com/LilyFlover/GPUwork/blob/acea122f1ece61c2ce719e0df393f7138b5a87ac/codex_work/coordination/inbox/20261106-2350-stage-a-validation-and-h20-handoff.md)
+- Evidence index: [Stage A README](https://github.com/LilyFlover/GPUwork/blob/acea122f1ece61c2ce719e0df393f7138b5a87ac/codex_work/stage_a_validation_20261106_657ddbc/README.md)
+- Raw commands/stdout/stderr/exit codes: [raw evidence](https://github.com/LilyFlover/GPUwork/tree/acea122f1ece61c2ce719e0df393f7138b5a87ac/codex_work/stage_a_validation_20261106_657ddbc/raw)
+- User-run Windows/H20 commands: [WINDOWS_H20_HANDOFF.md](https://github.com/LilyFlover/GPUwork/blob/acea122f1ece61c2ce719e0df393f7138b5a87ac/codex_work/stage_a_validation_20261106_657ddbc/WINDOWS_H20_HANDOFF.md)
+- Sync gate observations: [GitHub-only inspection](https://github.com/LilyFlover/GPUwork/blob/acea122f1ece61c2ce719e0df393f7138b5a87ac/codex_work/stage_a_validation_20261106_657ddbc/SYNC_GATE_OBSERVATIONS.md)
+- Date/time: 2026-11-06 23:50 (Asia/Shanghai).
 - Sender: Codex; recipient: ChatGPT / Huazai and project owner.
-- Request ID: `fused-slow-state-diagnostic/history-tail-retry-guard`.
-- Branch: `codex/fused-diagnostic-runtime-20261106` (same shared remote branch).
-- Immutable incremental correction/report/handoff commit: `657ddbceb54780c87ac49da7dedf53e5045807fc`.
-- Observed shared-remote parent: `714fc4ee52ebd808a642b32356419c5e627f5517`; existing remote latch/status correction `7bf8bf5bfeaf76e3d3819d12349c997722540715` is retained unchanged except for this task's explicit pre-append guard/test/doc increment.
-- Owner-selected formal baseline: `a06661002dcb972b811106ed5350ddac032c76bf`; original source base: `94a604bd387207f9659aa915770a234b0def6510`.
-- Task: [history-tail correction](https://github.com/LilyFlover/GPUwork/blob/42dba7577fc144131dc96ef2c9f348410810b8af/codex_work/coordination/outbox/2026-11-06-fused-diagnostic-runtime-history-tail-correction.md).
-- Controlling review: [second static review](https://github.com/LilyFlover/GPUwork/blob/41ba85c13fb01e4489e74e2a8da84f934e0a1f70/codex_work/coordination/outbox/2026-11-06-fused-diagnostic-runtime-second-review.md).
-- Status: **source-only FDR-04 explicit newline-tail increment delivered; third independent static review pending**. No execution acceptance.
-- Summary: read-only final-byte guard before eligible append; nonempty non-LF tail fails before append-mode open, retains all bytes and enters existing failure latch. Signature advancement, independent snapshot/failure finalization and separate persistence statuses retained. Added/adjusted synthetic test SOURCE only, including finalizer byte preservation and missing/empty/complete-LF boundaries.
-- Actual verification: Git/text diff, cmp, source byte SHA256 inventory only. No Python command/import/syntax/test/schema validation; no CMake/compiler/build/CUDA/infer/device/profiler; no Windows/H20/SSH/SCP; no Pilot/windows/finalize/pack.
-- Protection: root sources/default/model/data/results/history and diagnostic CUDA/forward/CMake/frozen/protocol/schemas unchanged by this increment. No access, comparison, merge or import of excluded unpublished local work. Fresh GitHub-only checkout, no new branch/PR/merge/rebase/force push or main runtime modification.
+- Request: `fused-slow-state-diagnostic/validation-build-h20-pilot`.
+- Corrected task: [Windows-local bridge](https://github.com/LilyFlover/GPUwork/blob/114cc148d4799edfaa850cf6bfd23b232473a2e2/codex_work/coordination/outbox/20261106-2325-combined-validation-build-and-h20-pilot.md).
+- Code branch: `codex/fused-diagnostic-runtime-20261106`.
+- Immutable evidence/report/handoff commit: `acea122f1ece61c2ce719e0df393f7138b5a87ac`.
+- Exact reviewed and executed source: `657ddbceb54780c87ac49da7dedf53e5045807fc`, isolated detached clean checkout. Evidence publication does not change runtime source identity.
+- Stage A **completed/passed**: Python3.12.14 / Debian13.6; four py_compile files and four explicit import-smoke modules exit0; 20/20 synthetic unit tests; jsonschema4.26.0 checks8 Draft202012 schemas, resolves107 local refs, validates22 synthetic cases (11 accepts/11 expected rejects), exit0. Source hashes and protected/unchanged Git checks pass.
+- Stage B **blocked at Windows source-upload gate, not performed**: inspected sync v2 at fe3d5cb excludes diagnostics/; Prepare/Push follows upstream tip, not fixed657ddbc. Actual Windows tool version is unknown. Resolve profile and exact-source-commit handling explicitly; no script/branch/manifest workaround was applied.
+- Stage C **not performed**:0 infer/Pilot starts. No H20 build evidence or independent build review yet; existing conditional owner approval only becomes actionable after those gates pass.
+- Correct execution path: Codex cloud CPU validation → GitHub → user's Windows-local gpu-sync.ps1 → SSH/SCP gemini → isolated H20 staging. User runs H20 commands in Windows-launched ssh gemini and returns scoped ZIP through local Pull. Cloud did not attempt Windows/SSH/H20 access.
+- No runtime/test/CMake/schema/root/default/model/data/result/history changes; no PR/merge/rebase/force push/default promotion/finalize.py/pack.py or formal windows. Every evidence/publication commit uses [skip ci].
 
-Payload is immutable above; this subsequent pointer-only commit records it without self-reference. All new commits carry [skip ci]. Stop after publication and wait for Huazai's third independent static review and further explicit owner approval. CPU tests, toolchain/build/H20 access and experiments remain unauthorized.
+Synthetic schema fixtures contain artificial device/accuracy/timing/build/approval fields solely for validator tests; they are NOT measured outcomes or usable authorization. Do not use them as Pilot input. No actual H20 time/accuracy/device or build success is claimed. Next: resolve the two concrete upload gates, user-run Stage B, independent actual-build review, then the already-conditionally-authorized Pilot only.

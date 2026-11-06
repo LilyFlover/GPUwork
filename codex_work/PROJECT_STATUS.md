@@ -1,5 +1,11 @@
 # GPUwork — shared project status
 
+## Stage A result — 2026-11-06
+
+Actual CPU validation of exact reviewed source `657ddbceb54780c87ac49da7dedf53e5045807fc` passed: four syntax/import checks,20/20 synthetic unit tests,8 Draft202012 schemas/107 local refs/22 representative cases, with clean source/hash checks. [Immutable evidence and Windows/H20 handoff](https://github.com/LilyFlover/GPUwork/tree/acea122f1ece61c2ce719e0df393f7138b5a87ac/codex_work/stage_a_validation_20261106_657ddbc).
+
+Stage B is not performed and blocked at source upload: inspected GitHub sync v2 excludes diagnostics/ and packages upstream tip rather than fixed657ddbc; actual Windows tool/version is unknown. Resolve these gates explicitly, then the user runs preflight/build through Windows-local ssh gemini and returns evidence for independent build review. Cloud did not access Windows/H20; Pilot starts0. Existing conditional Pilot approval applies only after build review passes. Runtime/default/model/data/history unchanged; no finalization/merge. Earlier state sections below are historical progress; main task114cc148 and CODEX_LATEST govern current authorization and evidence.
+
 Last updated: 2026-11-06 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
