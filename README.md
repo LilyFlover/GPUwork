@@ -1,8 +1,10 @@
 # CUDA C++ MNIST CNN
 
-目标：官方 MNIST 10000 张测试集准确率 ≥96%，随后优化 NVIDIA H20 整批推理。**目标不是已验证结果**；实际状态见 REPORT.md。未实测时不提供虚构 result.png 或准确率。
+官方 MNIST 10000 张测试集已有 H20 实测记录：9894/10000，准确率 98.94%。2026-11-06 的 batch-512 三方交错实验已完成 36/36 组只读审计（0 errors、15 条历史元数据 warnings）；Fused 出现明显快/慢双状态，尚未完成根因诊断或最终配置验收。**当前默认仍为 v0/512**，不要把候选实验成绩当作已接受的最终配置。最新状态见 [共享项目状态](codex_work/PROJECT_STATUS.md) 和 [2026-11-06 实验交接](codex_work/phase1_triads_20261106/PHASE1_HANDOFF.md)。
 
-已完成的真实检查：[CUDA 12.6 编译 + 6 项 CPU 工具测试通过](https://github.com/LilyFlover/GPUwork/actions/runs/40569376986)。CI 没有 GPU，H20 数值测试、全量准确率和耗时仍待执行。
+此前 Codex 的 batch-1024 / 101 次可靠性审查单独记录在 [Phase A Code Review](codex_work/phase_a_review/CODE_REVIEW.md)，不得与 batch-512 的36组数据合并统计。此前 Dense+Argmax 优化设计仍是待确认提案，见 [OPTIMIZATION_PLAN.md](codex_work/phase_a_review/OPTIMIZATION_PLAN.md)。
+
+已完成的 CI 检查：[CUDA 12.6 编译 + CPU 工具测试](https://github.com/LilyFlover/GPUwork/actions/runs/40569376986)。CI 环境没有 GPU，因此 CI 结果不替代学校 H20 上的数值和性能实验；H20 证据以各自的归档和报告为准。
 
 ## 提交前最后一轮（2026-11-04）
 
