@@ -90,3 +90,9 @@ GPU-path time 使用 CUDA events 覆盖完整测试集的 H2D + forward/argmax +
 ## 九、通用多 Agent 工作方法
 
 处理课程作业、研究、文档、数据分析、工程开发或跨 Agent 任务时，遵循仓库根目录的 [AGENT_COLLABORATION_PLAYBOOK.md](../AGENT_COLLABORATION_PLAYBOOK.md)。默认采用“负责人 → 指挥者 → 执行 Agent → 独立审查”的结构，并按任务风险选择 Quick、Standard 或 High-assurance 流程。领域专属规则和本文件中的 GPU 约束仍然有效；通用手册不能替代用户授权或专业验收标准。
+
+## 十、任务书与聊天指令分工
+
+- 完整要求、执行范围、权限边界和验收标准写入 GitHub 任务书，并由 latest 指针指向。
+- 聊天指令保持简短，只负责启动执行、指定读取任务书或补充变更，不重复粘贴整份要求。
+- 如有冲突，以当前任务明确引用的最新任务书为准；权限与审批仍以用户明确授权为准。
