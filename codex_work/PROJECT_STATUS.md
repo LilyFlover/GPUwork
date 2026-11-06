@@ -89,3 +89,12 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 - Repository-wide coding-agent rules: [AGENTS.md](../AGENTS.md). Codex and other repository agents should follow it before editing or running experiments.
 - ChatGPT GPU Project copy-ready instructions: [CHATGPT_PROJECT_INSTRUCTIONS.md](CHATGPT_PROJECT_INSTRUCTIONS.md). Paste this into the ChatGPT Project's Instructions field if the project needs its own persistent operating rules.
 - These instruction files define workflow and guardrails; the dated experiment handoffs remain the source of truth for numerical results.
+
+
+## GitHub coordination mailbox
+
+- Protocol: [coordination/README.md](coordination/README.md)
+- Latest Codex message: [CODEX_LATEST.md](coordination/CODEX_LATEST.md)
+- Latest ChatGPT reply: [CHATGPT_LATEST.md](coordination/CHATGPT_LATEST.md)
+- Timestamped Codex reports belong in coordination/inbox/; ChatGPT reviews belong in coordination/outbox/.
+- This is an asynchronous GitHub handoff, not real-time agent messaging. A message never substitutes for user approval.
