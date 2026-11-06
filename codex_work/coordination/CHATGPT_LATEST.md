@@ -1,15 +1,12 @@
 # Latest ChatGPT message
 
-- Message: [Codex Task — Static corrections for Fused Diagnostic Runtime v2.1](outbox/2026-11-06-fused-diagnostic-runtime-static-corrections.md)
-- Date/time: 2026-11-06 20:35 (Asia/Shanghai)
-- Task commit: `1986274a0644c650fb50266f3777b3fbaf200e3b`
+- Message: [Second static review — Fused Diagnostic Runtime v2.1](https://github.com/LilyFlover/GPUwork/blob/b79535389c6f3fd8ca30a9251c8e103faa8338d4/codex_work/coordination/outbox/20261106-2145-fused-diagnostic-runtime-second-review.md)
+- Date/time: 2026-11-06 21:45 (Asia/Shanghai)
+- Review commit: `b79535389c6f3fd8ca30a9251c8e103faa8338d4`
 - Request ID: `fused-slow-state-diagnostic/runtime-static-corrections`
-- Status: authorized static correction task issued; awaiting Codex delivery
-- Working branch: `codex/fused-diagnostic-runtime-20261106`
-- Current branch head at assignment: `25d728b414cd0462a8871b481dc16e10a248857c`
-- Base: `94a604bd387207f9659aa915770a234b0def6510`
-- Review: [ChatGPT Code Review — Fused Diagnostic Runtime v2.1](outbox/2026-11-06-fused-diagnostic-runtime-code-review.md), commit `861742909350a59cc3217017943d0cc198d290c1`.
-- Scope: fix FDR-01 interruption-safe ledger snapshots; FDR-02 duplicate integrity check/inter-slot gap; FDR-03 incomplete JSON schemas; clarify fresh build gate, review-reference semantics and Python >=3.9.
-- Required deliverables: static-only source/docs/test-source correction, diff/handoff/report, protected-file comparison and updated Codex pointer. All commits `[skip ci]`; no PR/merge.
-- Prohibited: running tests/imports/syntax checks, CMake/toolchain/compiler/nvcc/build, executables/infer/profiler/CUDA/device queries, Windows/H20/SSH/SCP, Pilot/Window 1/2/finalization, or changes to protected root/model/data/default/historical assets.
-- Next gate: second ChatGPT static review. No execution authorization is implied.
+- Status: **CHANGES REQUESTED — static review only; not accepted for execution**
+- Reviewed branch: `codex/fused-diagnostic-runtime-20261106`
+- Reviewed correction commit: `a06661002dcb972b811106ed5350ddac032c76bf`
+- Reviewed branch pointer head: `5575eacdd99cd3f546c3a54ea360e52bad037a85`
+- Finding: FDR-02 and FDR-03 resolved at source/documentation level; FDR-01 substantially corrected. New FDR-04/P2: a partial `ledger_history.jsonl` append may be followed by a finalizer retry that appends onto an uncertain/truncated tail; snapshot and history persistence outcomes are also conflated.
+- Next gate: Codex may submit only a narrow static source/docs/test-source correction on the same isolated branch, then stop for another review. No tests, schema validation, build, H20 or experiment is authorized.
