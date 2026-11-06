@@ -146,10 +146,13 @@ class SnapshotFaultTests(unittest.TestCase):
             persist = mock.Mock(side_effect=OSError('synthetic checkpoint failure'))
             summary = mock.Mock(side_effect=lambda success: {'status': 'completed_awaiting_review'
                                                              if success else 'failed_incomplete'})
-            self.assertFalse(driver.finalize_evidence(run, persist, summary, True, None))
+            self.assertFalse(driver.finalize_evidence(run, persist, lambda: None, summary, True, None))
             self.assertFalse((run / 'summary.json').exists())
             self.assertEqual(json.loads((run / 'partial_summary.json').read_text())['status'], 'failed_incomplete')
             self.assertEqual(json.loads((run / 'failure.json').read_text())['summary_status'], 'written')
+            self.assertEqual(json.loads((run / 'partial_summary.json').read_text())['persistence'],
+                             {'ledger_checkpoint': 'failed', 'history_append': 'written',
+                              'errors_before_summary': [{'artifact': 'ledger_checkpoint', 'error_type': 'OSError'}]})
             summary.assert_called_once_with(False)
 
     def test_summary_storage_failure_still_attempts_failure_artifact(self):
@@ -163,7 +166,8 @@ class SnapshotFaultTests(unittest.TestCase):
                 return real_exclusive(path, data)
 
             with mock.patch.object(driver, 'exclusive', side_effect=fail_summary):
-                self.assertFalse(driver.finalize_evidence(run, lambda: None, lambda _: {}, True, None))
+                self.assertFalse(driver.finalize_evidence(run, lambda: None, lambda: None,
+                                                         lambda _: {}, True, None))
             failure = json.loads((run / 'failure.json').read_text())
             self.assertEqual(failure['summary_status'], 'failed')
             self.assertEqual([e['artifact'] for e in failure['persistence_errors']],
@@ -180,10 +184,95 @@ class SnapshotFaultTests(unittest.TestCase):
                 return real_exclusive(path, data)
 
             with mock.patch.object(driver, 'exclusive', side_effect=fail_failure):
-                self.assertFalse(driver.finalize_evidence(run, lambda: None,
+                self.assertFalse(driver.finalize_evidence(run, lambda: None, lambda: None,
                                                          lambda _: {'status': 'failed_incomplete'},
                                                          False, 'Interrupted'))
             self.assertTrue((run / 'partial_summary.json').exists())
+
+
+class HistoryFaultTests(unittest.TestCase):
+    """FDR-04 synthetic source only. No runtime, GPU or actual experiment data."""
+
+    def test_partial_history_then_finalizer_preserves_tail_and_reports_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = pathlib.Path(directory)
+            history_path = run / 'ledger_history.jsonl'
+            history = driver.HistoryJournal(history_path)
+            ledger = [{'id': 'synthetic-entry', 'generation': 0}]
+            driver.save_snapshot(run / 'ledger.json', ledger)
+            history.append_checkpoint(ledger)
+            complete_prefix = history_path.read_bytes()
+            ledger[0]['generation'] = 1
+            real_open = pathlib.Path.open
+
+            class TornAppend:
+                def __enter__(self):
+                    self.stream = real_open(history_path, 'a', encoding='utf-8', newline='\n')
+                    return self
+
+                def write(self, line):
+                    # No newline: emulate a prefix reaching storage before failure.
+                    self.stream.write(line[:len(line) // 2])
+                    self.stream.flush()
+                    raise OSError('synthetic torn history write')
+
+                def __exit__(self, *args):
+                    self.stream.close()
+
+            def open_with_torn_history(path, *args, **kwargs):
+                if path == history_path:
+                    return TornAppend()
+                return real_open(path, *args, **kwargs)
+
+            with mock.patch.object(pathlib.Path, 'open', new=open_with_torn_history):
+                with self.assertRaises(OSError):
+                    history.append_checkpoint(ledger)
+            torn_bytes = history_path.read_bytes()
+            self.assertTrue(torn_bytes.startswith(complete_prefix))
+            self.assertGreater(len(torn_bytes), len(complete_prefix))
+            self.assertFalse(torn_bytes.endswith(b'\n'))
+            self.assertTrue(history.failed)
+            ledger[0]['generation'] = 2
+
+            def forbid_history_reopen(path, *args, **kwargs):
+                if path == history_path:
+                    self.fail('latched history must not be reopened by finalizer')
+                return real_open(path, *args, **kwargs)
+
+            def summary(success):
+                return {'status': 'completed_awaiting_review' if success else 'failed_incomplete'}
+
+            with mock.patch.object(pathlib.Path, 'open', new=forbid_history_reopen):
+                self.assertFalse(driver.finalize_evidence(
+                    run, lambda: driver.save_snapshot(run / 'ledger.json', ledger),
+                    lambda: history.append_checkpoint(ledger), summary, False, 'OSError'))
+            self.assertEqual(history_path.read_bytes(), torn_bytes)
+            self.assertEqual((run / 'ledger.json').read_bytes(), driver.encode(ledger))
+            self.assertFalse((run / 'summary.json').exists())
+            partial = json.loads((run / 'partial_summary.json').read_text())
+            failure = json.loads((run / 'failure.json').read_text())
+            self.assertEqual(partial['status'], 'failed_incomplete')
+            for outcome in (partial['persistence'], failure['persistence']):
+                self.assertEqual(outcome['ledger_checkpoint'], 'written')
+                self.assertEqual(outcome['history_append'], 'failed')
+            self.assertEqual(failure['summary_status'], 'written')
+            self.assertEqual(failure['persistence_errors'],
+                             [{'artifact': 'ledger_history', 'error_type': 'HistoryPersistenceError'}])
+
+    def test_fsync_failure_latches_even_with_newline_terminated_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / 'ledger_history.jsonl'
+            history = driver.HistoryJournal(path)
+            ledger = [{'id': 'synthetic-entry'}]
+            with mock.patch.object(driver.os, 'fsync', side_effect=OSError('synthetic fsync failure')):
+                with self.assertRaises(OSError):
+                    history.append_checkpoint(ledger)
+            original = path.read_bytes()
+            self.assertTrue(history.failed)
+            with mock.patch.object(pathlib.Path, 'open', side_effect=AssertionError('must not reopen')):
+                with self.assertRaises(driver.HistoryPersistenceError):
+                    history.append_checkpoint(ledger)
+            self.assertEqual(path.read_bytes(), original)
 
 
 if __name__ == '__main__':

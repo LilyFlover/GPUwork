@@ -60,7 +60,45 @@ def save_snapshot(path, value):
     # loss durability. Storage errors still propagate to independent finalization.
 
 
-def finalize_evidence(run, persist, make_summary, completed, phase_error):
+class HistoryPersistenceError(Exception):
+    pass
+
+
+class HistoryJournal:
+    """One run's append-only history; an uncertain tail is terminal, never repaired."""
+
+    def __init__(self, path):
+        self.path = path
+        self.signatures = {}
+        self.failed = False
+
+    def append_checkpoint(self, ledger):
+        if self.failed:
+            # Do not even reopen a file whose last append might be incomplete.
+            raise HistoryPersistenceError('history append disabled after prior failure')
+        try:
+            changed, pending = [], {}
+            for entry in ledger:
+                signature = hashlib.sha256(encode(entry)).hexdigest()
+                if self.signatures.get(entry['id']) != signature:
+                    changed.append(entry)
+                    pending[entry['id']] = signature
+            line = json.dumps({'utc': utc(), 'changed_entries': changed},
+                              ensure_ascii=False, allow_nan=False) + '\n'
+            with self.path.open('a', encoding='utf-8', newline='\n') as stream:
+                if stream.write(line) != len(line):
+                    raise OSError('short history write')
+                stream.flush()
+                os.fsync(stream.fileno())
+            self.signatures.update(pending)
+        except BaseException:
+            # Covers partial write/flush/fsync/close/interruption. Even a failure
+            # with apparently complete bytes is uncertain: preserve and latch.
+            self.failed = True
+            raise
+
+
+def finalize_evidence(run, snapshot, append_history, make_summary, completed, phase_error):
     """Attempt independent artifacts even if a checkpoint or another write fails."""
     errors = []
 
@@ -72,13 +110,15 @@ def finalize_evidence(run, persist, make_summary, completed, phase_error):
             errors.append({'artifact': artifact, 'error_type': type(error).__name__})
             return False
 
-    ledger_ok = attempt('ledger_checkpoint', persist)
-    completed = completed and phase_error is None and ledger_ok
+    ledger_ok = attempt('ledger_checkpoint', snapshot)
+    history_ok = attempt('ledger_history', append_history)
+    persistence = {'ledger_checkpoint': 'written' if ledger_ok else 'failed',
+                   'history_append': 'written' if history_ok else 'failed'}
+    completed = completed and phase_error is None and ledger_ok and history_ok
 
     def summary_write(name, success):
         summary = make_summary(success)
-        summary['persistence'] = {'ledger_checkpoint': 'written' if ledger_ok else 'failed',
-                                  'errors_before_summary': list(errors)}
+        summary['persistence'] = dict(persistence, errors_before_summary=list(errors))
         exclusive(run / name, encode(summary))
 
     summary_ok = attempt('summary.json' if completed else 'partial_summary.json',
@@ -91,6 +131,7 @@ def finalize_evidence(run, persist, make_summary, completed, phase_error):
         attempt('failure.json', lambda: exclusive(run / 'failure.json', encode({
             'status': 'failed_incomplete', 'error_type': phase_error or 'PersistenceFailure',
             'utc': utc(), 'automatic_retry': False, 'persistence_errors': list(errors),
+            'persistence': persistence,
             'summary_status': 'written' if summary_ok else 'failed'})))
     if errors:
         print('evidence persistence incomplete; inspect surviving artifacts; no retry', file=sys.stderr)
@@ -451,24 +492,18 @@ def main():
     completed = False
     baseline_prediction = None
     baseline_device = None
-    history_signatures = {}
+    history = HistoryJournal(run / 'ledger_history.jsonl')
     phase_error = None
 
-    def persist():
+    def snapshot():
         save_snapshot(run / 'ledger.json', ledger)
-        changed = []
-        pending_signatures = {}
-        for entry in ledger:
-            signature = hashlib.sha256(encode(entry)).hexdigest()
-            if history_signatures.get(entry['id']) != signature:
-                changed.append(entry)
-                pending_signatures[entry['id']] = signature
-        with (run / 'ledger_history.jsonl').open('a', encoding='utf-8', newline='\n') as stream:
-            stream.write(json.dumps({'utc': utc(), 'changed_entries': changed}, ensure_ascii=False, allow_nan=False) + '\n')
-            stream.flush()
-            os.fsync(stream.fileno())
-        # A failed history append must not suppress entries in the next attempt.
-        history_signatures.update(pending_signatures)
+
+    def append_history():
+        history.append_checkpoint(ledger)
+
+    def persist():
+        snapshot()
+        append_history()
 
     try:
         persist()
@@ -542,7 +577,7 @@ def main():
                            source_base_commit=BASE, order_csv_sha256=order_sha)
             return summary
 
-        completed = finalize_evidence(run, persist, make_summary, completed, phase_error)
+        completed = finalize_evidence(run, snapshot, append_history, make_summary, completed, phase_error)
     print('completed_awaiting_review' if completed else 'failed_incomplete', file=sys.stderr)
     return 0 if completed else 1
 

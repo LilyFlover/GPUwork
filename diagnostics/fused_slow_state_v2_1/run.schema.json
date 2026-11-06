@@ -23,6 +23,11 @@
   ],
   "$defs": {
     "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_status": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ledger_checkpoint", "history_append"],
+      "properties": {"ledger_checkpoint": {"enum": ["written", "failed"]}, "history_append": {"enum": ["written", "failed"]}}
+    },
     "utc": {"type": "string", "format": "date-time", "pattern": "T.*(Z|\\+00:00)$"},
     "duration": {"type": "number", "minimum": 0},
     "integer": {"type": "integer", "minimum": 0},
@@ -104,8 +109,8 @@
     },
     "ledger": {"type": "array", "items": {"$ref": "#/$defs/ledger_entry"}, "oneOf": [{"minItems": 48, "maxItems": 48}, {"minItems": 404, "maxItems": 404}]},
     "history": {"type": "object", "additionalProperties": false, "required": ["utc", "changed_entries"], "properties": {"utc": {"$ref": "#/$defs/utc"}, "changed_entries": {"type": "array", "maxItems": 404, "items": {"$ref": "#/$defs/ledger_entry"}}}},
-    "persistence_error": {"type": "object", "additionalProperties": false, "required": ["artifact", "error_type"], "properties": {"artifact": {"enum": ["ledger_checkpoint", "summary.json", "partial_summary.json", "failure.json"]}, "error_type": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}}},
-    "failure": {"type": "object", "additionalProperties": false, "required": ["status", "error_type", "utc", "automatic_retry", "persistence_errors", "summary_status"], "properties": {"status": {"const": "failed_incomplete"}, "error_type": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}, "utc": {"$ref": "#/$defs/utc"}, "automatic_retry": {"const": false}, "persistence_errors": {"type": "array", "items": {"$ref": "#/$defs/persistence_error"}}, "summary_status": {"enum": ["written", "failed"]}}}
+    "persistence_error": {"type": "object", "additionalProperties": false, "required": ["artifact", "error_type"], "properties": {"artifact": {"enum": ["ledger_checkpoint", "ledger_history", "summary.json", "partial_summary.json", "failure.json"]}, "error_type": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}}},
+    "failure": {"type": "object", "additionalProperties": false, "required": ["status", "error_type", "utc", "automatic_retry", "persistence_errors", "persistence", "summary_status"], "properties": {"status": {"const": "failed_incomplete"}, "error_type": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}, "utc": {"$ref": "#/$defs/utc"}, "automatic_retry": {"const": false}, "persistence_errors": {"type": "array", "items": {"$ref": "#/$defs/persistence_error"}}, "persistence": {"$ref": "#/$defs/checkpoint_status"}, "summary_status": {"enum": ["written", "failed"]}}}
   },
   "$comment": "No URN $id: resolve sibling refs locally from file URI. Future approved validators must enable date-time format checks. Manual fail-closed checks retain cross-field equality, schedule and stage ordering, sums, SHA integrity, device policy and approval semantics. No parsing/validation has been run in this static correction."
 }

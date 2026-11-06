@@ -21,7 +21,7 @@
     "interpretation": {"const": "Feasibility/observations only. No causal cost, unbiasedness, historical-root-cause or next-phase approval."},
     "run_id": {"type": "string", "minLength": 1}, "build_manifest_sha256": {"$ref": "run.schema.json#/$defs/hash"},
     "source_base_commit": {"const": "94a604bd387207f9659aa915770a234b0def6510"}, "order_csv_sha256": {"$ref": "run.schema.json#/$defs/hash"},
-    "persistence": {"type": "object", "additionalProperties": false, "required": ["ledger_checkpoint", "errors_before_summary"], "properties": {"ledger_checkpoint": {"enum": ["written", "failed"]}, "errors_before_summary": {"type": "array", "items": {"$ref": "run.schema.json#/$defs/persistence_error"}}}}
+    "persistence": {"type": "object", "additionalProperties": false, "required": ["ledger_checkpoint", "history_append", "errors_before_summary"], "properties": {"ledger_checkpoint": {"enum": ["written", "failed"]}, "history_append": {"enum": ["written", "failed"]}, "errors_before_summary": {"type": "array", "items": {"$ref": "run.schema.json#/$defs/persistence_error"}}}}
   },
   "$defs": {
     "distribution": {"oneOf": [
