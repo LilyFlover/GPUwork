@@ -1,6 +1,6 @@
 # GPUwork — shared project status
 
-Last updated: 2026-11-06 (Asia/Shanghai)
+Last updated: 2026-11-06 17:45 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
@@ -14,6 +14,7 @@ The CUDA MNIST CNN has real H20 experiment evidence at 98.94% accuracy. The 2026
 |---|---|
 | Repository | LilyFlover/GPUwork |
 | Default branch | main |
+| Codex file access | GitHub + actually accessible cloud files only; no Windows local filesystem; H20 requires separate user authorization |
 | Compile-time inference default | v0 / batch 512 |
 | Model / training | Do not modify during inference performance diagnosis |
 | Original result.png and prior result_final.png | Preserve |
@@ -68,7 +69,7 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 3. In a new run directory, record CPU enqueue duration and separate H2D, kernel-stage, and D2H timings while retaining the original full-path metric.
 4. Query device properties inside the actual inference process. Do not rely on the currently empty nvidia-smi output.
 5. Predeclare run order and repetition count; retain all observations and report median, mean, tail percentiles, and slow-state frequency.
-6. Codex's Fused diagnostic v1 has received a design review; v2 revisions are required (common host timestamps in A/B, explicit build type/toolchain, device identity metadata, sample-size rationale). No implementation, build, H20 access/run, or pilot is approved. Recover local Cohort B artifacts read-only first; any remote H20 archive access requires separate user authorization. Only a revised design may be considered for a separately approved 12-pair pilot.
+6. Codex v2 design/handoff (branch `docs/fused-diagnostic-v2-20261106`, design/report commit `98d740811a46701ff17502ae871761d090cbd20e`, delivery-pointer commit `d178f2544764bd144cae948f95994cf0d067ebe2`) has received ChatGPT's conditional design review. The core timing/statistical/approval structure is accepted; a focused v2.1 documentation-only clarification is requested for (a) exact external warmup semantics, (b) one unambiguous source for CUDA flags plus CMake/nvcc compatibility with sm_90, and (c) explicit Pilot feasibility/paired-state decision criteria. The current `scripts/evaluate.py` defines `warmups=1` as one full-N subprocess using the same executable/configuration before each measured process. Historical Cohort B raw metrics and its concrete executable remain unavailable in accessible GitHub/cloud evidence; do not attempt Windows-local access. If those files are not uploaded, new diagnostic results characterize only the new frozen build, not the historical B executable. No implementation, build, H20 access, Pilot, or formal window is approved; each stage requires separate explicit owner approval.
 7. Keep inference_config.h at v0/512 until the formal acceptance workflow confirms a candidate under the project's correctness and performance criteria.
 
 ## Instructions for ChatGPT and Codex
