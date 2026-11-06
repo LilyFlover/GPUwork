@@ -79,7 +79,7 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 3. In a new run directory, record CPU enqueue duration and separate H2D, kernel-stage, and D2H timings while retaining the original full-path metric.
 4. Query device properties inside the actual inference process. Do not rely on the currently empty nvidia-smi output.
 5. Predeclare run order and repetition count; retain all observations and report median, mean, tail percentiles, and slow-state frequency.
-6. Codex v2.1 design passed ChatGPT review and is the accepted design basis for a bounded 12-pair feasibility Pilot. On 2026-11-06 the project owner explicitly approved **isolated diagnostic-runtime implementation only**. Codex is authorized to create new diagnostic CUDA source, independent CMake configuration, standard-library experiment driver, manifest schema, and static handoff on branch `codex/fused-diagnostic-runtime-20261106`, based on main commit `94a604bd387207f9659aa915770a234b0def6510`. This does not authorize CMake configure/generate, compiler/toolchain preflight, nvcc/build/link, any program/test/infer/profiler, Windows-local access, H20/SSH, Pilot, formal windows, or finalization. The root inference sources/config/default, model/data and all historical assets remain protected. Implementation must be submitted for ChatGPT code review before any next-stage approval.
+6. Codex v2.1 design passed ChatGPT review and remains the accepted basis for a future bounded 12-pair feasibility Pilot. The owner approved isolated diagnostic-runtime implementation only; Codex delivered it on `codex/fused-diagnostic-runtime-20261106` (immutable implementation commit `530b13e487accd892051232c1d025b761dddf07a`, branch pointer head `25d728b414cd0462a8871b481dc16e10a248857c`). ChatGPT's static code review at `coordination/outbox/2026-11-06-fused-diagnostic-runtime-code-review.md` returned **CHANGES REQUESTED**: P1 interruption-safe ledger snapshot persistence; P2 duplicate integrity hashing/inter-slot gap; P2 incomplete run/ledger/runtime schemas. No configure/build/test/infer/H20/Pilot or later phase is authorized. Root inference sources/config/default, model/data and historical assets remain protected.
 7. Keep inference_config.h at v0/512 until the formal acceptance workflow confirms a candidate under the project's correctness and performance criteria.
 
 ## Instructions for ChatGPT and Codex
@@ -117,13 +117,13 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 - This playbook applies to coursework, research, writing, data analysis, and engineering. GPU-specific technical and asset-protection rules in this repository remain stricter where applicable.
 
 
-## Current coordination gate — runtime implementation authorized; code review pending
+## Current coordination gate — runtime implementation delivered; static corrections requested
 
 - Owner approval: [implementation task brief](coordination/outbox/2026-11-06-fused-diagnostic-runtime-implementation.md), main task commit `4f0cd951a8e8782556ad29790c61843a1d6b6a1e`.
-- Working branch: `codex/fused-diagnostic-runtime-20261106`, created from main base `94a604bd387207f9659aa915770a234b0def6510`.
-- Scope: new isolated diagnostic source, independent CMake profile, standard-library runner, manifest schema and static handoff only.
-- Prohibited: configure/generate, toolchain preflight, nvcc/build/link, execution/tests/infer/profiler, Windows-local or H20/SSH access, Pilot/formal windows, finalization, root source/config/default or historical-asset changes.
-- Required delivery: frozen byte-identical source snapshots, A/B source-equivalence audit, complete diff and static-only implementation report. Code commits must include `[skip ci]`; no PR. ChatGPT code review is the next gate.
-- v2.1 design/review: [DESIGN_V2_1.md](fused_diagnostics_v2_1_20261106/DESIGN_V2_1.md), [formal review](coordination/outbox/2026-11-06-fused-diagnostic-v2-1-review.md).
-- The accepted v2.1 design remains the basis for a future bounded 12-pair feasibility Pilot, but Pilot execution is not authorized by the implementation approval. Window 1 and Window 2 remain separately gated.
-- Non-blocking implementation notes: name `cudaDriverGetVersion()` output as a CUDA driver API version; preserve the per-variant full-N warmup carryover caveat. Windows local files remain inaccessible to cloud Codex. H20 access is separate. Default remains v0/512.
+- Working branch: `codex/fused-diagnostic-runtime-20261106`; exact base `94a604bd387207f9659aa915770a234b0def6510`; immutable implementation commit `530b13e487accd892051232c1d025b761dddf07a`; branch pointer head `25d728b414cd0462a8871b481dc16e10a248857c`.
+- ChatGPT static review: [Fused Diagnostic Runtime v2.1 code review](coordination/outbox/2026-11-06-fused-diagnostic-runtime-code-review.md), review commit `861742909350a59cc3217017943d0cc198d290c1`. Verdict: **CHANGES REQUESTED**.
+- Required corrections before execution approval: (P1) interruption-safe ledger snapshot/finalization; (P2) remove/justify duplicate post-pair integrity hashing and document inter-slot I/O; (P2) complete run/ledger/runtime schemas or split partial reference schemas. Also clarify review-reference fields and preserve the fresh-build-directory precheck/Python minimum.
+- Codex may prepare a narrowly scoped static correction on the same isolated branch and return for another source review. No PR or merge.
+- Prohibited: Python tests/syntax execution, CMake configure/generate, toolchain preflight, nvcc/build/link, execution/infer/profiler, Windows-local or H20/SSH/SCP access, Pilot/formal windows, finalization, root source/config/default or historical-asset changes.
+- The accepted v2.1 design remains the basis for a future bounded 12-pair feasibility Pilot, but Pilot execution is not authorized. Window 1 and Window 2 remain separately gated.
+- Default remains v0/512. Historical cohorts remain separate; Windows local files remain inaccessible to cloud Codex.
