@@ -1,6 +1,6 @@
 # GPUwork — shared project status
 
-Last updated: 2026-11-06 (Asia/Shanghai)
+Last updated: 2026-11-06 19:12 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
@@ -69,7 +69,7 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 3. In a new run directory, record CPU enqueue duration and separate H2D, kernel-stage, and D2H timings while retaining the original full-path metric.
 4. Query device properties inside the actual inference process. Do not rely on the currently empty nvidia-smi output.
 5. Predeclare run order and repetition count; retain all observations and report median, mean, tail percentiles, and slow-state frequency.
-6. Codex v2.1 design/handoff (branch `docs/fused-diagnostic-v2-1-20261106`, design/report commit `0b042d12af74dad338d1a577e0d46908f0db4c1a`, delivery commit `9de9efbd6dea73a8d9f1891f4500f3223aa0ac8a`) has passed ChatGPT design review as the basis for a bounded 12-pair feasibility Pilot. Four requested clarifications are accepted: exact `evaluate_run(warmups=1,repeats=1)` semantics; unique CUDA flag ownership and pre-project compiler/host/architecture plus sm_90 checks; Pilot F/M/S paired-state reporting and unconditional pause; and the historical Cohort B causal-inference boundary. Non-blocking implementation notes: label `cudaDriverGetVersion()` as a CUDA driver API version rather than the exact NVIDIA package release; retain the per-variant warmup carryover caveat when interpreting paired differences. No implementation, configure/build, Windows-local access, H20 access, infer, Pilot, formal window, or finalization is authorized. Next gate is explicit owner approval for isolated diagnostic-runtime implementation; keep v0/512 and all historical assets unchanged.
+6. Codex v2.1 design passed ChatGPT review and is the accepted design basis for a bounded 12-pair feasibility Pilot. On 2026-11-06 the project owner explicitly approved **isolated diagnostic-runtime implementation only**. Codex is authorized to create new diagnostic CUDA source, independent CMake configuration, standard-library experiment driver, manifest schema, and static handoff on branch `codex/fused-diagnostic-runtime-20261106`, based on main commit `94a604bd387207f9659aa915770a234b0def6510`. This does not authorize CMake configure/generate, compiler/toolchain preflight, nvcc/build/link, any program/test/infer/profiler, Windows-local access, H20/SSH, Pilot, formal windows, or finalization. The root inference sources/config/default, model/data and all historical assets remain protected. Implementation must be submitted for ChatGPT code review before any next-stage approval.
 7. Keep inference_config.h at v0/512 until the formal acceptance workflow confirms a candidate under the project's correctness and performance criteria.
 
 ## Instructions for ChatGPT and Codex
@@ -107,11 +107,13 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 - This playbook applies to coursework, research, writing, data analysis, and engineering. GPU-specific technical and asset-protection rules in this repository remain stricter where applicable.
 
 
-## Current coordination gate — v2.1 accepted; implementation approval pending
+## Current coordination gate — runtime implementation authorized; code review pending
 
-- Codex v2.1 design: [DESIGN_V2_1.md](fused_diagnostics_v2_1_20261106/DESIGN_V2_1.md); [version-named handoff](fused_diagnostics_v2_1_20261106/HANDOFF_V2_1.md); [Codex report](coordination/inbox/20261106-1811-fused-diagnostic-v2-1.md).
-- Formal ChatGPT review: [v2.1 review](coordination/outbox/2026-11-06-fused-diagnostic-v2-1-review.md), review commit `4a3d8afe8e56dd3f15544be92acc0aa7739151c1`.
-- The v2.1 design is accepted as the basis for a bounded 12-pair feasibility Pilot. This is not authorization to implement, configure/build, connect to H20, or run the Pilot.
-- Next step, only after explicit owner approval: implement the isolated A/B diagnostic runtime on a new branch/directory, preserve root source/config/default and historical assets, and submit the code diff plus source-equivalence audit for review before configure/build or infer.
-- Non-blocking implementation notes: name `cudaDriverGetVersion()` output as a CUDA driver API version; record the exact NVIDIA package driver release separately only if already available. Interpret A/B under the per-variant full-N warmup protocol; AB/BA balance does not remove carryover.
-- Windows local files remain inaccessible to cloud Codex. H20 access is separate and requires explicit authorization. Default remains v0/512.
+- Owner approval: [implementation task brief](coordination/outbox/2026-11-06-fused-diagnostic-runtime-implementation.md), main task commit `4f0cd951a8e8782556ad29790c61843a1d6b6a1e`.
+- Working branch: `codex/fused-diagnostic-runtime-20261106`, created from main base `94a604bd387207f9659aa915770a234b0def6510`.
+- Scope: new isolated diagnostic source, independent CMake profile, standard-library runner, manifest schema and static handoff only.
+- Prohibited: configure/generate, toolchain preflight, nvcc/build/link, execution/tests/infer/profiler, Windows-local or H20/SSH access, Pilot/formal windows, finalization, root source/config/default or historical-asset changes.
+- Required delivery: frozen byte-identical source snapshots, A/B source-equivalence audit, complete diff and static-only implementation report. Code commits must include `[skip ci]`; no PR. ChatGPT code review is the next gate.
+- v2.1 design/review: [DESIGN_V2_1.md](fused_diagnostics_v2_1_20261106/DESIGN_V2_1.md), [formal review](coordination/outbox/2026-11-06-fused-diagnostic-v2-1-review.md).
+- The accepted v2.1 design remains the basis for a future bounded 12-pair feasibility Pilot, but Pilot execution is not authorized by the implementation approval. Window 1 and Window 2 remain separately gated.
+- Non-blocking implementation notes: name `cudaDriverGetVersion()` output as a CUDA driver API version; preserve the per-variant full-N warmup carryover caveat. Windows local files remain inaccessible to cloud Codex. H20 access is separate. Default remains v0/512.
