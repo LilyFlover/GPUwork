@@ -1,0 +1,60 @@
+{
+  "checkout_after": {
+    "branch": "codex/fused-diagnostic-runtime-20261106",
+    "commit": "a34ef80d5a4a6d9f2d9780d2e4ee9492a5441964",
+    "status": "",
+    "tree": "a894e3ff47d7e2eaddbe829a75e2591bb291d306"
+  },
+  "checkout_before": {
+    "branch": "codex/fused-diagnostic-runtime-20261106",
+    "commit": "a34ef80d5a4a6d9f2d9780d2e4ee9492a5441964",
+    "status": "",
+    "tree": "a894e3ff47d7e2eaddbe829a75e2591bb291d306"
+  },
+  "kind": "real_git_prepare_cpu_only",
+  "not_executed": [
+    "Windows",
+    "PowerShell",
+    "real SSH/SCP",
+    "H20",
+    "CUDA build",
+    "Pilot"
+  ],
+  "os": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "repeated_zip_bytes_identical": true,
+  "runs": [
+    {
+      "all_payloads_equal_pinned_git_blobs": true,
+      "diagnostic_file_count": 25,
+      "exit_code": 0,
+      "file_count": 53,
+      "manifest": {
+        "sha256": "b9a548bc5038169d54c444d5794af6ccdaec2780bd7318360f709efd7996eba6",
+        "size": 9838
+      },
+      "operation_id": "op-20261106t162139z-98d73ef3ddb1433da3dedb4de27770e2",
+      "zip": {
+        "sha256": "746d2cbb1d3d8fe735ee0f4174e60499278f810f24b1b48a90c8737c5a25bc0f",
+        "size": 148450
+      }
+    },
+    {
+      "all_payloads_equal_pinned_git_blobs": true,
+      "diagnostic_file_count": 25,
+      "exit_code": 0,
+      "file_count": 53,
+      "manifest": {
+        "sha256": "7cb9bd998b24d7ef01ec7ea65f78462c26a711145bbd01a7571c39a564a4bb09",
+        "size": 9838
+      },
+      "operation_id": "op-20261106t162140z-925cbd4aea184312927c80600c8b7c61",
+      "zip": {
+        "sha256": "746d2cbb1d3d8fe735ee0f4174e60499278f810f24b1b48a90c8737c5a25bc0f",
+        "size": 148450
+      }
+    }
+  ],
+  "source_branch": "codex/fused-diagnostic-runtime-20261106",
+  "source_commit": "657ddbceb54780c87ac49da7dedf53e5045807fc"
+}

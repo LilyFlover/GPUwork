@@ -1,0 +1,287 @@
+{
+  "branch": "codex/fused-diagnostic-runtime-20261106",
+  "commit": "657ddbceb54780c87ac49da7dedf53e5045807fc",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "60de1a7c38d7e7e692b588e1d707631e05c4619db3686a15294dd75f70ccbab8",
+      "size": 569
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "fb804471c032064155362e5f3661c492111bbf53f19b47a6d09d11d1490362d0",
+      "size": 906
+    },
+    {
+      "path": "COURSE_REQUIREMENTS.md",
+      "sha256": "c1a293f5c5920c1390a54a85dd44367b4bf746e8c79634fdcc8a188b92c488cd",
+      "size": 1552
+    },
+    {
+      "path": "FINAL_VALIDATION.md",
+      "sha256": "01a36ad3fa6375a2bef39e6cd1fae61421d75ea8c7d6f770f49c5392adb4c125",
+      "size": 6945
+    },
+    {
+      "path": "README.md",
+      "sha256": "9b762022cf18b8ec236e08dde82aa5fc1e11167b1bfba501d42d1adb619295e3",
+      "size": 12651
+    },
+    {
+      "path": "REPORT.md",
+      "sha256": "46f2d7cd5cc5fdd49bee3615a95a11427e94cd9ac54c5b6d3e50dd7ef189905a",
+      "size": 13020
+    },
+    {
+      "path": "codex_work/fused_diagnostics_runtime_20261106/FDR04_TAIL_GUARD_SHA256SUMS",
+      "sha256": "1ff0cc953fc092c1c1ea5480c08542db11ab75b73a0d99a04b909225aecc2ffc",
+      "size": 2995
+    },
+    {
+      "path": "codex_work/phase_a_review/CODE_REVIEW.md",
+      "sha256": "3d25cb316a445433d47fb7a0cc6b5fe7a3c5ee2302c0eaa073846c53c29ead82",
+      "size": 18668
+    },
+    {
+      "path": "codex_work/phase_a_review/HANDOFF_AUDIT.json",
+      "sha256": "d8e46ece24e78d9ae568e7adc481a17a36cc21e043af8d5fd4686b5ea86362b0",
+      "size": 17579
+    },
+    {
+      "path": "codex_work/phase_a_review/HANDOFF_FILES.tsv",
+      "sha256": "b54f821995729894ccd2d8936cec49263b062b7bb5bd5872ce4cb33822665eb1",
+      "size": 19372
+    },
+    {
+      "path": "codex_work/phase_a_review/OPTIMIZATION_PLAN.md",
+      "sha256": "4a21bfaedabf005f09aa1e8b8c398d1f5c59d96916757e22532351a7a486e0f9",
+      "size": 10307
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/.gitignore",
+      "sha256": "d352aaa9168e8e3be26c33b525cd58a65b7cd909546af0c5983f9b93a54ff05a",
+      "size": 28
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/CMakeLists.txt",
+      "sha256": "1026307fde3b169c994e50c8eff16ea198e5a87aca330be5ee74d6262104f346",
+      "size": 4460
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/README.md",
+      "sha256": "73bc59682e13db56e0e7b9ff1bf74d4ffb5c51aeea3d21c4bdc3decc5322bc9d",
+      "size": 24673
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/approval.example.json",
+      "sha256": "b05ef988558e8aa761b8e9331380a741d181b51d04e24cfa07e09368675f8b35",
+      "size": 449
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/approval.schema.json",
+      "sha256": "591651f8fca21d33322e25b8baf7731c6a34cb9befa644e7490426254c50194b",
+      "size": 3155
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/build_manifest.example.json",
+      "sha256": "5cd072a6ad01539072a9905e9c7d175d466f21fd0ab4cbf52ef55eb77d69a54e",
+      "size": 752
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/capture_build_manifest.py",
+      "sha256": "22762781f35d6141efc0907e7631f3ae2bf15621d5d0ab8ad3c4063b417b6d80",
+      "size": 2896
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/diagnostic_forward.cuh",
+      "sha256": "d7ec9f5648613f87cad73a660ff0d56bfca83996b647e08a8c08362cd348fbe7",
+      "size": 1075
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/failure.schema.json",
+      "sha256": "47a032afbe10d4f720d4340f7e4007d5ca43ef5f2db99e48fd141ccfacc5f217",
+      "size": 165
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/frozen/CMakeLists.txt",
+      "sha256": "fb804471c032064155362e5f3661c492111bbf53f19b47a6d09d11d1490362d0",
+      "size": 906
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/frozen/SHA256.json",
+      "sha256": "48448bfbbd545beaf07c0c70396a2027183d23c064840ddb4b62d94c80b518f2",
+      "size": 633
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/frozen/inference_config.h",
+      "sha256": "158e95c22a9867ac26faf5c296da8852310007debd7c0d968b0b69be4ba340ff",
+      "size": 169
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/frozen/main.cu",
+      "sha256": "d548c7123c34a129ba35f2fc8c64c35dcbf9a315296f5c4f9a6700f9f6d2a540",
+      "size": 20546
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/frozen/optimized_infer.cuh",
+      "sha256": "fd6b30479b610cba204c4636802956f5658f9f2861d9f4df5a8df9f2be41c103",
+      "size": 6161
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/history.schema.json",
+      "sha256": "56aee5ec70f5ba4248c06406f55ac4947d02f606c048d3d88fe494fff18f6586",
+      "size": 210
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/infer_diagnostic.cu",
+      "sha256": "194b15fe83b35960eeee639879069b8aa7578befb24a42a0a1ac4105434bf4ca",
+      "size": 12299
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/ledger.schema.json",
+      "sha256": "99934f5d0b21b043e4dc0b7082e131968324eef89977b95e4e9c3177f9ac0b14",
+      "size": 151
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/manifest.schema.json",
+      "sha256": "a8ce3f98ec4aad4dccd0c2ffcfd7a437f2f433698b5e2aae15bc742fe41dcf9b",
+      "size": 3891
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/protocol.py",
+      "sha256": "67b089bb54905c74a19f1ed66a5a50da52a7f68142f391e9da49cd2227bdeb6e",
+      "size": 13791
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/run.schema.json",
+      "sha256": "efede8d13bc087e93f74423b81faa177555cc19d62cc947a38b66ddbd32a7d00",
+      "size": 14548
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/run_diagnostic.py",
+      "sha256": "10c853aff61c65dda6f9c58ec296ff29d60a6f5dd39c7b894c215dbba08bed80",
+      "size": 32809
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/runtime.schema.json",
+      "sha256": "051cf208bc8419f472f0a3ca4d496eb8dd104ee5d8b7e5f62af89a9a4ee8f3bb",
+      "size": 186
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/summary.schema.json",
+      "sha256": "660b9bf0950167588ffe76b250cb11c578955959f5a29c3defb373bbd51a462f",
+      "size": 7779
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/tests/test_driver.py",
+      "sha256": "40d0498ec512851cd16ebd9984a8b6c4560ad4c537d0e23d43eafc6325d3f238",
+      "size": 17870
+    },
+    {
+      "path": "diagnostics/fused_slow_state_v2_1/toolchain.example.json",
+      "sha256": "91c2f3dc8016c5becc3aadce99723a5699f1fc6a7e96a82bce74320e7e6afbb5",
+      "size": 356
+    },
+    {
+      "path": "evaluation.json",
+      "sha256": "6d0a18a1588af8356b26867ed80266e978df9684d09ba04a336eb4e0993a542a",
+      "size": 70
+    },
+    {
+      "path": "inference_config.h",
+      "sha256": "158e95c22a9867ac26faf5c296da8852310007debd7c0d968b0b69be4ba340ff",
+      "size": 169
+    },
+    {
+      "path": "main.cu",
+      "sha256": "d548c7123c34a129ba35f2fc8c64c35dcbf9a315296f5c4f9a6700f9f6d2a540",
+      "size": 20546
+    },
+    {
+      "path": "optimized_infer.cuh",
+      "sha256": "fd6b30479b610cba204c4636802956f5658f9f2861d9f4df5a8df9f2be41c103",
+      "size": 6161
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "f87862e03ca764c4691d8d6143903c9288082565be242b8c29d620e84734f1b2",
+      "size": 17
+    },
+    {
+      "path": "scripts/evaluate.py",
+      "sha256": "a83247ff0958b60057be8c2ebcf8d5a42d40d0f41b10099826084c8cbbb102b5",
+      "size": 13376
+    },
+    {
+      "path": "scripts/finalize.py",
+      "sha256": "222f70d04a2d390d4e7f7c3fa08911f8d063773bb0b9fa00a64707ad3e7b1790",
+      "size": 11037
+    },
+    {
+      "path": "scripts/pack.py",
+      "sha256": "f8c4a3a6caf0b6351e8f6869206549fc1ac66fd7aca9b7d8564a214cc67bca58",
+      "size": 8239
+    },
+    {
+      "path": "scripts/prepare_mnist.py",
+      "sha256": "1b1442af790bc2893c383cde8fe193cb869fa5ee9e901bb50152bbf5bf3ba684",
+      "size": 4647
+    },
+    {
+      "path": "scripts/preserve_v0.py",
+      "sha256": "ec9e10b6e374c36a95b1da02888e095d8993785558a267fcd66ad63b37fa8fc0",
+      "size": 4468
+    },
+    {
+      "path": "scripts/smoke.py",
+      "sha256": "6e5c8ef69266016a427ac313895c2d0f362c3d68f3c8d156aff21288c45560eb",
+      "size": 3176
+    },
+    {
+      "path": "tests/CLOUD_VALIDATION.md",
+      "sha256": "7954f897af3dc93fd0caba6c28e2eff7bcc450760e67eb9a240baf08ac80a787",
+      "size": 5185
+    },
+    {
+      "path": "tests/FINAL_CLOUD_VALIDATION.md",
+      "sha256": "a47139049aa7888334e6d1104243418b6e9d7adeab6bfae82ca2c2710ea4d49d",
+      "size": 6354
+    },
+    {
+      "path": "tests/cuda_checks.h",
+      "sha256": "00ff08200734288fb081ec25c964021b8c0cd83b9d3016a24e55d9c007dc2ff9",
+      "size": 7263
+    },
+    {
+      "path": "tests/test_finalization.py",
+      "sha256": "1dc2bb4594805ac90f275d688e680054754f4bdafb85c5c1bbbf92dc301c7e54",
+      "size": 5471
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "f503787b63014dcfeb4c3befa10c29a6a6e6c7559eb9a0d0ac52e3a373da9bb3",
+      "size": 4379
+    },
+    {
+      "path": "v0/main.cu",
+      "sha256": "ffd7b6dc74c7202fe13ae05a1791958040a45dbf4eea22a2c37558138d55f1ae",
+      "size": 17831
+    }
+  ],
+  "kind": "source",
+  "operation_id": "op-20261106t162140z-925cbd4aea184312927c80600c8b7c61",
+  "repository": "LilyFlover/GPUwork",
+  "schema": 2,
+  "source_profile": "fused-diagnostic-v2.1",
+  "source_selection": {
+    "checkout_commit": "a34ef80d5a4a6d9f2d9780d2e4ee9492a5441964",
+    "mode": "pinned_commit",
+    "requested_commit": "657ddbceb54780c87ac49da7dedf53e5045807fc",
+    "upstream_commit": "a34ef80d5a4a6d9f2d9780d2e4ee9492a5441964",
+    "upstream_ref": "origin/codex/fused-diagnostic-runtime-20261106"
+  },
+  "zip": {
+    "sha256": "746d2cbb1d3d8fe735ee0f4174e60499278f810f24b1b48a90c8737c5a25bc0f",
+    "size": 148450
+  }
+}

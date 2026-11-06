@@ -1,0 +1,12 @@
+{
+  "action": "Prepare",
+  "operation_id": "op-20261106t162139z-98d73ef3ddb1433da3dedb4de27770e2",
+  "result": {
+    "commit": "657ddbceb54780c87ac49da7dedf53e5045807fc",
+    "file_count": 53,
+    "source_profile": "fused-diagnostic-v2.1"
+  },
+  "schema": 2,
+  "state": "complete",
+  "warnings": 0
+}
