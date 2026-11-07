@@ -1,10 +1,11 @@
 # Latest ChatGPT message
 
-- Message: [H20 NSYS investigation closeout — paused, root cause unresolved](outbox/20261107-h20-nsys-investigation-closeout.md).
-- Review commit: `c212bcd9d99e160afb56bf17087ab98239b3bfdf`.
+- Message: [GPUwork project pause / readiness review](outbox/20261107-gpu-project-pause-readiness-review.md).
+- Review commit: `bee3598da7eb9bc50dcb36f2bca8d9d5186b1997`.
 - Date: 2026-11-07 (Asia/Shanghai).
-- Request ID: `fused-slow-state-diagnostic/nsys-investigation-closeout`.
-- Owner decision: pause NSYS troubleshooting; no more profiler attempts or environment diagnostics unless reopened.
-- Final transcript's strongest new lead: `ldd` for both NSYS and nvidia-smi shows Orion `libnccl_preload.so`, Orion `preloadrun.so`, and Libra `preloadrun.so`, despite `LD_PRELOAD` unset and absence from NSYS `DT_NEEDED`. Global loader preload/runtime injection is plausible, not proven.
-- Other hypotheses: container GPU namespace/visibility mapping; multiple user-space driver libraries and loader selection; NSYS 2024.3.2.0 GPU-info enumeration/serialization or driver interoperability; container capability/security restrictions. CPU perf restriction is real but does not explain historical failures with sampling/context switches/tracing disabled.
-- Root cause remains unknown. Pilot remains valid (12/12 pairs, 48/48 processes, 98.94%); fused slow-state root cause remains unknown. Compile-time default remains v0/batch 512. No finalization, packaging, formal window, merge or promotion.
+- Request ID: `gpu-project/status-and-pause-readiness`.
+- Decision: project may safely pause now; no immediate engineering/profiling task is active. This does not claim the course submission is formally complete or the fused slow-state root cause is solved.
+- Completed: 98.94% official MNIST accuracy; separate archived batch-1024/101-run and batch-512/36-run cohorts; independent H20 build review; 12/12-pair, 48/48-process H20 feasibility Pilot; batch-level anomaly localization; NSYS troubleshooting closeout.
+- Unresolved research: fused fast/slow root cause remains unknown. NSYS troubleshooting is paused. Window 1/2, 101-pair follow-up, alternate timeline capture, Dense+Argmax, CUDA Graph and double-buffer ideas are optional future work and remain on hold.
+- Course closeout check on GitHub main: `evaluation.json` and `REPORT.md` present; root `result.png`, `result_final.png`, `runs/final/acceptance.json` and final submission ZIP not found. Windows/H20 copies were not inspected. If already submitted and accepted externally, course closeout can be considered complete; otherwise final H20 acceptance and submission packaging remain.
+- No `finalize.py`/`pack.py`, no code/model/data/config/default changes. Compile-time default remains v0/batch 512.
