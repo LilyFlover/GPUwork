@@ -340,6 +340,24 @@ PY
 
 If any check fails, preserve all files and report the exact failure. Do not rebuild, run either executable, delete partial files, or create a second capture under the same names.
 
+## 4A. User-returned H20 capture result — package generated, independent review pending
+
+On 2026-11-07, the owner returned the final output from the capture/package block. The output reports:
+
+- `ASSET_IDENTITY=PASS`.
+- Test images SHA256: `bc9f8f501f39b3ca61f899a2f402edf2024bde012b73223431b6bd735e47a165`.
+- Test labels SHA256: `52aa149c856ca033d02e1d2e5cc61033b4c56ed4a56f0edc328206a178c42126`.
+- Model SHA256: `91d6e6b88f1c7140bcfe97ca86316d9b4920e73361b82d6712227b6ce7d22fd9`.
+- Official data manifest SHA256: `ff4b4554faf294ec2a0caf25d882c693c4ef1580ae0a81576e397aa83f583214`.
+- Toolchain attestation was created at the build-scoped diagnostic path.
+- Evidence ZIP: `/gemini/code/gpu-hw1-sync/exports/h20diag-20261107-01/build-evidence-h20diag-20261107-01.zip`.
+- ZIP SHA256: `9219da855d82156ea0ac17d42db7bd4eddf76aecd6370d202e823e4865e63ef2`.
+- Evidence inventory: 103 files; 3,333,713 uncompressed bytes.
+
+These are user-returned terminal claims, not yet independently re-hashed by ChatGPT. The capture output excerpt does not include all intermediate stdout/stderr, so the returned ZIP and its internal inventory remain the authoritative review target. Do not treat `ASSET_IDENTITY=PASS` as proof that the model matches a historical cohort until the build manifest is checked against the known cohort metadata.
+
+Next: use the already deployed Windows v2 sync tool's `Pull` action with the exact remote ZIP path above. Preserve the resulting incoming operation and archives; attach the pulled `archives/<operation_id>/result.zip` here. No inference binary has been executed and the Pilot remains unreleased.
+
 ## 5. Return the ZIP and release the Pilot gate
 
 1. In Windows PowerShell, use the already deployed/verified v2 sync tool and run `-Action Pull -RemoteFile <the exact EVIDENCE_ZIP path printed above>`. Preserve the Pull operation and its hash/complete status.
