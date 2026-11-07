@@ -202,3 +202,13 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - [Post-build capture handoff](https://github.com/LilyFlover/GPUwork/blob/0526ab45b68c87ad712fb1a5db31717a379809ce/codex_work/coordination/outbox/20261107-h20-postbuild-capture-and-pilot-gate.md) provides exact commands to create toolchain attestation and build manifest from retained evidence, verify the documented original assets, copy actual build files/binaries, and package one scoped evidence ZIP. Important path correction: `capture_build_manifest.py` output must be under `DIAG`, not under sibling `EVIDENCE`.
 - Remaining gate: independently inspect the actual source bundle manifest/ZIP, toolchain attestation, captured build manifest, asset descriptors/hashes, raw build artifacts, A/B binary hashes and scoped ZIP inventory.
 - The 12-pair Pilot remains conditionally authorized only after this review passes. Its frozen UUID+PCI identity policy remains fail-closed; no host-level PCI substitution. No binary, infer, Pilot, formal window, finalization, packaging, default change or protected-asset mutation performed.
+
+
+## 2026-11-07 — H20 post-build evidence package generated (independent review pending)
+
+- User-returned terminal output reports `ASSET_IDENTITY=PASS` and creation of a toolchain attestation for build `h20diag-20261107-01`.
+- Reported original asset hashes: test images `bc9f8f501f39b3ca61f899a2f402edf2024bde012b73223431b6bd735e47a165`; test labels `52aa149c856ca033d02e1d2e5cc61033b4c56ed4a56f0edc328206a178c42126`; model `91d6e6b88f1c7140bcfe97ca86316d9b4920e73361b82d6712227b6ce7d22fd9`; official data manifest `ff4b4554faf294ec2a0caf25d882c693c4ef1580ae0a81576e397aa83f583214`.
+- Reported evidence ZIP: `/gemini/code/gpu-hw1-sync/exports/h20diag-20261107-01/build-evidence-h20diag-20261107-01.zip`; SHA256 `9219da855d82156ea0ac17d42db7bd4eddf76aecd6370d202e823e4865e63ef2`; 103 files; 3,333,713 uncompressed bytes.
+- These are owner-returned terminal values, not yet independently re-hashed or inspected. No inference executable has been run.
+- Next: retrieve with Windows v2 Pull, preserve the operation and archive, then independently inspect the ZIP, manifests, compiler/build artifacts and all hashes. The 12-pair/48-process Pilot remains conditionally authorized but unreleased until this gate passes.
+- Detailed handoff: [H20 post-build evidence capture](coordination/outbox/20261107-h20-postbuild-capture-and-pilot-gate.md).
