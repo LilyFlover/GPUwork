@@ -280,7 +280,7 @@ find "$EVIDENCE" -type l -print -quit | grep -q . && {
   find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum
 ) > "$EVIDENCE/SHA256SUMS"
 
-: "${SYNC_EXPORT_DIR:?set the actual existing sync exports directory}"
+SYNC_EXPORT_DIR='/gemini/code/gpu-hw1-sync/exports'
 test -d "$SYNC_EXPORT_DIR"
 SYNC_EXPORT_DIR="$(realpath -e "$SYNC_EXPORT_DIR")"
 case "$SYNC_EXPORT_DIR/" in
