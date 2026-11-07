@@ -4,16 +4,16 @@ Last updated: 2026-11-07 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
-## Latest event — NSYS CPU perf check failed; CUDA trace remains possible; GPU-info startup blocker unresolved
+## Latest event — NSYS driver-interface preflight: host/container GPU views differ; loader paths pending
 
-Date: 2026-11-07 (Asia/Shanghai). Detailed record: [H20 NSYS CPU perf vs CUDA trace review](coordination/outbox/20261107-h20-nsys-cpu-perf-vs-cuda-trace-review.md).
+Date: 2026-11-07 (Asia/Shanghai). Detailed record: [H20 NSYS driver-interface preflight review](coordination/outbox/20261107-h20-nsys-driver-interface-review.md).
 
-- Confirmed NSYS CLI is version 2024.3.2.0 at `/opt/nvidia/nsight-compute/2024.3.2/host/target-linux-x64/nsys`, outside PATH.
-- Owner's `nsys status --environment`: timestamp counter Yes; root enabled; kernel paranoid level 4; `perf_event_open` and sampling trigger Fail; CPU Profiling process-tree/system-wide Fail; status command exit 0.
-- NVIDIA docs clarify this is the Linux CPU sampling/context-switch environment check. CPU profiling failure does not by itself prevent other trace operations. `--sample=none --cpuctxsw=none` permits a trace-only configuration without CPU samples/context-switch data.
-- Critical historical correction: on 2026-11-05, the same reported path/version was already tried with `--sample=none`, `--cpuctxsw=none`, CUDA trace enabled, and even `--trace=none ... /bin/true`; all hit `CudaGpuInfoDumper::GetGpuInfoList` / Boost `input stream error`, no valid report. CPU perf failure does not explain that independent GPU-info initialization failure.
-- Next: read-only checks of NSYS SHA256, NVIDIA device nodes/procfs, driver libraries, NSYS dynamic dependencies and `nvidia-smi -L`. No profile, infer, install, permission/driver change, or formal window.
-- Pilot remains unchanged; root cause unknown. Default remains v0/512.
+- Owner provided NSYS SHA256 `6f6aaffb2742ff33587f403cbcd8d418009657f21a817fc9e80e0daae849aeff`.
+- `/dev/nvidia0..63`, control/UVM/modeset and capability nodes are visible; this is not evidence of 64 physical GPUs.
+- Driver procfs is readable (610.57.04) and exposes eight host H20 entries (minors 0–7). `nvidia-smi -L` successfully exposes one H20 UUID `GPU-56457adf-753e-a4f6-1a65-163f76a3611c`.
+- The one-NVML-device vs multiple-host-procfs UUID view is already documented in the 2026-11-07 preflight/build review, not a new finding. Pilot's 48 actual infer processes passed UUID+PCI availability; exact per-process UUID equality with current NVML UUID has not been asserted here.
+- Filtered `ldconfig -p` and `ldd` output was empty, but this does not prove missing libraries or full dependency resolution. `nvidia-smi -L` works. Next: full `ldd` for NSYS and nvidia-smi, executable paths, linker/visibility environment, readelf dynamic tags and common driver-library locations.
+- No profile, infer, package/permission/driver change or formal window. Pilot root cause remains unknown; default v0/512.
 
 ## Historical event — H20 build evidence passed; Pilot released (superseded by completed Pilot review)
 
@@ -50,7 +50,7 @@ This dated update supersedes the earlier statement that the complete preflight t
 
 ## Current one-line status
 
-The isolated H20 Pilot is complete with 98.94% accuracy and batch-localized slow-state intervals; root cause remains unknown. NSYS 2024.3.2.0 is installed. CPU perf is blocked (paranoid 4, perf_event_open Fail), but NVIDIA docs say other trace operations remain possible. However, prior trace-only attempts with CPU sampling/context switches disabled still failed at CudaGpuInfoDumper before the target app; next is read-only driver-interface/library inspection. No profiler run or formal window is authorized. Default remains v0/512.
+The isolated H20 Pilot is complete with 98.94% accuracy and batch-localized slow-state intervals; root cause remains unknown. NSYS 2024.3.2.0 is installed; CPU perf is blocked, while CUDA trace remains possible in principle but prior trace-only startup failed at CudaGpuInfoDumper. H20 driver procfs and device nodes are visible; NVML lists one H20 while host procfs lists eight (previously documented). Linker details remain incomplete; next is full read-only dependency and visibility inspection. No profiler run or formal window is authorized. Default remains v0/512.
 
 ## Isolated diagnostic runtime delivery — static source review accepted; execution validation pending
 
