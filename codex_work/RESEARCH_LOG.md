@@ -298,3 +298,17 @@ Detailed record: [H20 profiler availability preflight](coordination/outbox/20261
 - Do not alter linker paths, symlinks, libraries, device nodes, container/host permissions, seccomp, driver settings; do not launch profiler or infer. No source/build/model/data/default/history change, formal window, finalization, packaging, merge or promotion. Default remains v0/512.
 - Review: [H20 NSYS driver-interface preflight review](coordination/outbox/20261107-h20-nsys-driver-interface-review.md).
 
+
+
+## 2026-11-07 — NSYS investigation closeout (paused; root cause unresolved)
+
+Detailed review: [H20 NSYS investigation closeout](coordination/outbox/20261107-h20-nsys-investigation-closeout.md).
+
+- Owner decision: stop spending time on NSYS startup troubleshooting for now. This closes/pauses the diagnostic workstream; it does not claim the root cause was found or that the profiler works.
+- Final owner-provided read-only transcript confirms NSYS SHA256 `6f6aaffb2742ff33587f403cbcd8d418009657f21a817fc9e80e0daae849aeff`, driver 610.57.04, eight host H20 procfs entries, and one NVML-visible H20. The host/container enumeration difference was already documented.
+- Key new lead: `ldd` output for both NSYS and nvidia-smi contains `/opt/orion/orion_runtime/gpu/cuda/libnccl_preload.so`, `/opt/orion/orion_runtime/gpu/cuda/preloadrun.so`, and `/usr/lib/libra/preloadrun.so`, despite `LD_PRELOAD` being unset. These are absent from NSYS `DT_NEEDED`; a global `/etc/ld.so.preload` or runtime-level injection is plausible, but the injection source and library behavior were not inspected. Do not call this the cause.
+- Other hypotheses retained without causal claims: container GPU namespace/visibility mapping; multiple driver user-space library versions and loader search-order selection (560.35.05, 580.105.08, 610.57.04 plus CUDA compat lib present); NSYS 2024.3.2.0 internal GPU-info serialization/enumeration or driver interoperability; container capability/security restrictions. CPU perf restrictions are confirmed but historical attempts with sampling/context switches/tracing disabled still failed at the GPU-info startup stage, so CPU perf is not an adequate explanation.
+- `LD_LIBRARY_PATH` repeats the Orion CUDA runtime directory four times. `NVIDIA_VISIBLE_DEVICES` is present as an empty value; `NVIDIA_DRIVER_CAPABILITIES=all`; `CUDA_VISIBLE_DEVICES` unset. Actual runtime-loaded libcuda/NVML paths remain unknown. Driver library files exist under system library paths even though no matching `libcuda`/NVML entry appeared in the captured linker cache.
+- No more NSYS attempts, package installs, linker/environment edits, permission/driver changes or profiling are planned unless the owner explicitly reopens the task.
+- Separate scientific status unchanged: Pilot 12/12 pairs, 48/48 valid processes, 98.94% accuracy; batch-localized slow-state anomalies remain unexplained and CUDA event intervals do not prove active kernel duration. Default remains v0/batch 512. No finalization, packaging, formal window, merge or promotion.
+
