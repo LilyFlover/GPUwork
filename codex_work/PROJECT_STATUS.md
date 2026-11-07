@@ -4,15 +4,16 @@ Last updated: 2026-11-07 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
-## Latest event — profiler availability preflight: NCU present, NSYS not found in PATH
+## Latest event — profiler preflight follow-up: NSYS candidate found; NCU counters blocked
 
-Date: 2026-11-07 (Asia/Shanghai). Detailed record: [H20 profiler availability preflight](coordination/outbox/20261107-h20-profiler-availability-preflight.md).
+Date: 2026-11-07 (Asia/Shanghai). Detailed record: [H20 profiler preflight follow-up review](coordination/outbox/20261107-h20-profiler-preflight-followup-review.md).
 
-- Owner's read-only shell check found no `nsys` executable in PATH; absence from all package/install locations is not yet established.
-- Nsight Compute CLI is present at `/usr/local/cuda/bin/ncu`, version 2024.3.2.0.
-- Single H20 telemetry snapshot: driver 610.57.04; PCI/P-State N/A; SM/memory clocks 1380 MHz; GPU/memory utilization 0%; power 250 W; temperature 31°C. This is an idle-time snapshot, not correlated with a slow inference event.
-- NCU is a kernel profiler, not a system CUDA API/GPU activity timeline. Do not treat it as a substitute for Nsight Systems or launch infer under NCU without a new diagnostic design and approval.
-- Next: read-only package/binary discovery for Nsight Systems and NCU section/metric inventory. No install, inference, profiling, source change or formal window. The completed 12-pair Pilot findings remain unchanged; default remains v0/512.
+- Debian package inventory lists Nsight Compute 2024.3.2.3-1 but no Nsight Systems package in the returned output.
+- Read-only `find` located an executable named `nsys` at `/opt/nvidia/nsight-compute/2024.3.2/host/target-linux-x64/nsys`. It is outside PATH; product identity, package owner, version and functionality remain unverified. Do not yet call NSYS installed/usable.
+- NCU `--list-sets` and `--list-sections` succeeded, but `--query-metrics-mode all` returned `ERR_NVGPUCTRPERM`; hardware performance-counter access is blocked under the current permissions.
+- Next: verify the candidate's file type, package ownership and `--version` only. No `nsys profile`, NCU profile, infer, install, permission change or formal window.
+- Historical 2026-11-05 troubleshooting had an NSYS startup failure in GPU-info initialization even for `--trace=none /bin/true`; current candidate identity must be checked before assuming it is the same build.
+- Pilot findings remain unchanged; root cause remains unresolved. Default remains v0/512.
 
 ## Historical event — H20 build evidence passed; Pilot released (superseded by completed Pilot review)
 
@@ -49,7 +50,7 @@ This dated update supersedes the earlier statement that the complete preflight t
 
 ## Current one-line status
 
-The isolated H20 Pilot is complete with 98.94% accuracy and batch-localized slow-state intervals; root cause remains unknown. The latest read-only profiler check found Nsight Compute 2024.3.2 installed but no Nsight Systems executable in PATH. One idle-time telemetry snapshot cannot explain the outliers. Next step is read-only package/binary and NCU capability inventory; no profiler run or formal window is authorized. Default remains v0/512.
+The isolated H20 Pilot is complete with 98.94% accuracy and batch-localized slow-state intervals; root cause remains unknown. Follow-up preflight found an unverified `nsys` executable under the Nsight Compute installation tree; its identity/version are pending. NCU profile sets/sections are listable, but GPU metric queries fail with `ERR_NVGPUCTRPERM`. Next step is read-only NSYS file identity/version verification only; no profiler run or formal window is authorized. Default remains v0/512.
 
 ## Isolated diagnostic runtime delivery — static source review accepted; execution validation pending
 
