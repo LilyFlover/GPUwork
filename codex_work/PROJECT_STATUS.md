@@ -4,6 +4,21 @@ Last updated: 2026-11-07 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
+## Latest event — H20 post-build evidence package generated; Pull/review next
+
+Owner-returned H20 terminal output on 2026-11-07 reports `ASSET_IDENTITY=PASS`, toolchain attestation created, and a build-scoped evidence ZIP:
+`/gemini/code/gpu-hw1-sync/exports/h20diag-20261107-01/build-evidence-h20diag-20261107-01.zip`
+- SHA256: `9219da855d82156ea0ac17d42db7bd4eddf76aecd6370d202e823e4865e63ef2`
+- Inventory: 103 files; 3,333,713 uncompressed bytes.
+- Test images SHA256: `bc9f8f501f39b3ca61f899a2f402edf2024bde012b73223431b6bd735e47a165`.
+- Test labels SHA256: `52aa149c856ca033d02e1d2e5cc61033b4c56ed4a56f0edc328206a178c42126`.
+- Model SHA256: `91d6e6b88f1c7140bcfe97ca86316d9b4920e73361b82d6712227b6ce7d22fd9`.
+- Official data manifest SHA256: `ff4b4554faf294ec2a0caf25d882c693c4ef1580ae0a81576e397aa83f583214`.
+
+These are terminal-reported values only; the ZIP has not yet been downloaded or independently verified. Next action is Windows v2 `Pull -RemoteFile <exact path>`, preserve its incoming/archive operation, and provide the pulled ZIP for independent review. No diagnostic executable or infer process has been launched; Pilot remains unreleased. The existing owner authorization still covers the 12-pair / 48-process feasibility Pilot only after the evidence gate passes.
+
+Detailed update: [H20 post-build evidence handoff](https://github.com/LilyFlover/GPUwork/blob/d230406f954311aa65e6183d462259e8abd2a34c/codex_work/coordination/outbox/20261107-h20-postbuild-capture-and-pilot-gate.md).
+
 ## Latest gate update — Stage A passed; H20 build succeeded; post-build evidence capture is next
 
 This dated update supersedes the earlier statement that the complete preflight transcript was unavailable. A second user-supplied preflight transcript is now available; the full independent build-evidence gate remains incomplete.
