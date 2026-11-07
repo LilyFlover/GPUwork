@@ -4,19 +4,15 @@ Last updated: 2026-11-07 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
-## Latest event — H20 12-pair Pilot complete; batch-level timing anomalies localized, root cause unresolved
+## Latest event — profiler availability preflight: NCU present, NSYS not found in PATH
 
-Date: 2026-11-07 (Asia/Shanghai). Detailed review: [Independent H20 Pilot review — batch-level localization](coordination/outbox/20261107-h20-pilot-batch-level-review.md).
+Date: 2026-11-07 (Asia/Shanghai). Detailed record: [H20 profiler availability preflight](coordination/outbox/20261107-h20-profiler-availability-preflight.md).
 
-- Pilot `pilot-h20diag-20261107-01-r01`: 12/12 pairs complete, 48/48 valid processes, 0 incomplete pairs, one prediction hash, accuracy 9,894/10,000 = 98.94%.
-- Actual infer-process identity: 48/48 records report the same NVIDIA H20, CC 9.0, 78 SM, CUDA UUID and PCI bus ID available.
-- A (no stage events): fast/slow = 9/3; full-path median 2.0877 ms, mean 8.6649 ms, SD 12.5489 ms, IQR 0.2382 ms, P90 24.4916 ms, P95/max 38.6252 ms, min 1.9553 ms.
-- B (stage events): fast/slow = 3/9; full-path median 27.4107 ms, mean 25.0444 ms, SD 18.3206 ms, IQR 25.1315 ms, P90 31.3137 ms, P95/max 70.5588 ms, min 2.3301 ms. Neither variant had a middle state.
-- All 9/9 slow B runs contain one extreme Conv1 event interval (23.2110–35.3288 ms) at a varying batch index 13–19. Ordinary per-run median individual Conv1 interval is 0.0223–0.0255 ms. Eight runs also show a 0.2106–0.3050 ms preceding Conv1 interval. Pair 05 additionally has FC1 batch 12 = 30.4926 ms.
-- Clarification: 25.399 ms was the median of per-run sums of 20 Conv1 intervals, not a typical single-batch Conv1 duration. CUDA event intervals are stream-timeline intervals, not pure active kernel time.
-- A also has 3/12 slow full-path runs, but A has no stage events. The B-only stage attribution and variant-specific external warmups do not isolate instrumentation as a cause.
-- Decision: **Pilot feasibility complete; root cause unresolved.** Evidence points to one/few localized stream intervals rather than uniform Conv1 slowdown. GPU scheduling/preemption, other-context interference, transient driver/device behavior, and active kernel slowdown remain hypotheses, not findings.
-- Next: read-only preflight for Nsight Systems and supported GPU telemetry. If available, submit a separately approved timeline-capture phase. No Window 1/2, 101-pair run, finalization, or default promotion is authorized by this Pilot.
+- Owner's read-only shell check found no `nsys` executable in PATH; absence from all package/install locations is not yet established.
+- Nsight Compute CLI is present at `/usr/local/cuda/bin/ncu`, version 2024.3.2.0.
+- Single H20 telemetry snapshot: driver 610.57.04; PCI/P-State N/A; SM/memory clocks 1380 MHz; GPU/memory utilization 0%; power 250 W; temperature 31°C. This is an idle-time snapshot, not correlated with a slow inference event.
+- NCU is a kernel profiler, not a system CUDA API/GPU activity timeline. Do not treat it as a substitute for Nsight Systems or launch infer under NCU without a new diagnostic design and approval.
+- Next: read-only package/binary discovery for Nsight Systems and NCU section/metric inventory. No install, inference, profiling, source change or formal window. The completed 12-pair Pilot findings remain unchanged; default remains v0/512.
 
 ## Historical event — H20 build evidence passed; Pilot released (superseded by completed Pilot review)
 
@@ -53,7 +49,7 @@ This dated update supersedes the earlier statement that the complete preflight t
 
 ## Current one-line status
 
-The isolated H20 Fused diagnostic Pilot is complete (12 pairs / 48 valid processes, 98.94% accuracy). Fused A and B both reproduce fast/slow behavior; all 9 slow B runs contain a single extreme Conv1 batch-stage interval, with one additional FC1 outlier in Pair 05. This localizes the timing anomaly to a small number of stream intervals but does not identify kernel active time or root cause. Default remains v0/512; no formal window or finalization is authorized.
+The isolated H20 Pilot is complete with 98.94% accuracy and batch-localized slow-state intervals; root cause remains unknown. The latest read-only profiler check found Nsight Compute 2024.3.2 installed but no Nsight Systems executable in PATH. One idle-time telemetry snapshot cannot explain the outliers. Next step is read-only package/binary and NCU capability inventory; no profiler run or formal window is authorized. Default remains v0/512.
 
 ## Isolated diagnostic runtime delivery — static source review accepted; execution validation pending
 
