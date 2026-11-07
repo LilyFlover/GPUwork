@@ -4,7 +4,21 @@ Last updated: 2026-11-07 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
-## Latest event — H20 build evidence independently passed; 12-pair Pilot is released, run pending
+## Latest event — H20 12-pair Pilot complete; batch-level timing anomalies localized, root cause unresolved
+
+Date: 2026-11-07 (Asia/Shanghai). Detailed review: [Independent H20 Pilot review — batch-level localization](coordination/outbox/20261107-h20-pilot-batch-level-review.md).
+
+- Pilot `pilot-h20diag-20261107-01-r01`: 12/12 pairs complete, 48/48 valid processes, 0 incomplete pairs, one prediction hash, accuracy 9,894/10,000 = 98.94%.
+- Actual infer-process identity: 48/48 records report the same NVIDIA H20, CC 9.0, 78 SM, CUDA UUID and PCI bus ID available.
+- A (no stage events): fast/slow = 9/3; full-path median 2.0877 ms, mean 8.6649 ms, SD 12.5489 ms, IQR 0.2382 ms, P90 24.4916 ms, P95/max 38.6252 ms, min 1.9553 ms.
+- B (stage events): fast/slow = 3/9; full-path median 27.4107 ms, mean 25.0444 ms, SD 18.3206 ms, IQR 25.1315 ms, P90 31.3137 ms, P95/max 70.5588 ms, min 2.3301 ms. Neither variant had a middle state.
+- All 9/9 slow B runs contain one extreme Conv1 event interval (23.2110–35.3288 ms) at a varying batch index 13–19. Ordinary per-run median individual Conv1 interval is 0.0223–0.0255 ms. Eight runs also show a 0.2106–0.3050 ms preceding Conv1 interval. Pair 05 additionally has FC1 batch 12 = 30.4926 ms.
+- Clarification: 25.399 ms was the median of per-run sums of 20 Conv1 intervals, not a typical single-batch Conv1 duration. CUDA event intervals are stream-timeline intervals, not pure active kernel time.
+- A also has 3/12 slow full-path runs, but A has no stage events. The B-only stage attribution and variant-specific external warmups do not isolate instrumentation as a cause.
+- Decision: **Pilot feasibility complete; root cause unresolved.** Evidence points to one/few localized stream intervals rather than uniform Conv1 slowdown. GPU scheduling/preemption, other-context interference, transient driver/device behavior, and active kernel slowdown remain hypotheses, not findings.
+- Next: read-only preflight for Nsight Systems and supported GPU telemetry. If available, submit a separately approved timeline-capture phase. No Window 1/2, 101-pair run, finalization, or default promotion is authorized by this Pilot.
+
+## Historical event — H20 build evidence passed; Pilot released (superseded by completed Pilot review)
 
 ChatGPT independently reviewed the owner-uploaded `result.zip` (Pull operation `op-20261107t120608z-d4617b24cc85482887f3d5017d002b87`):
 - ZIP SHA256 `9219da855d82156ea0ac17d42db7bd4eddf76aecd6370d202e823e4865e63ef2`; 103 files; 3,333,713 uncompressed bytes; ZIP integrity passed; all 102 SHA256SUMS entries passed.
@@ -39,7 +53,7 @@ This dated update supersedes the earlier statement that the complete preflight t
 
 ## Current one-line status
 
-The CUDA MNIST CNN has real H20 experiment evidence at 98.94% accuracy. The 2026-11-06 batch-512 triad-interleaved cohort passed its read-only data-integrity audit (36/36, zero errors), but Fused shows a pronounced two-state timing distribution. The compile-time default remains v0/512; no new finalization decision has been made.
+The isolated H20 Fused diagnostic Pilot is complete (12 pairs / 48 valid processes, 98.94% accuracy). Fused A and B both reproduce fast/slow behavior; all 9 slow B runs contain a single extreme Conv1 batch-stage interval, with one additional FC1 outlier in Pair 05. This localizes the timing anomaly to a small number of stream intervals but does not identify kernel active time or root cause. Default remains v0/512; no formal window or finalization is authorized.
 
 ## Isolated diagnostic runtime delivery — static source review accepted; execution validation pending
 
@@ -99,22 +113,22 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 
 ## Current interpretation
 
-1. Data integrity and prediction consistency are strong within Cohort B.
-2. Fused has a very low fast-state latency but poor run-to-run stability in this 12-run sample.
-3. The GPU-path metric is not end-to-end process time and is not pure kernel time.
-4. No root cause for the slow state has been established.
-5. Current results do not justify changing the default or claiming a stable 39× end-to-end speedup.
+1. Pilot correctness and record integrity passed within this new diagnostic cohort: 48/48 valid, one prediction hash, 98.94% accuracy, stable H20 identity.
+2. Both A and B show fast/slow states. A: 9/12 fast, 3/12 slow. B: 3/12 fast, 9/12 slow. Do not interpret the A/B difference as a clean causal instrumentation effect.
+3. All nine slow B runs have one extreme Conv1 same-stream event interval at a varying batch index; Pair 05 also has a large FC1 interval. Typical individual Conv1 batch intervals remain around 0.022–0.026 ms.
+4. CUDA event stage intervals are not pure kernel active durations. The observations are consistent with a localized delay in the stream timeline, but GPU preemption, other-context interference, clocks/power, driver behavior and kernel execution effects remain unproven hypotheses.
+5. The historical 2026-11-06 Cohort B binary is still not established as identical to this diagnostic build; this Pilot characterizes only the new frozen build.
+6. GPU-path time includes H2D + forward/argmax + D2H and is not pure kernel time or process wall time.
+7. No result justifies changing the default or claiming a stable end-to-end speedup.
 
 ## Next actions
 
-1. Keep Cohorts A and B, all historical archives, model/data, images and default v0/512 immutable.
-2. Run only the already authorized 12-pair feasibility Pilot against build `h20diag-20261107-01`, using the exact phase approval linked above.
-3. Require actual infer-process device name NVIDIA H20, compute capability 9.0, and available CUDA UUID plus PCI bus ID. If either optional identity is unavailable, stop; do not substitute host-level `/proc` metadata or relax the policy.
-4. Review every raw stdout/stderr, ledger, prediction hash, accuracy, stage timing, paired state table and persistence artifact. Retain all slow observations and any incomplete pair.
-5. Pilot findings characterize only this new frozen diagnostic build; the historical Cohort B executable remains unrecovered, so do not claim historical root-cause attribution.
-6. Window 1 (101 pairs) requires a separate review and owner authorization after Pilot review. Window 2 likewise requires a separate review/authorization after Window 1.
-7. Do not run `finalize.py` or `pack.py`; do not change `inference_config.h`, model, data, CUDA source in the protected root, or the v0/512 default.
-
+1. Keep Cohorts A and B, this Pilot, all historical archives, model/data, images and default v0/512 immutable.
+2. Preserve the completed Pilot archive and all 48 process records, including slow observations.
+3. Perform only a read-only preflight for Nsight Systems availability/version and supported GPU telemetry fields; do not launch inference in this preflight.
+4. If suitable timeline tooling is already available, submit a separately reviewed phase design to distinguish active kernel duration from pre-kernel/stream gaps and possible other GPU contexts. Bind it to the existing build manifest, use a new unique run ID/directory, pre-register run count/order and stop rules, and preserve all raw traces/logs.
+5. Do not install packages, modify CUDA source, reuse the Pilot approval for another run, or relax identity/schema gates without review and explicit phase approval.
+6. Window 1/2 and the 101-pair runs remain on hold pending a new review and owner authorization. Do not run `finalize.py` or `pack.py`; do not change `inference_config.h`, model, data, protected root CUDA source, or v0/512 default.
 
 ## Instructions for ChatGPT and Codex
 
@@ -152,14 +166,13 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 
 
 
-## Current coordination gate — build evidence passed; 12-pair Pilot authorized, execution pending
+## Current coordination gate — Pilot complete; timeline preflight pending
 
-- FDR-01 through FDR-04 remain accepted at static-source-review level only: [third ChatGPT review](coordination/outbox/2026-11-06-fdr04-third-static-review.md).
-- Stage A passed: 20/20 runtime mock tests, eight Draft 2020-12 schemas, 107 refs and 22 validator cases.
-- Isolated H20 Release configure/build passed; both A/B executables linked. The independently checked 103-file evidence ZIP passed all internal checks; see [build-evidence review](coordination/outbox/20261107-h20-build-evidence-review.md).
-- Phase approval is bound to build-manifest SHA `e5f19be954a8b6bf055cf37bf037b86fb12a26daeb39c4f04a76757010c0b05f`, Pilot schedule SHA `83870828e02291378bae1d5f204347cc21c9d741070ab8e0ff8de905b5608316`, and run ID `pilot-h20diag-20261107-01-r01`.
-- Next operation: create the bound approval file in the isolated H20 diagnostic directory and run only the Pilot. This is the first infer/CUDA execution in this diagnostic task; no binary has yet been launched.
-- Runtime device gate remains strict: actual process must report NVIDIA H20 / CC 9.0 and both UUID and PCI bus ID available. If not, stop and preserve failure evidence; no host-level identity substitution or silent policy relaxation.
-- The Pilot is feasibility-only. No Window 1/2, 101-pair run, `finalize.py`, `pack.py`, default promotion, merge, or protected root/model/data/history changes.
+- Build evidence review and bound Pilot approval are retained in [build-evidence review](coordination/outbox/20261107-h20-build-evidence-review.md) and [phase approval artifact](fused_diagnostics_runtime_20261106/phase_approvals/pilot-h20diag-20261107-01-r01.json).
+- Pilot output archive: Pull operation `op-20261107t132730z-4952ccbe250a4c0cbe175ec8d518f4fa`, ZIP SHA256 `45b719874e4df07e0f589f622a2bdd9293cd82f974f5b5e4ce1962e7b72e6b37`; owner-returned ZIP CRC and internal SHA256 checks passed.
+- The Pilot is complete: 12/12 pairs, 48/48 valid processes, 0 incomplete pairs, one prediction hash, 98.94% accuracy, and H20/CC9.0/UUID/PCI identity available in every infer-process record.
+- [Batch-level independent review](coordination/outbox/20261107-h20-pilot-batch-level-review.md) records the key result: all 9 slow B runs have an extreme Conv1 stage interval; Pair 05 also has a large FC1 interval. Event intervals do not prove active kernel duration or root cause.
+- Next permitted action proposed: read-only Nsight Systems and telemetry availability preflight. Any profiled inference requires a new phase-specific approval and unique run ID.
+- No Window 1/2, 101-pair run, `finalize.py`, `pack.py`, default promotion, merge, or protected root/model/data/history changes.
 - Default remains v0/512.
 
