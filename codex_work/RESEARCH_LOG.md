@@ -250,3 +250,15 @@ Detailed record: [H20 profiler availability preflight](coordination/outbox/20261
 - One instantaneous H20 telemetry snapshot: driver 610.57.04; PCI and P-State N/A; SM/memory clocks 1380 MHz; GPU/memory utilization 0%; power 250 W; temperature 31°C. It was not synchronized with an inference outlier and cannot explain the slow state.
 - NCU is a kernel profiler, not a system CUDA API/GPU activity timeline. NVIDIA documentation places GPU/API tracing in Nsight Systems. NCU must not be used as a presumed drop-in replacement; any profiled infer run requires a separate design and approval because profiling can perturb execution.
 - Next read-only step: verify Nsight Systems package/binary locations and inventory NCU profile sets, sections and available metrics. No inference, profiler run, package install, source change or formal window was performed. Default remains v0/512.
+
+
+## 2026-11-07 — Profiler preflight follow-up: NSYS candidate found; NCU metric query denied
+
+- Owner-returned read-only package query lists `nsight-compute-2024.3.2 2024.3.2.3-1`; it does not list an `nsight-systems` package.
+- A read-only filesystem search found `/opt/nvidia/nsight-compute/2024.3.2/host/target-linux-x64/nsys`. The file is outside PATH, and its actual product identity, package ownership, version and functionality are unverified. This supersedes only the earlier conclusion that no `nsys` command was found in PATH; it does not establish usable Nsight Systems.
+- NCU `--list-sets` and `--list-sections` enumerate installed definitions. `ncu --query-metrics-mode all` returns `ERR_NVGPUCTRPERM`, so the current environment cannot query the requested GPU performance-counter metrics. Do not infer that the static section listing proves hardware-counter access.
+- Historical chat troubleshooting on 2026-11-05 records an earlier NSYS startup failure in GPU information initialization (`GpuInfoDumper` / `archive_exception input stream error`) even for `--trace=none /bin/true`; CPU profiling was separately constrained by `perf_event_open` / `perf_event_paranoid=4`. This history is not a fresh reproduction of the current candidate.
+- Next read-only action: `ls -l`, `readlink -f`, `file`, `dpkg-query -S`, and direct-candidate `--version`. Do not start profiling or infer, install packages, or alter host counter permissions.
+- The Pilot's batch-level localization and unresolved active-kernel-vs-stream-gap question are unchanged. No profiler/inference run, code/model/data/default change, formal window, finalization, packaging, or historical evidence mutation. Default remains v0/512.
+- Review: [H20 profiler preflight follow-up review](coordination/outbox/20261107-h20-profiler-preflight-followup-review.md).
+
