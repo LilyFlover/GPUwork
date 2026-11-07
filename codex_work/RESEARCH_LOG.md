@@ -212,3 +212,16 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - These are owner-returned terminal values, not yet independently re-hashed or inspected. No inference executable has been run.
 - Next: retrieve with Windows v2 Pull, preserve the operation and archive, then independently inspect the ZIP, manifests, compiler/build artifacts and all hashes. The 12-pair/48-process Pilot remains conditionally authorized but unreleased until this gate passes.
 - Detailed handoff: [H20 post-build evidence capture](coordination/outbox/20261107-h20-postbuild-capture-and-pilot-gate.md).
+
+
+## 2026-11-07 — Independent H20 build-evidence review passed; Pilot released
+
+- Review: [ChatGPT Independent H20 Build Evidence Review](coordination/outbox/20261107-h20-build-evidence-review.md), review commit `5c3dba950d44f8340f425b0a4c29e4bf6cb2618c`.
+- Owner-uploaded `result.zip` SHA256: `9219da855d82156ea0ac17d42db7bd4eddf76aecd6370d202e823e4865e63ef2`; 103 files / 3,333,713 uncompressed bytes. ZIP integrity passed; all 102 SHA256SUMS entries passed.
+- Nested source package: 53/53 files match its manifest; reviewed source list 25/25; build-manifest diagnostic source descriptors 19/19; build manifest JSON Schema validation 0 errors. Toolchain attestation and A/B executable descriptors match.
+- H20 configure/build/capture exit codes are 0. A/B executables link; both compile the same TU with only `GPU_STAGE_EVENTS=0/1` differing, Release, CUDA 12.6.85, GCC 11.4.0, C++17, explicit compute_90/sm_90. No binary has been launched.
+- Images/labels/model hashes match the earlier audited Phase A values. The official manifest and asset descriptors were captured; raw model/data/manifest files are not included in the ZIP. The capture's `ASSET_IDENTITY=PASS` checks official raw MD5 values, test shape and image/label hashes.
+- Qualifications: Ubuntu 22.04.5/kernel 5.15.0-164 is not an exact Table 1 tuple in NVIDIA CUDA 12.6.2 guide, though GCC 11.4 is within its stated range and Ubuntu 22.04.x is listed under the OS EOSS policy. `nvidia-smi` reports H20 but PCI bus ID `[N/A]`; the actual CUDA process must supply UUID and PCI. The Pilot keeps `require_available`; if either is unavailable, stop and preserve incomplete evidence.
+- One non-fatal NVCC warning: `stage_sum` unused in A build. The toolchain attestation label `approved_for_future_build` is semantically stale post-build; actual build logs/artifacts are separately verified.
+- Existing owner authorization covers only the 12-pair / 48-process feasibility Pilot. Phase approval file: [pilot-h20diag-20261107-01-r01.json](fused_diagnostics_runtime_20261106/phase_approvals/pilot-h20diag-20261107-01-r01.json); build-manifest SHA256 `e5f19be954a8b6bf055cf37bf037b86fb12a26daeb39c4f04a76757010c0b05f`; schedule SHA256 `83870828e02291378bae1d5f204347cc21c9d741070ab8e0ff8de905b5608316`; descriptive relative-difference flag 10% (not an acceptance threshold).
+- Decision: build evidence PASS WITH QUALIFICATIONS; Pilot released but not yet run. No Window 1/2, finalization, packaging, default promotion, or root/source/model/data/history changes. Historical Cohort B binary remains unrecovered, so the Pilot can characterize only this new diagnostic build and cannot establish the historical root cause.
