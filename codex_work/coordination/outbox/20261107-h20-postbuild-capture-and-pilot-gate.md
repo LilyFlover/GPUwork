@@ -50,7 +50,29 @@ Run the following in the existing Windows-launched `ssh gemini` shell. It does n
 - copies the actual build evidence and binaries into a scoped evidence package;
 - creates one unique ZIP in an existing designated sync-export directory.
 
-Set `SYNC_EXPORT_DIR` to the actual existing H20 sync exports directory before running. Do not point it inside `/gemini/code/gpu-hw1`.
+The read-only directory search on 2026-11-07 found only `/gemini/code/gpu-hw1-sync`; no existing exports/outgoing/return directory exists. Create one new, private, build-scoped export directory under the sync root (never under the protected original project) with this one-time command, in the same SSH shell, before running the capture block:
+
+```bash
+set -euo pipefail
+SYNC_ROOT='/gemini/code/gpu-hw1-sync'
+EXPORT_PARENT="$SYNC_ROOT/exports"
+BUILD_ID='h20diag-20261107-01'
+SYNC_EXPORT_DIR="$EXPORT_PARENT/$BUILD_ID"
+test -d "$SYNC_ROOT"
+test "$(realpath -e "$SYNC_ROOT")" = "$SYNC_ROOT"
+if [[ -e "$EXPORT_PARENT" || -L "$EXPORT_PARENT" ]]; then
+  echo "STOP: export parent already exists; inspect it, do not overwrite" >&2
+  exit 1
+fi
+mkdir -m 700 -- "$EXPORT_PARENT"
+mkdir -m 700 -- "$SYNC_EXPORT_DIR"
+test -d "$SYNC_EXPORT_DIR" && test ! -L "$SYNC_EXPORT_DIR"
+export SYNC_EXPORT_DIR
+printf 'SYNC_EXPORT_DIR=%s\\n' "$SYNC_EXPORT_DIR"
+stat -c 'mode=%a owner=%U:%G path=%n' "$SYNC_EXPORT_DIR"
+```
+
+This creates only the previously absent `/gemini/code/gpu-hw1-sync/exports/h20diag-20261107-01` directory. It does not touch the completed incoming Push operation or `/gemini/code/gpu-hw1`. The final evidence ZIP is unique to this build ID. Keep the same SSH shell so the exported variable is available to the capture block.
 
 ```bash
 set -euo pipefail
@@ -280,8 +302,8 @@ find "$EVIDENCE" -type l -print -quit | grep -q . && {
   find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum
 ) > "$EVIDENCE/SHA256SUMS"
 
-: "${SYNC_EXPORT_DIR:?Set this to the actual existing H20 sync-export directory after verifying it; do not guess or create it}"
-test -d "$SYNC_EXPORT_DIR"
+: "${SYNC_EXPORT_DIR:?Run the one-time build-scoped export-directory setup above in this SSH shell}"
+test -d "$SYNC_EXPORT_DIR" && test ! -L "$SYNC_EXPORT_DIR"
 SYNC_EXPORT_DIR="$(realpath -e "$SYNC_EXPORT_DIR")"
 case "$SYNC_EXPORT_DIR/" in
   /gemini/code/gpu-hw1/*) echo 'STOP: export path is inside protected original project' >&2; exit 1 ;;
