@@ -4,15 +4,16 @@ Last updated: 2026-11-07 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
-## Latest event — H20 Nsight Systems CLI identity confirmed
+## Latest event — NSYS CPU perf check failed; CUDA trace remains possible; GPU-info startup blocker unresolved
 
-Date: 2026-11-07 (Asia/Shanghai). Detailed record: [H20 Nsight Systems identity confirmation](coordination/outbox/20261107-h20-nsys-identity-confirmed.md).
+Date: 2026-11-07 (Asia/Shanghai). Detailed record: [H20 NSYS CPU perf vs CUDA trace review](coordination/outbox/20261107-h20-nsys-cpu-perf-vs-cuda-trace-review.md).
 
-- Owner's read-only check confirms `/opt/nvidia/nsight-compute/2024.3.2/host/target-linux-x64/nsys` is an ELF executable owned by `nsight-compute-2024.3.2`; it reports **NVIDIA Nsight Systems 2024.3.2.0**, exit 0. It is installed but outside PATH.
-- This confirms CLI identity/version only, not that collection startup or CUDA tracing works. Historical GPU-info initialization failure remains unresolved.
-- NCU `--list-sets` and `--list-sections` succeeded, but `--query-metrics-mode all` returned `ERR_NVGPUCTRPERM`; GPU hardware-counter access remains blocked under current permissions.
-- Next: run only the documented `nsys status --environment` suitability check. Interpret CPU perf limitations separately; they do not necessarily prevent CUDA/API trace operations. No infer, `nsys profile`, NCU profile, install, permission change or formal window.
-- Pilot findings remain unchanged; root cause remains unresolved. Default remains v0/512.
+- Confirmed NSYS CLI is version 2024.3.2.0 at `/opt/nvidia/nsight-compute/2024.3.2/host/target-linux-x64/nsys`, outside PATH.
+- Owner's `nsys status --environment`: timestamp counter Yes; root enabled; kernel paranoid level 4; `perf_event_open` and sampling trigger Fail; CPU Profiling process-tree/system-wide Fail; status command exit 0.
+- NVIDIA docs clarify this is the Linux CPU sampling/context-switch environment check. CPU profiling failure does not by itself prevent other trace operations. `--sample=none --cpuctxsw=none` permits a trace-only configuration without CPU samples/context-switch data.
+- Critical historical correction: on 2026-11-05, the same reported path/version was already tried with `--sample=none`, `--cpuctxsw=none`, CUDA trace enabled, and even `--trace=none ... /bin/true`; all hit `CudaGpuInfoDumper::GetGpuInfoList` / Boost `input stream error`, no valid report. CPU perf failure does not explain that independent GPU-info initialization failure.
+- Next: read-only checks of NSYS SHA256, NVIDIA device nodes/procfs, driver libraries, NSYS dynamic dependencies and `nvidia-smi -L`. No profile, infer, install, permission/driver change, or formal window.
+- Pilot remains unchanged; root cause unknown. Default remains v0/512.
 
 ## Historical event — H20 build evidence passed; Pilot released (superseded by completed Pilot review)
 
@@ -49,7 +50,7 @@ This dated update supersedes the earlier statement that the complete preflight t
 
 ## Current one-line status
 
-The isolated H20 Pilot is complete with 98.94% accuracy and batch-localized slow-state intervals; root cause remains unknown. Nsight Systems CLI 2024.3.2.0 is confirmed at an absolute path outside PATH; collection/CUDA trace functionality remains unverified. NCU GPU metric queries fail with `ERR_NVGPUCTRPERM`. Next step is `nsys status --environment` only; no profiler run or formal window is authorized. Default remains v0/512.
+The isolated H20 Pilot is complete with 98.94% accuracy and batch-localized slow-state intervals; root cause remains unknown. NSYS 2024.3.2.0 is installed. CPU perf is blocked (paranoid 4, perf_event_open Fail), but NVIDIA docs say other trace operations remain possible. However, prior trace-only attempts with CPU sampling/context switches disabled still failed at CudaGpuInfoDumper before the target app; next is read-only driver-interface/library inspection. No profiler run or formal window is authorized. Default remains v0/512.
 
 ## Isolated diagnostic runtime delivery — static source review accepted; execution validation pending
 
