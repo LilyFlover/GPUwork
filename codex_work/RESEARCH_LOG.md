@@ -176,3 +176,17 @@ The separate batch-1024 / 101-repeat fused reliability audit is documented in [p
 - Prior Stage A evidence remains unchanged: exact 657ddbc, 20/20 runtime mock tests, eight schemas,107 refs,22 validator cases; [evidence](https://github.com/LilyFlover/GPUwork/tree/acea122f1ece61c2ce719e0df393f7138b5a87ac/codex_work/stage_a_validation_20261106_657ddbc).
 - Native Windows/Python3.11/PowerShell5.1/7/OpenSSH and actual upload remain pending. No Windows filesystem/keys or H20 access, real SSH/SCP, CMake/nvcc/GPU/Pilot/profiler, finalization/packaging, PR/merge or protected asset changes. main receives this documentation-only pointer/status/log update; tool and diagnostic branches remain isolated.
 - Next is user-run local acceptance/staging upload and H20 Stage B, then independent actual-build review before the already-conditionally-authorized Pilot. This entry does not authorize broader execution.
+
+
+## 2026-11-07 — H20 Stage B configure/build reported successful; evidence review pending
+
+- Source: `657ddbceb54780c87ac49da7dedf53e5045807fc`; pinned upload operation `op-20261107t061841z-30ccda5012aa43aabb4e09223ad6cc21`; build ID `h20diag-20261107-01`.
+- User-returned 480-line terminal extract: 35,431 bytes; SHA256 `622df5eca2c1ed70fa43053f30713301a848a10baf17f279f4c41af78a678d30`.
+- COMPLETE summary reports 53 files, source profile `fused-diagnostic-v2.1`, manifest SHA256 `600608f4b4478a068bd551299a88834e375cdf8887a3790b9c1ca90e97ee64d4`, and source ZIP SHA256 `746d2cbb1d3d8fe735ee0f4174e60499278f810f24b1b48a90c8737c5a25bc0f`. The displayed source check reports all 25 listed diagnostic files OK.
+- Configure and build both report exit code 0. The build output reports both `infer_host_timed` and `infer_stage_timed` linked in the fresh isolated build directory. The compile commands differ by `GPU_STAGE_EVENTS=0/1`, while sharing the same source TU, Release flags, GCC 11.4.0 host compiler and compute_90/sm_90 code generation.
+- Non-fatal warning #177 reports `stage_sum` unused in the A build; exact pinned source confirms it is consumed only when `GPU_STAGE_EVENTS=1`. No source edit requested.
+- NVIDIA CUDA 12.6 Update 2 Installation Guide lists x86_64 GCC 6.x–13.2, which includes reported GCC 11.4.0. Actual OS distribution output and a formal host-support record remain unreviewed.
+- Review: [ChatGPT partial build-evidence review](https://github.com/LilyFlover/GPUwork/blob/d2a757f15efb94b2642b8a2a656a3b0785789ddf/codex_work/coordination/outbox/20261107-h20-stage-b-build-evidence-review.md). Configure/build log result accepted; complete independent build-evidence gate not passed.
+- Missing from the supplied material: full source manifest/ZIP, full preflight output contents, toolchain-approved attestation, captured build_manifest.json, actual image/label/model/official-manifest descriptors, actual build artifact files for independent re-hashing, and scoped evidence ZIP/SHA256 inventory.
+- No infer/binary execution, Pilot, profiler, formal window, finalization, packaging, root CUDA/config/model/data modification or default promotion performed. Preserve the current build directory and all evidence.
+- Next: complete the existing post-build capture with actual H20 asset paths, return the scoped evidence ZIP, and perform independent review before the conditionally authorized 12-pair Pilot.
