@@ -50,17 +50,17 @@ This dated update supersedes the earlier statement that the complete preflight t
 
 ## Current one-line status
 
-The isolated H20 Pilot is complete with 98.94% accuracy and batch-localized slow-state intervals; root cause remains unknown. NSYS 2024.3.2.0 troubleshooting is paused: prior trace-only attempts failed at CudaGpuInfoDumper, and the final environment transcript exposed preload-like libraries plus GPU visibility/driver-library selection hypotheses, none proven. No further profiler or environment work is planned unless reopened by the owner. Default remains v0/512.
+The isolated H20 Pilot is complete (12/12 pairs, 48/48 valid processes, 98.94%) and batch-localized slow-state intervals; root cause remains unknown. NSYS troubleshooting is paused. No immediate engineering action is active. Course final acceptance is not confirmed: on current GitHub main, evaluation.json and REPORT.md exist, but root result.png/result_final.png, runs/final/acceptance.json and the final submission ZIP were not found; these may exist outside GitHub and were not checked. Default remains v0/512.
 
-## Isolated diagnostic runtime delivery — static source review accepted; execution validation pending
+## Isolated diagnostic runtime — H20 feasibility Pilot completed; performance diagnosis paused
 
-Codex delivered source implementation on `codex/fused-diagnostic-runtime-20261106`: immutable implementation/report/handoff commit [`530b13e487accd892051232c1d025b761dddf07a`](https://github.com/LilyFlover/GPUwork/commit/530b13e487accd892051232c1d025b761dddf07a), delivery pointer head `25d728b414cd0462a8871b481dc16e10a248857c`.
+Codex delivered the isolated source implementation on `codex/fused-diagnostic-runtime-20261106`; the source, handoff and audit remain immutable at [implementation commit](https://github.com/LilyFlover/GPUwork/commit/530b13e487accd892051232c1d025b761dddf07a).
 
-- [Runtime source / future command contract](https://github.com/LilyFlover/GPUwork/tree/530b13e487accd892051232c1d025b761dddf07a/diagnostics/fused_slow_state_v2_1).
+- [Runtime source / command contract](https://github.com/LilyFlover/GPUwork/tree/530b13e487accd892051232c1d025b761dddf07a/diagnostics/fused_slow_state_v2_1).
 - [Implementation report](https://github.com/LilyFlover/GPUwork/blob/530b13e487accd892051232c1d025b761dddf07a/codex_work/coordination/inbox/20261106-1947-fused-diagnostic-runtime-implementation.md), [handoff](https://github.com/LilyFlover/GPUwork/blob/530b13e487accd892051232c1d025b761dddf07a/codex_work/fused_diagnostics_runtime_20261106/HANDOFF_IMPLEMENTATION.md), [source audit](https://github.com/LilyFlover/GPUwork/blob/530b13e487accd892051232c1d025b761dddf07a/codex_work/fused_diagnostics_runtime_20261106/SOURCE_EQUIVALENCE_AUDIT.md).
-- At initial delivery, evidence was static-only: four byte-identical frozen snapshots, original five launch statements, fixed schedule hashes and protected-file diff. Subsequent Stage A CPU/schema validation passed, and the isolated H20 configure/build is now reported successful; no infer/runtime/numerical/performance verification has been performed.
-- Static review: FDR-01 through FDR-04 are accepted at static-source-review level in the [third review](coordination/outbox/2026-11-06-fdr04-third-static-review.md). Later Stage A validation passed and the isolated H20 configure/build succeeded according to the returned transcript; complete build-evidence review and all infer/CUDA runtime validation remain pending. Default v0/512 and all historical evidence remain protected.
-- No code merged into main. This main update contains coordination/status/log documents only; all commits use `[skip ci]` to prevent accidental CUDA CI builds.
+- Stage A CPU/schema validation passed; independent H20 build-evidence review passed with qualifications; the isolated H20 Pilot subsequently completed with 12/12 pairs and 48/48 valid inference processes. See the dated build/Pilot reviews and archived evidence.
+- The Pilot establishes feasibility and batch-level localization, not the active-kernel-versus-stream-gap root cause. NSYS troubleshooting has now been paused by owner decision; no further profiler/environment work is planned unless explicitly reopened.
+- No diagnostic CUDA code was merged into main. Main-branch updates here are coordination/status/report documents only; historical source, builds, models, data and evidence remain protected.
 
 ## Current configuration and invariants
 
@@ -118,14 +118,14 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 6. GPU-path time includes H2D + forward/argmax + D2H and is not pure kernel time or process wall time.
 7. No result justifies changing the default or claiming a stable end-to-end speedup.
 
-## Next actions
+## Next actions — project temporarily paused
 
-1. Keep Cohorts A and B, this Pilot, all historical archives, model/data, images and default v0/512 immutable.
-2. Preserve the completed Pilot archive and all 48 process records, including slow observations.
-3. Perform only a read-only preflight for Nsight Systems availability/version and supported GPU telemetry fields; do not launch inference in this preflight.
-4. If suitable timeline tooling is already available, submit a separately reviewed phase design to distinguish active kernel duration from pre-kernel/stream gaps and possible other GPU contexts. Bind it to the existing build manifest, use a new unique run ID/directory, pre-register run count/order and stop rules, and preserve all raw traces/logs.
-5. Do not install packages, modify CUDA source, reuse the Pilot approval for another run, or relax identity/schema gates without review and explicit phase approval.
-6. Window 1/2 and the 101-pair runs remain on hold pending a new review and owner authorization. Do not run `finalize.py` or `pack.py`; do not change `inference_config.h`, model, data, protected root CUDA source, or v0/512 default.
+1. No immediate engineering or profiling action is required. NSYS troubleshooting is paused; do not continue its environment investigation unless the owner explicitly reopens it.
+2. Keep Cohorts A and B, the completed Pilot, all historical archives, model/data, images and default v0/512 immutable.
+3. If the course assignment has already been submitted and accepted, the project may be closed without reopening performance diagnosis.
+4. If the course assignment has not yet been submitted, create a separately scoped final H20 acceptance/submission task using `FINAL_VALIDATION.md` and `COURSE_REQUIREMENTS.md`. Current GitHub main does not contain the final result image or final submission archive; local/H20 copies have not been checked.
+5. Performance Window 1/2, the 101-pair runs, alternate timeline capture, Dense+Argmax, CUDA Graph and double-buffer work are optional future research, all on hold. Any resumption requires a fresh design review and owner authorization.
+6. Do not run `finalize.py` or `pack.py`, change `inference_config.h`, model, data, protected root CUDA source, or v0/512 default without a separate explicit decision/authorization.
 
 ## Instructions for ChatGPT and Codex
 
@@ -163,13 +163,22 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 
 
 
-## Current coordination gate — Pilot complete; timeline preflight pending
 
-- Build evidence review and bound Pilot approval are retained in [build-evidence review](coordination/outbox/20261107-h20-build-evidence-review.md) and [phase approval artifact](fused_diagnostics_runtime_20261106/phase_approvals/pilot-h20diag-20261107-01-r01.json).
+
+## Project pause/readiness review
+
+- Current assessment: **temporarily paused — engineering baseline preserved; Pilot complete; performance root cause unresolved; course submission closeout to be confirmed**.
+- Detailed review: [GPUwork project pause / readiness review](coordination/outbox/20261107-gpu-project-pause-readiness-review.md).
+
+## Current coordination gate — project paused; course closeout confirmation pending
+
+- Build evidence review and the bound Pilot approval are retained in [build-evidence review](coordination/outbox/20261107-h20-build-evidence-review.md) and [phase approval artifact](fused_diagnostics_runtime_20261106/phase_approvals/pilot-h20diag-20261107-01-r01.json).
 - Pilot output archive: Pull operation `op-20261107t132730z-4952ccbe250a4c0cbe175ec8d518f4fa`, ZIP SHA256 `45b719874e4df07e0f589f622a2bdd9293cd82f974f5b5e4ce1962e7b72e6b37`; owner-returned ZIP CRC and internal SHA256 checks passed.
-- The Pilot is complete: 12/12 pairs, 48/48 valid processes, 0 incomplete pairs, one prediction hash, 98.94% accuracy, and H20/CC9.0/UUID/PCI identity available in every infer-process record.
-- [Batch-level independent review](coordination/outbox/20261107-h20-pilot-batch-level-review.md) records the key result: all 9 slow B runs have an extreme Conv1 stage interval; Pair 05 also has a large FC1 interval. Event intervals do not prove active kernel duration or root cause.
-- Next permitted action proposed: read-only Nsight Systems and telemetry availability preflight. Any profiled inference requires a new phase-specific approval and unique run ID.
-- No Window 1/2, 101-pair run, `finalize.py`, `pack.py`, default promotion, merge, or protected root/model/data/history changes.
+- Pilot complete: 12/12 pairs, 48/48 valid processes, 0 incomplete pairs, one prediction hash, 98.94% accuracy, and H20/CC9.0/UUID/PCI identity available in every infer-process record.
+- [Batch-level independent review](coordination/outbox/20261107-h20-pilot-batch-level-review.md): all 9 slow B runs have an extreme Conv1 stage interval; Pair 05 also has a large FC1 interval. Event intervals do not prove active kernel duration or root cause.
+- NSYS investigation closeout: [final review](coordination/outbox/20261107-h20-nsys-investigation-closeout.md). NSYS work is paused; no more profiler/environment diagnostics are planned unless explicitly reopened.
+- Course final-submission artifacts checked on GitHub main: `evaluation.json` and `REPORT.md` present; root `result.png`, `result_final.png`, `runs/final/acceptance.json`, and final ZIP not found. Windows/H20 copies are not accessible/verified by this check.
+- The project can remain paused. If already submitted and accepted externally, mark course closeout complete. Otherwise, only the final H20 acceptance and submission package remain as a concrete course-delivery task.
+- No Window 1/2, 101-pair run, alternate timeline capture, `finalize.py`, `pack.py`, default promotion, merge, or protected root/model/data/history changes.
 - Default remains v0/512.
 
