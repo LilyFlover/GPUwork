@@ -4,16 +4,16 @@ Last updated: 2026-11-07 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
-## Latest event — NSYS driver-interface preflight: host/container GPU views differ; loader paths pending
+## Latest event — NSYS investigation paused; environment hypotheses archived; root cause unresolved
 
-Date: 2026-11-07 (Asia/Shanghai). Detailed record: [H20 NSYS driver-interface preflight review](coordination/outbox/20261107-h20-nsys-driver-interface-review.md).
+Date: 2026-11-07 (Asia/Shanghai). Detailed record: [H20 NSYS investigation closeout](coordination/outbox/20261107-h20-nsys-investigation-closeout.md).
 
-- Owner provided NSYS SHA256 `6f6aaffb2742ff33587f403cbcd8d418009657f21a817fc9e80e0daae849aeff`.
-- `/dev/nvidia0..63`, control/UVM/modeset and capability nodes are visible; this is not evidence of 64 physical GPUs.
-- Driver procfs is readable (610.57.04) and exposes eight host H20 entries (minors 0–7). `nvidia-smi -L` successfully exposes one H20 UUID `GPU-56457adf-753e-a4f6-1a65-163f76a3611c`.
-- The one-NVML-device vs multiple-host-procfs UUID view is already documented in the 2026-11-07 preflight/build review, not a new finding. Pilot's 48 actual infer processes passed UUID+PCI availability; exact per-process UUID equality with current NVML UUID has not been asserted here.
-- Filtered `ldconfig -p` and `ldd` output was empty, but this does not prove missing libraries or full dependency resolution. `nvidia-smi -L` works. Next: full `ldd` for NSYS and nvidia-smi, executable paths, linker/visibility environment, readelf dynamic tags and common driver-library locations.
-- No profile, infer, package/permission/driver change or formal window. Pilot root cause remains unknown; default v0/512.
+- Owner chose to stop further NSYS troubleshooting for now. The investigation is paused/closed as a workstream, **not** as a root-cause resolution.
+- NSYS 2024.3.2.0 binary SHA256: `6f6aaffb2742ff33587f403cbcd8d418009657f21a817fc9e80e0daae849aeff`. Historical attempts fail before the target at `CudaGpuInfoDumper::GetGpuInfoList` / Boost `input stream error`, even with CPU sampling/context-switch and tracing disabled.
+- Final owner transcript shows three preload-like shared objects in `ldd` output for both NSYS and nvidia-smi although `LD_PRELOAD` is unset and they are absent from NSYS `DT_NEEDED`: Orion `libnccl_preload.so`, Orion `preloadrun.so`, and Libra `preloadrun.so`. A global `/etc/ld.so.preload` or runtime injection is a plausible lead, not a proven cause.
+- Other unproven hypotheses: container GPU visibility/namespace mapping (eight host procfs H20 entries vs one NVML-visible H20; previously documented), multiple user-space driver library versions / loader selection, NSYS 2024.3.2.0 internal GPU enumeration or driver interoperability, and container capabilities/security policy. CPU perf restrictions are confirmed but do not explain the GPU-info failure.
+- No further profiler attempts, environment changes, installs, permission/driver changes or diagnostics are authorized/planned in this paused workstream.
+- The completed Pilot remains valid for feasibility: 12/12 pairs, 48/48 valid processes, 98.94% accuracy. Slow-state root cause remains unknown; event intervals do not prove active kernel duration. Default remains v0 / batch 512. No finalization, packaging, formal window, merge or promotion.
 
 ## Historical event — H20 build evidence passed; Pilot released (superseded by completed Pilot review)
 
@@ -50,7 +50,7 @@ This dated update supersedes the earlier statement that the complete preflight t
 
 ## Current one-line status
 
-The isolated H20 Pilot is complete with 98.94% accuracy and batch-localized slow-state intervals; root cause remains unknown. NSYS 2024.3.2.0 is installed; CPU perf is blocked, while CUDA trace remains possible in principle but prior trace-only startup failed at CudaGpuInfoDumper. H20 driver procfs and device nodes are visible; NVML lists one H20 while host procfs lists eight (previously documented). Linker details remain incomplete; next is full read-only dependency and visibility inspection. No profiler run or formal window is authorized. Default remains v0/512.
+The isolated H20 Pilot is complete with 98.94% accuracy and batch-localized slow-state intervals; root cause remains unknown. NSYS 2024.3.2.0 troubleshooting is paused: prior trace-only attempts failed at CudaGpuInfoDumper, and the final environment transcript exposed preload-like libraries plus GPU visibility/driver-library selection hypotheses, none proven. No further profiler or environment work is planned unless reopened by the owner. Default remains v0/512.
 
 ## Isolated diagnostic runtime delivery — static source review accepted; execution validation pending
 
