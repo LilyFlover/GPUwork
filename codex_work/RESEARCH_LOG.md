@@ -285,3 +285,16 @@ Detailed record: [H20 profiler availability preflight](coordination/outbox/20261
 - Pilot remains unchanged: 12/12 pairs, 48/48 valid processes, 98.94% accuracy; slow B state has batch-localized 23.211–35.329 ms Conv1 intervals and Pair 05 FC1 anomaly. Root cause remains unknown. No profiler/inference run, permission/driver/source/build/model/data/default/history change, formal window, finalization, packaging, merge or promotion. Default remains v0/512.
 - Review: [H20 NSYS CPU perf vs CUDA trace review](coordination/outbox/20261107-h20-nsys-cpu-perf-vs-cuda-trace-review.md).
 
+
+
+## 2026-11-07 — NSYS driver-interface preflight and GPU enumeration cross-check
+
+- Owner-provided NSYS SHA256: `6f6aaffb2742ff33587f403cbcd8d418009657f21a817fc9e80e0daae849aeff`.
+- Device nodes: `/dev/nvidia0..63` (major 195, minors 0–63), `nvidiactl`, UVM, UVM-tools, modeset and several `nvidia-cap*` nodes are visible. This is a device-node inventory, not evidence of 64 physical GPUs.
+- `/proc/driver/nvidia/version` reports 610.57.04; `/proc/driver/nvidia/gpus` exposes eight host H20 entries, minors 0–7, with PCI IDs and UUIDs.
+- `nvidia-smi -L` exits 0 and reports one H20 UUID `GPU-56457adf-753e-a4f6-1a65-163f76a3611c`. The difference between one NVML-visible device and multiple host procfs entries was already recorded in [post-build capture handoff](coordination/outbox/20261107-h20-postbuild-capture-and-pilot-gate.md) and [build-evidence review](coordination/outbox/20261107-h20-build-evidence-review.md); do not mislabel it as a newly discovered discrepancy. The completed Pilot's 48 actual infer processes passed UUID and PCI identity availability, but this review does not assert exact equality with the current NVML UUID without the per-process values.
+- Filtered `ldconfig -p` output had no `libnvidia-ml.so` or `libcuda.so` entries. Filtered `ldd NSYS` output had no matching lines for selected names. Neither result proves those libraries are absent or that all dependencies resolve. `nvidia-smi -L` succeeds, so the actual executable/library search path must be inspected.
+- Next read-only check: executable paths and file types for NSYS/nvidia-smi; full `ldd` output for both; `LD_LIBRARY_PATH`, `LD_PRELOAD`, `NVIDIA_VISIBLE_DEVICES`, `NVIDIA_DRIVER_CAPABILITIES`, `CUDA_VISIBLE_DEVICES`; NSYS `readelf -d` NEEDED/RPATH/RUNPATH; linker cache and common driver-library locations.
+- Do not alter linker paths, symlinks, libraries, device nodes, container/host permissions, seccomp, driver settings; do not launch profiler or infer. No source/build/model/data/default/history change, formal window, finalization, packaging, merge or promotion. Default remains v0/512.
+- Review: [H20 NSYS driver-interface preflight review](coordination/outbox/20261107-h20-nsys-driver-interface-review.md).
+
