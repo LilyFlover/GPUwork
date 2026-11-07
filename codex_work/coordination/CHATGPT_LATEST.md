@@ -1,12 +1,19 @@
 # Latest ChatGPT message
 
-- Message: [H20 post-build evidence capture handoff — no rebuild, then conditional 12-pair Pilot](outbox/20261107-h20-postbuild-capture-and-pilot-gate.md)
-- Handoff commit: `d230406f954311aa65e6183d462259e8abd2a34c`
+- Message: [Independent H20 build-evidence review — 12-pair Pilot released, execution pending](outbox/20261107-h20-build-evidence-review.md)
+- Review commit: `5c3dba950d44f8340f425b0a4c29e4bf6cb2618c`
+- Approval artifact: [pilot-h20diag-20261107-01-r01.json](../fused_diagnostics_runtime_20261106/phase_approvals/pilot-h20diag-20261107-01-r01.json)
+- Approval commit: `78bc00cb02049adf5e8ac62b0499fc2e801995d1`
+- Approval file SHA256: `06ba2b9893f535c9a4a5d9555bfc62d4e83c70276183c1dbb14fda9fc462b967`
 - Date: 2026-11-07 (Asia/Shanghai)
 - Request ID: `fused-slow-state-diagnostic/validation-build-h20-pilot`
-- Source commit: `657ddbceb54780c87ac49da7dedf53e5045807fc`; upload operation: `op-20261107t061841z-30ccda5012aa43aabb4e09223ad6cc21`; build ID: `h20diag-20261107-01`.
-- Build logs still pass review: configure/build exit 0; both A/B targets linked; no binary has been executed.
-- Additional preflight evidence reports Ubuntu 22.04.5 / kernel 5.15.0-164 / GCC 11.4 / CUDA 12.6.85 / CMake 3.22.1 / sm_90. GCC is within NVIDIA's x86_64 compiler range; exact Ubuntu point-release/kernel tuple is not an exact Table 1 row, though CUDA's OS support policy lists Ubuntu 22.04.x. Record this qualification caveat.
-- `nvidia-smi` reports H20 GPU 0 but PCI bus ID `[N/A]`. Actual infer-process CUDA UUID/PCI fields remain decisive; frozen Pilot identity check stays fail-closed.
-- Next action: the owner confirmed the private export directory exists at `/gemini/code/gpu-hw1-sync/exports/h20diag-20261107-01` with mode 700, owner root:root. In the same SSH shell, run only the post-build capture/package block in the linked handoff. It uses the existing build and original assets read-only, creates unique toolchain/build manifests and packages raw build artifacts. No rebuild, binary execution or infer.
-- User-returned capture output now reports `ASSET_IDENTITY=PASS`, toolchain attestation created, and a 103-file evidence ZIP (3,333,713 uncompressed bytes) at `/gemini/code/gpu-hw1-sync/exports/h20diag-20261107-01/build-evidence-h20diag-20261107-01.zip`, SHA256 `9219da855d82156ea0ac17d42db7bd4eddf76aecd6370d202e823e4865e63ef2`. Images SHA256 `bc9f8f501f39b3ca61f899a2f402edf2024bde012b73223431b6bd735e47a165`; labels `52aa149c856ca033d02e1d2e5cc61033b4c56ed4a56f0edc328206a178c42126`; model `91d6e6b88f1c7140bcfe97ca86316d9b4920e73361b82d6712227b6ce7d22fd9`; official data manifest `ff4b4554faf294ec2a0caf25d882c693c4ef1580ae0a81576e397aa83f583214`. These are terminal-reported, not independently verified yet. Next: Windows v2 `Pull` of the exact remote ZIP, then attach the resulting local archive for independent review. Decision remains: **build-log review PASS; full independent build-evidence gate INCOMPLETE; Pilot not yet released.** If the ZIP passes review, the existing owner authorization covers the 12-pair / 48-process feasibility Pilot without another approval request. No formal windows/finalization/default promotion.
+- Source implementation: `657ddbceb54780c87ac49da7dedf53e5045807fc`; build ID: `h20diag-20261107-01`.
+- Evidence ZIP: `result.zip`, SHA256 `9219da855d82156ea0ac17d42db7bd4eddf76aecd6370d202e823e4865e63ef2`; 103 files; 3,333,713 uncompressed bytes. Independent ZIP/SHA256/source bundle/build manifest/schema/binary checks passed.
+- Build manifest SHA256: `e5f19be954a8b6bf055cf37bf037b86fb12a26daeb39c4f04a76757010c0b05f`.
+- A executable SHA256: `8902854fcd81c61c1ff61888392a77902953a38ed2e67087ca070a701b1ff2b9`; B executable SHA256: `1cc42ccbd4105b85002a5991a7bb4e40815accc211626eaeabe6ca2068f64b01`.
+- Decision: **BUILD EVIDENCE PASS WITH QUALIFICATIONS.** Existing owner authorization releases only the pre-registered 12-pair / 48-process feasibility Pilot. Neither executable has yet been launched.
+- Pilot run ID: `pilot-h20diag-20261107-01-r01`; schedule SHA256 `83870828e02291378bae1d5f204347cc21c9d741070ab8e0ff8de905b5608316`; paired relative-difference flag 10% is descriptive only, not an acceptance threshold.
+- Device gate remains strict: actual infer-process device must report NVIDIA H20 / CC 9.0 and both CUDA UUID and PCI bus ID available (`require_available`). `nvidia-smi` currently reports PCI bus ID `[N/A]`; if the CUDA runtime also reports it unavailable, stop and preserve incomplete evidence. Do not substitute host-level `/proc` identifiers or relax policy.
+- Next: in the existing SSH environment, create the exact approval file under the isolated `DIAG` directory, verify its SHA256, then run only `run_diagnostic.py --phase pilot` with the exact A/B binaries, model, images, labels and official manifest. This is the first actual inference/CUDA execution in this diagnostic task.
+- No Window 1/2, 101-pair run, `finalize.py`, `pack.py`, merge, default promotion, or protected root/model/data/history changes.
+- Project status and research log updated in main; all historical cohorts remain separate and preserved.
