@@ -4,22 +4,26 @@ Last updated: 2026-11-07 (Asia/Shanghai)
 
 This is the shared entry point for ChatGPT and Codex. Read this file first, then open the relevant experiment handoff before proposing code changes.
 
-## Latest event — H20 post-build evidence package generated; Pull/review next
+## Latest event — H20 build evidence independently passed; 12-pair Pilot is released, run pending
 
-Owner-returned H20 terminal output on 2026-11-07 reports `ASSET_IDENTITY=PASS`, toolchain attestation created, and a build-scoped evidence ZIP:
-`/gemini/code/gpu-hw1-sync/exports/h20diag-20261107-01/build-evidence-h20diag-20261107-01.zip`
-- SHA256: `9219da855d82156ea0ac17d42db7bd4eddf76aecd6370d202e823e4865e63ef2`
-- Inventory: 103 files; 3,333,713 uncompressed bytes.
-- Test images SHA256: `bc9f8f501f39b3ca61f899a2f402edf2024bde012b73223431b6bd735e47a165`.
-- Test labels SHA256: `52aa149c856ca033d02e1d2e5cc61033b4c56ed4a56f0edc328206a178c42126`.
-- Model SHA256: `91d6e6b88f1c7140bcfe97ca86316d9b4920e73361b82d6712227b6ce7d22fd9`.
-- Official data manifest SHA256: `ff4b4554faf294ec2a0caf25d882c693c4ef1580ae0a81576e397aa83f583214`.
+ChatGPT independently reviewed the owner-uploaded `result.zip` (Pull operation `op-20261107t120608z-d4617b24cc85482887f3d5017d002b87`):
+- ZIP SHA256 `9219da855d82156ea0ac17d42db7bd4eddf76aecd6370d202e823e4865e63ef2`; 103 files; 3,333,713 uncompressed bytes; ZIP integrity passed; all 102 SHA256SUMS entries passed.
+- Nested source bundle: 53/53 manifest entries match; reviewed source list 25/25; build-manifest source descriptors 19/19; build manifest schema 0 errors.
+- Configure/build/capture exit codes are all 0; A/B executables and their hashes match the build manifest. A is `GPU_STAGE_EVENTS=0`; B is `GPU_STAGE_EVENTS=1`; both compile for sm_90.
+- Images, labels and model hashes match the previously audited Phase A values. The H20 capture reports `ASSET_IDENTITY=PASS`; raw asset files are not included in the evidence ZIP.
+- Qualifications: Ubuntu 22.04.5/kernel 5.15.0-164 is not an exact Table 1 tuple in the cited CUDA 12.6.2 guide (GCC 11.4 is within its stated range); `nvidia-smi` reports PCI bus ID `[N/A]`; actual CUDA-process UUID and PCI identity remain mandatory. One non-fatal A-build warning reports unused `stage_sum`.
 
-These are terminal-reported values only; the ZIP has not yet been downloaded or independently verified. Next action is Windows v2 `Pull -RemoteFile <exact path>`, preserve its incoming/archive operation, and provide the pulled ZIP for independent review. No diagnostic executable or infer process has been launched; Pilot remains unreleased. The existing owner authorization still covers the 12-pair / 48-process feasibility Pilot only after the evidence gate passes.
+**Decision: BUILD EVIDENCE PASS WITH QUALIFICATIONS.** The existing owner authorization now releases only the 12-pair / 48-process feasibility Pilot. Neither executable has yet been run. The Pilot approval is bound to build-manifest SHA256 `e5f19be954a8b6bf055cf37bf037b86fb12a26daeb39c4f04a76757010c0b05f` and schedule SHA256 `83870828e02291378bae1d5f204347cc21c9d741070ab8e0ff8de905b5608316`. It requires actual infer-process UUID and PCI identity (`require_available`); if either is unavailable, stop and preserve incomplete evidence.
 
-Detailed update: [H20 post-build evidence handoff](https://github.com/LilyFlover/GPUwork/blob/d230406f954311aa65e6183d462259e8abd2a34c/codex_work/coordination/outbox/20261107-h20-postbuild-capture-and-pilot-gate.md).
+- [Independent build-evidence review](https://github.com/LilyFlover/GPUwork/blob/5c3dba950d44f8340f425b0a4c29e4bf6cb2618c/codex_work/coordination/outbox/20261107-h20-build-evidence-review.md)
+- [Phase-specific Pilot approval JSON](https://github.com/LilyFlover/GPUwork/blob/78bc00cb02049adf5e8ac62b0499fc2e801995d1/codex_work/fused_diagnostics_runtime_20261106/phase_approvals/pilot-h20diag-20261107-01-r01.json) (SHA256 `06ba2b9893f535c9a4a5d9555bfc62d4e83c70276183c1dbb14fda9fc462b967`)
+- [Post-build capture handoff](https://github.com/LilyFlover/GPUwork/blob/d230406f954311aa65e6183d462259e8abd2a34c/codex_work/coordination/outbox/20261107-h20-postbuild-capture-and-pilot-gate.md)
 
-## Latest gate update — Stage A passed; H20 build succeeded; post-build evidence capture is next
+Next: create this exact approval file in the isolated H20 diagnostic directory and execute only the single `pilot` phase. No Window 1/2, 101-pair run, `finalize.py`, `pack.py`, merge, or default promotion.
+
+## Historical gate update — pre-Pull state (superseded by latest event)
+
+This section is retained for chronology. Its then-pending evidence-capture/Pull steps were completed and superseded by the independent build-evidence review recorded above.
 
 This dated update supersedes the earlier statement that the complete preflight transcript was unavailable. A second user-supplied preflight transcript is now available; the full independent build-evidence gate remains incomplete.
 
@@ -103,13 +107,14 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 
 ## Next actions
 
-1. Keep both existing experiment cohorts immutable.
-2. Investigate the batch-512 Fused two-state behavior before implementing another optimization.
-3. In a new run directory, record CPU enqueue duration and separate H2D, kernel-stage, and D2H timings while retaining the original full-path metric.
-4. Query device properties inside the actual inference process. Do not rely on the currently empty nvidia-smi output.
-5. Predeclare run order and repetition count; retain all observations and report median, mean, tail percentiles, and slow-state frequency.
-6. Codex v2.1 design remains the accepted basis for a future bounded 12-pair feasibility Pilot. The owner approved isolated diagnostic-runtime implementation only; Codex delivered it on codex/fused-diagnostic-runtime-20261106 (implementation commit 530b13e487accd892051232c1d025b761dddf07a). Static review cycles subsequently accepted FDR-01 through FDR-04, with the third review recorded at coordination/outbox/2026-11-06-fdr04-third-static-review.md. This is source-review acceptance only: no Python tests/syntax/import checks, Schema validation, configure/build, infer, H20 access or Pilot has been performed or authorized. Root inference sources/config/default, model/data and historical assets remain protected.
-7. Keep inference_config.h at v0/512 until the formal acceptance workflow confirms a candidate under the project's correctness and performance criteria.
+1. Keep Cohorts A and B, all historical archives, model/data, images and default v0/512 immutable.
+2. Run only the already authorized 12-pair feasibility Pilot against build `h20diag-20261107-01`, using the exact phase approval linked above.
+3. Require actual infer-process device name NVIDIA H20, compute capability 9.0, and available CUDA UUID plus PCI bus ID. If either optional identity is unavailable, stop; do not substitute host-level `/proc` metadata or relax the policy.
+4. Review every raw stdout/stderr, ledger, prediction hash, accuracy, stage timing, paired state table and persistence artifact. Retain all slow observations and any incomplete pair.
+5. Pilot findings characterize only this new frozen diagnostic build; the historical Cohort B executable remains unrecovered, so do not claim historical root-cause attribution.
+6. Window 1 (101 pairs) requires a separate review and owner authorization after Pilot review. Window 2 likewise requires a separate review/authorization after Window 1.
+7. Do not run `finalize.py` or `pack.py`; do not change `inference_config.h`, model, data, CUDA source in the protected root, or the v0/512 default.
+
 
 ## Instructions for ChatGPT and Codex
 
@@ -147,13 +152,14 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 
 
 
-## Current coordination gate — Stage A passed; isolated H20 build logs pass; Pilot awaits complete evidence review
+## Current coordination gate — build evidence passed; 12-pair Pilot authorized, execution pending
 
 - FDR-01 through FDR-04 remain accepted at static-source-review level only: [third ChatGPT review](coordination/outbox/2026-11-06-fdr04-third-static-review.md).
-- The owner-authorized task remains [combined validation/build and conditional H20 Pilot](coordination/outbox/20261106-2325-combined-validation-build-and-h20-pilot.md). Source remains isolated at `657ddbceb54780c87ac49da7dedf53e5045807fc`; no PR/merge.
-- Stage A passed: 20/20 runtime mock tests, eight Draft 2020-12 schemas, 107 refs and 22 validator cases. The pinned upload reports 53 files and the user-returned source hash check reports all 25 diagnostic files OK.
-- The user-returned H20 build transcript reports fresh isolated Release configure/build exit 0, with both A/B executables linked. This is a build result only; neither executable has been run.
-- ChatGPT's current [partial build-evidence review](https://github.com/LilyFlover/GPUwork/blob/d2a757f15efb94b2642b8a2a656a3b0785789ddf/codex_work/coordination/outbox/20261107-h20-stage-b-build-evidence-review.md) does not release the Pilot gate. Required raw evidence ZIP, complete manifest, toolchain attestation, captured build manifest, asset descriptors/hashes and full preflight records are still outstanding. The current attachment is a terminal extract; actual binaries and full CMake/build artifacts have not been independently re-hashed here.
-- Execution topology remains Windows-local transport/SSH to H20; cloud agents do not inherit Windows files, keys or SSH sessions. Preserve the unique build directory and all logs; do not rebuild, execute binaries, or modify source/assets to address the non-fatal A-target warning.
-- Next: finish post-build capture against the existing build and actual model/images/labels/official manifest; return the scoped evidence ZIP for independent review. Only if that review passes may the previously owner-authorized 12-pair feasibility Pilot proceed.
-- Pilot requires NVIDIA H20 / CC 9.0 and available CUDA UUID + PCI bus ID under the frozen policy. No Window 1/2, 101-pair run, `finalize.py`, `pack.py`, default promotion, merge, or root source/config/model/data/historical-asset changes are authorized. Default remains v0/512.
+- Stage A passed: 20/20 runtime mock tests, eight Draft 2020-12 schemas, 107 refs and 22 validator cases.
+- Isolated H20 Release configure/build passed; both A/B executables linked. The independently checked 103-file evidence ZIP passed all internal checks; see [build-evidence review](coordination/outbox/20261107-h20-build-evidence-review.md).
+- Phase approval is bound to build-manifest SHA `e5f19be954a8b6bf055cf37bf037b86fb12a26daeb39c4f04a76757010c0b05f`, Pilot schedule SHA `83870828e02291378bae1d5f204347cc21c9d741070ab8e0ff8de905b5608316`, and run ID `pilot-h20diag-20261107-01-r01`.
+- Next operation: create the bound approval file in the isolated H20 diagnostic directory and run only the Pilot. This is the first infer/CUDA execution in this diagnostic task; no binary has yet been launched.
+- Runtime device gate remains strict: actual process must report NVIDIA H20 / CC 9.0 and both UUID and PCI bus ID available. If not, stop and preserve failure evidence; no host-level identity substitution or silent policy relaxation.
+- The Pilot is feasibility-only. No Window 1/2, 101-pair run, `finalize.py`, `pack.py`, default promotion, merge, or protected root/model/data/history changes.
+- Default remains v0/512.
+
