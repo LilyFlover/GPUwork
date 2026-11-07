@@ -239,3 +239,14 @@ Detailed review: [Independent H20 Pilot review — batch-level localization](coo
 - Frozen source inspection confirms one fixed-work Conv1 kernel launch per batch; outliers are not confined to tail batch 19 or one fixed batch index. CUDA event intervals are stream-timeline intervals, not pure active kernel duration. The stable enqueue duration and inflated completion wait support investigating GPU timeline gaps/scheduling/interference, but do not prove any root cause.
 - A has three slow full-path runs but no stage instrumentation, so A's batch-level attribution is unavailable. B-only event instrumentation and variant-specific external warmups prevent a clean causal conclusion about instrumentation overhead.
 - Decision: Pilot feasibility complete; root cause unresolved. Do not start Window 1/2 or formal 101-pair runs. Next proposed gate is a read-only Nsight Systems/telemetry availability preflight, followed by a separately reviewed and approved timeline-capture phase if suitable tooling exists. No source, model, data, default, or historical evidence was changed.
+
+
+## 2026-11-07 — profiler availability preflight
+
+Detailed record: [H20 profiler availability preflight](coordination/outbox/20261107-h20-profiler-availability-preflight.md).
+
+- Owner's read-only check found no `nsys` executable in PATH; package/binary absence outside PATH remains unverified.
+- Nsight Compute CLI is present at `/usr/local/cuda/bin/ncu`, version 2024.3.2.0.
+- One instantaneous H20 telemetry snapshot: driver 610.57.04; PCI and P-State N/A; SM/memory clocks 1380 MHz; GPU/memory utilization 0%; power 250 W; temperature 31°C. It was not synchronized with an inference outlier and cannot explain the slow state.
+- NCU is a kernel profiler, not a system CUDA API/GPU activity timeline. NVIDIA documentation places GPU/API tracing in Nsight Systems. NCU must not be used as a presumed drop-in replacement; any profiled infer run requires a separate design and approval because profiling can perturb execution.
+- Next read-only step: verify Nsight Systems package/binary locations and inventory NCU profile sets, sections and available metrics. No inference, profiler run, package install, source change or formal window was performed. Default remains v0/512.
