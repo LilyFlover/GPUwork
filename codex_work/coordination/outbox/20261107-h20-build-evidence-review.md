@@ -42,7 +42,7 @@ The Windows Pull result and the uploaded bytes agree on the ZIP SHA256. The seco
 - Build log links both `infer_host_timed` and `infer_stage_timed`; both targets report 100% built.
 - Both binaries are ELF64 x86-64 executables. Their embedded CUDA fatbin strings include `.target sm_90`.
 - A executable: 1,542,912 bytes; SHA256 `8902854fcd81c61c1ff61888392a77902953a38ed2e67087ca070a701b1ff2b9`.
-- B executable: 1,547,664 bytes; SHA256 `1cc42ccbd4105b85002a5991a7bb4e40815accc211626eaeab e6ca2068f64b01`.
+- B executable: 1,547,664 bytes; SHA256 `1cc42ccbd4105b85002a5991a7bb4e40815accc211626eaeabe6ca2068f64b01`.
 
 The two compile commands use the same translation unit and are identical except for `GPU_STAGE_EVENTS=0` versus `GPU_STAGE_EVENTS=1` and the corresponding target object path. Both use `APP_INFER=1`, CUDA 12.6.85 NVCC, GCC 11.4.0, C++17, `-O3 --expt-relaxed-constexpr -lineinfo -DNDEBUG`, and explicit `compute_90,sm_90`. The CMake cache records Release, architecture 90, static CUDA runtime, no IPO, and no separable compilation. Link commands use `cudadevrt` and `cudart_static`; no cuDNN/cuBLAS/third-party deep-learning library appears.
 
