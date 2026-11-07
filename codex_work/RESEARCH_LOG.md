@@ -273,3 +273,15 @@ Detailed record: [H20 profiler availability preflight](coordination/outbox/20261
 - No profile, infer, NCU collection, installation, permission/driver change, source/build/model/data/default change, or formal window. Default remains v0/512.
 - Review: [H20 Nsight Systems identity confirmation](coordination/outbox/20261107-h20-nsys-identity-confirmed.md).
 
+
+
+## 2026-11-07 — NSYS CPU profiling environment failed; prior trace-only GPU-info error recovered
+
+- Owner's `nsys status --environment` output: timestamp counter Yes; root enabled; kernel paranoid level 4; kernel 5.15.0-164-generic OK; `perf_event_open` Fail; sampling trigger Fail; CPU Profiling process-tree/system-wide Fail; command exit 0.
+- NVIDIA Installation Guide states that a failed Linux CPU Profiling Environment check still permits various trace operations. User Guide says Linux CPU sampling and CPU context-switch tracing rely on perf; paranoid level 3+ blocks these documented CPU profiling modes. Docker default seccomp commonly blocks `perf_event_open`. `--sample=none` disables CPU IP/backtrace sampling; `--cpuctxsw=none` disables CPU context-switch tracing. CUDA API tracing can still be attempted without those CPU features, subject to independent NSYS startup/driver constraints.
+- Critical historical detail recovered from 2026-11-05 conversation: the already-attempted commands included (a) `--trace=cuda,osrt --sample=none ... infer`, (b) `--trace=cuda --sample=none --cpuctxsw=none ...`, and (c) `--trace=none --sample=none --cpuctxsw=none ... /bin/true`. All failed at `CudaGpuInfoDumper::GetGpuInfoList` with `boost::archive::archive_exception: input stream error`; no valid `.nsys-rep` was generated. The last command did not involve a CUDA workload and had all API tracing disabled.
+- Therefore the CPU perf restriction is confirmed but does not explain the historical GPU-info initialization failure. The current CLI identity/path/version matches the historical reported path/version (2024.3.2.0); no old binary SHA256 exists to prove byte-for-byte identity.
+- Next read-only diagnostic: hash NSYS; inspect `/dev/nvidia*`, `/proc/driver/nvidia` GPU info, driver/NVML/CUDA library resolution, `ldd` dependencies and `nvidia-smi -L`. Do not rerun the already-failed profile commands, launch infer, install packages, or alter host/container permissions.
+- Pilot remains unchanged: 12/12 pairs, 48/48 valid processes, 98.94% accuracy; slow B state has batch-localized 23.211–35.329 ms Conv1 intervals and Pair 05 FC1 anomaly. Root cause remains unknown. No profiler/inference run, permission/driver/source/build/model/data/default/history change, formal window, finalization, packaging, merge or promotion. Default remains v0/512.
+- Review: [H20 NSYS CPU perf vs CUDA trace review](coordination/outbox/20261107-h20-nsys-cpu-perf-vs-cuda-trace-review.md).
+
