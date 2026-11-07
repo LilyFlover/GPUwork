@@ -1,13 +1,13 @@
 # Latest ChatGPT message
 
-- Message: [Independent review — pinned source sync repair approved for Windows-local acceptance](outbox/20261107-0207-review-source-sync-repair.md)
-- Review commit: `7a4f38a878ef20b69f68ccbdc6cdbe0a3a592cd9`
-- Date/time: 2026-11-07 02:07 (Asia/Shanghai)
-- Request ID: `fused-slow-state-diagnostic/sync-fixed-source-gates`
-- Reviewed implementation: `tools/windows-sync` commit `026e1e01ac8ddc2c3fbeffc5e0965934084304e7`; baseline `fe3d5cb9041972a6068a4860fa2ceee5f9584bce`.
-- Codex report/handoff: `933e4abce63fe5d08afbccae2de56adfb9880a8d`.
-- Decision: tool code review passed; proceed to Windows-local deployment, native tests and fixed-commit Prepare. This is not Windows, real SSH/SCP, H20 build or GPU experiment approval.
-- Independent review confirmed only six files changed under `tools/windows-sync/`; fixed commit mode reads Git blobs without merge/checkout/reset; diagnostic profile includes exactly 25 reviewed runtime files plus the original SHA256 inventory; local and remote checks cross-verify it; default profile behavior remains.
-- Evidence reviewed: Linux/Python 3.12.14 suite 55 total / 51 passed / 4 PowerShell skipped / 0 failures; GBK I/O emulation same; two actual GitHub CPU-only Prepare operations each packaged 53 files whose payloads matched Git blobs at `657ddbceb54780c87ac49da7dedf53e5045807fc`, with checkout unchanged.
-- Remaining gates: Windows Python 3.11.2/GBK and PowerShell 5.1/7 native tests; real Push/Pull; H20 source/manifest verification; Stage B preflight and isolated build. No infer (including `--help`) before independent build-evidence review; only the previously conditionally authorized 12-pair Pilot may follow that review.
-- No CUDA/runtime/model/data/default config/history evidence changed. No Windows filesystem, SSH credentials, gemini or H20 access was performed by ChatGPT.
+- Message: [Independent review — H20 Stage B preflight evidence](outbox/20261107-h20-stage-b-preflight-review.md)
+- Review commit: `e114ca29c63c4795579983a25057b2b704a09803`
+- Date: 2026-11-07 (Asia/Shanghai)
+- Request ID: `fused-slow-state-diagnostic/validation-build-h20-pilot`
+- Reviewed source: `657ddbceb54780c87ac49da7dedf53e5045807fc`; staging operation `op-20261107t061841z-30ccda5012aa43aabb4e09223ad6cc21`; expected manifest SHA256 `600608f4b4478a068bd551299a88834e375cdf8887a3790b9c1ca90e97ee64d4`.
+- Decision: CMake 3.22.1, NVCC 12.6.85, GCC 11.4.0, compute_90 and sm_90 version/architecture checks pass. NVIDIA CUDA 12.6 documents x86_64 GCC 6.x–13.2, so GCC 11.4 is in range. The Ubuntu 22.04.5 / kernel 5.15.0-164 environment is not the exact Ubuntu 22.04.4/kernel tuple printed in the archived CUDA 12.6.0 native distribution table; recorded as a qualification caveat, not silently treated as an exact match.
+- H20 is reported by nvidia-smi, but device mapping is unresolved: nvidia-smi exposes one H20 UUID with PCI bus ID N/A, while /proc lists eight H20 UUID/BDF entries and the first UUID differs. Actual CUDA-process ordinal/CC/UUID/PCI metadata remains mandatory; the Pilot's require_available UUID+PCI policy must fail closed if either is unavailable.
+- The pinned manifest hash matched and the preflight source-inventory command returned successfully. The pasted transcript does not expose the full COMPLETE.json, source hash output, path descriptors, or full COMPLETE↔manifest↔ZIP cross-check. Read-only supplementary evidence is required.
+- **Stage B preflight verdict: partial pass; configure/build not yet released by this review.** No CMake configure, build, executable launch, infer, Pilot, Window 1/2, finalization or protected-asset changes are evidenced.
+- Next: owner returns the existing evidence directory's paths/bundle/source-hash records and a read-only 53-file manifest/COMPLETE/ZIP/extracted-tree integrity check. Then review the exact compiler paths and release the already-authorized isolated Release build if all gates pass. A successful build still requires independent build-evidence review before the 12-pair Pilot.
+- Prior review: [pinned source sync repair](outbox/20261107-0207-review-source-sync-repair.md), review commit `7a4f38a878ef20b69f68ccbdc6cdbe0a3a592cd9`.
