@@ -262,3 +262,14 @@ Detailed record: [H20 profiler availability preflight](coordination/outbox/20261
 - The Pilot's batch-level localization and unresolved active-kernel-vs-stream-gap question are unchanged. No profiler/inference run, code/model/data/default change, formal window, finalization, packaging, or historical evidence mutation. Default remains v0/512.
 - Review: [H20 profiler preflight follow-up review](coordination/outbox/20261107-h20-profiler-preflight-followup-review.md).
 
+
+
+## 2026-11-07 — Nsight Systems CLI identity confirmed
+
+- Owner-provided read-only output confirms `/opt/nvidia/nsight-compute/2024.3.2/host/target-linux-x64/nsys` is an ELF x86-64 executable, owned by Debian package `nsight-compute-2024.3.2`, and reports `NVIDIA Nsight Systems version 2024.3.2.0` with exit 0.
+- Corrected state: Nsight Systems is installed but outside PATH. This confirms CLI identity and version only; it does not prove that collection startup, GPU-info initialization, CUDA tracing, or report generation works. The historical `GpuInfoDumper` / `archive_exception input stream error` remains unresolved.
+- NCU `--list-sets` and `--list-sections` remain listable; hardware metric query remains blocked by `ERR_NVGPUCTRPERM`.
+- Next read-only command: the documented `nsys status --environment`. Per NVIDIA docs, this is principally an environment suitability check for Linux CPU sampling/perf requirements; a CPU perf failure does not necessarily preclude CUDA/API tracing. Do not change perf permissions or infer from this result alone that all tracing is unavailable.
+- No profile, infer, NCU collection, installation, permission/driver change, source/build/model/data/default change, or formal window. Default remains v0/512.
+- Review: [H20 Nsight Systems identity confirmation](coordination/outbox/20261107-h20-nsys-identity-confirmed.md).
+
