@@ -1,6 +1,6 @@
 # GPU 期末考试离线 AI 与速查知识库（2026 秋）
 
-**状态：资料盘点完成初版；访存合并知识样板 v0.1 与教师文档/关键 RTL 考试映射 v0.2 已建立；4-lane SIMT 手算条目、题库和本地模型验收尚未完成。**
+**状态：资料盘点完成初版；已建立 6 份知识笔记并完成教师资料/关键 RTL/课堂页码映射 v0.7 首轮；题库和本地模型验收尚未开始。**
 
 本目录是《GPU 架构与编程》期末复习的独立工作流。它不属于 GPUwork 的 MNIST CUDA CNN 性能实验，不改变该项目的代码、模型、数据、实验记录或默认配置。
 
@@ -72,7 +72,7 @@
 
 ## 下一步
 
-按 [TASKBOOK.md](TASKBOOK.md) 推进。当前最有帮助的补充材料是：缺失课程讲义、教师习题、标准答案和第 15 周总复习资料。
+按 [TASKBOOK.md](TASKBOOK.md) 推进。当前下一步是补齐 OpenCL/OpenACC/OpenMP/MPI 等并行编程模型映射、独立复核 SIMT 嵌套 SSY 疑点，并取得缺失课程讲义、教师习题、标准答案和第 15 周总复习资料。
 
 ## 教师 Gitee 项目与后续扩展
 
@@ -86,7 +86,7 @@
 
 - 教师 Gitee 文档中明确提到期末 4-lane SIMT 手算题；详细来源与考试相关性判断见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
 - 当前执行状态、未完成项和下一步见 [PROGRESS.md](PROGRESS.md)。
-- 关键 RTL 教学注释已完成首轮审阅；剩余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和公开 PR/Issue 评论仍待检查。
+- 关键 RTL 教学注释与课堂页码映射已更新到 v0.7；SIMT 嵌套 SSY/RTL R2 的静态疑点仍待独立复核，未运行或修改教师代码。
 
 - 4-lane SIMT 知识笔记：[knowledge/simt_branch_reconvergence_4lane.md](knowledge/simt_branch_reconvergence_4lane.md)。
 - 课堂 PPT 页码和规格/实现差异：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §11–13。
@@ -98,3 +98,7 @@
 
 - Warp Scheduling / Scoreboard / Operand Collector：[knowledge/warp_scheduler_scoreboard_operand_collector.md](knowledge/warp_scheduler_scoreboard_operand_collector.md) v0.1。
 - 教师源码、课堂页码和参数差异：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §15。
+
+- GPU 总体架构 / NoC / L2 / DRAM：[knowledge/gpu_overview_noc_l2_dram.md](knowledge/gpu_overview_noc_l2_dram.md) v0.1。
+- CUDA 索引 / 同步 / Tiled Patterns：[knowledge/cuda_indexing_sync_tiled_patterns.md](knowledge/cuda_indexing_sync_tiled_patterns.md) v0.1。
+- 最新教师资料与课堂页码映射：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) v0.7 §16–17。
