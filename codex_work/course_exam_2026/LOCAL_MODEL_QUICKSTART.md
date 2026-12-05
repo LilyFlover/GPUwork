@@ -161,3 +161,28 @@ Bionic 的 Work Project 面向研究、写作和复杂文档工作，可作为�
 6. 网络通后，先下载 CUDA llama.cpp (Windows) v2.86.0；再从 Explore 搜索 Qwen3.5-4B 并选择 GGUF Q4_K_M。若 Bionic 的模型搜索仍失败，可评估浏览器下载官方/可信 GGUF 后本地导入，但先验证文件来源、完整性和 Bionic 支持的导入方式。
 
 当前未运行任何本机网络诊断，也未下载 Runtime 或模型；截图只证明 Bionic 当前请求失败，不足以区分全局断网、代理未被应用继承、DNS/防火墙拦截或 TLS 证书问题。
+
+
+## 12. Bionic Explore 失败时：浏览器直下模型（2026-12-05）
+
+用户截图显示 Bionic Explore 无法连接 Hugging Face，但 Chrome/Edge 可以打开 Hugging Face 和 LM Studio 网站。可以绕过 Bionic 的搜索目录，先通过浏览器下载模型文件：
+
+- 仓库：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
+- 精确文件：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf
+- 文件名：`Qwen3.5-4B-Q4_K_M.gguf`
+- 大小：约 2.71 GB
+- SHA256（Hugging Face 文件页提供）：`25082a7dd3776cc3c741c6347d3bd04523f05796607b3fbc32fa3a25dfa1418c`
+- 首轮只需要文本 GGUF；不要下载同仓库的 `mmproj-Qwen3.5-4B-BF16.gguf`（676 MB），因为当前目标不是视觉问答。
+
+下载后可在 PowerShell 验证：
+
+```powershell
+Get-FileHash "E:\AI\Models\Qwen3.5-4B-Q4_K_M.gguf" -Algorithm SHA256
+```
+
+注意：下载到任意目录并不自动代表 Bionic 已导入该模型。LM Studio 传统应用官方文档支持用 `lms import <path-to-gguf>` 导入外部 GGUF，或按 `~/.lmstudio/models/<publisher>/<model>/<file>.gguf` 目录结构放置；但当前 Bionic 官方文档尚未明确说明外部 GGUF 的手动导入流程。不要在确认 Bionic 的模型目录/导入入口前自行移动大文件。下载完成后先打开 Bionic → Settings → Local Models → Library，查看是否有导入/扫描/打开模型目录选项，并把界面截图发回。
+
+官方通用导入说明：https://lmstudio.ai/docs/app/advanced/import-model
+Bionic 本地模型说明：https://lmstudio.ai/docs/bionic/models/download-local-models
+
+重要：手动下载 GGUF 只解决模型文件获取，不会安装 CUDA llama.cpp Runtime。Bionic 仍需一个兼容 Runtime 才能加载和推理。Runtime 下载仍失败时，单独排查 Bionic 代理继承或官方 Runtime 下载源；不要把“模型文件已下载”记为“模型已运行”。
