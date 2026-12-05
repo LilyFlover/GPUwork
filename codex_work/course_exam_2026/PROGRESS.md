@@ -13,7 +13,7 @@
 |---|---|---|
 | Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
 | Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档与关键 RTL 教学注释首轮已读 |
-| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.6；关键 RTL 注释与 SIMT 课堂页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
+| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.6；关键 RTL 注释及 SIMT/Memory/Scoreboard/Operand Collector 课堂页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
 | Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.2；shared_memory_bank_conflict.md v0.1；simt_branch_reconvergence_4lane.md v0.2；FuncSim/CycleSim 关系已核对，嵌套 SSY/RTL R2 疑点待独立复核 |
 | Phase 3 十道测试题与独立答案 | 未开始 | 等待教师习题/答案；先完成教师来源核查 |
 | Phase 4 LM Studio 本地模型样板 | 未开始 | Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照；尚未本机验证 |
@@ -23,6 +23,7 @@
 
 - 访存合并知识笔记升级到 v0.2：补入 NutShellGPU 04 册 §3、HW1 §4.4/§4.7、NVIDIA 现代事务口径和 co 维度映射歧义。
 - 新建 Shared Memory Bank Conflict 笔记 v0.1：补入 03周 PDF pp.96–98、NutShellGPU 04 册 §2 和官方 broadcast 规则；记录课堂 p.97 同址文字冲突。
+- 新建 Warp Scheduling / Scoreboard / Operand Collector 笔记 v0.1：补入 03周 pp.39–55、9-10周 pp.66–75、91–104、106–117、141–145、163、182–190；记录课堂与 Gitee Collector Unit 数量差异。
 
 - 检查教师 Gitee 的 NutShellGPU 和 NutShellGPUbackend 仓库入口及主要教学文档。
 - 确认 HW2 指引有一条直接考试提示：4-lane SIMT 宽度与期末 4-lane 手算题同构。
@@ -36,7 +37,7 @@
 ## 当前下一步（建议执行顺序）
 
 1. **SIMT 独立复核**：继续检查嵌套 SSY/RTL R2 静态疑点，设计严格测试断言；未经授权不运行、不修改教师代码。
-2. **下一批知识映射**：Warp Scheduling、Scoreboard、Operand Collector、Instruction Replay；区分 Register File Bank Conflict 与 Shared Memory Bank Conflict。
+2. **下一批知识映射**：GPU 总体架构、NoC/L2/DRAM、CUDA Kernel 索引/同步/并行模式，以及 OpenCL/OpenACC/OpenMP/MPI。
 3. **澄清两处教师材料歧义**：03周 p.97 同址 Shared Bank 文字；HW1 §4.7 co 维度建议与参考 Kernel 映射。
 4. **补齐缺失材料并制作 10 题样板**：教师题优先，答案独立保存；未取得教师原题时使用 GENERATED 标识。
 5. **最后进行 LM Studio 本地模型对照和断网验收**：Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照。
