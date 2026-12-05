@@ -65,8 +65,10 @@ LM Studio 官方说明：模型文件下载到本机后，聊天、文档问答/
 - LM Studio 模型目录：https://lmstudio.ai/models/qwen/qwen3.5-4b
 - Qwen3.5 GGUF：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
 - Qwen3-4B Instruct 2507：https://lmstudio.ai/models/qwen/qwen3-4b-2507
-- 初次运行建议把 Context Length 设为 8K 起步，不直接使用模型卡宣称的最大上下文；14 GB 系统内存还需要容纳 Windows、Runtime、KV Cache 和文档索引。
-- 初次运行由 LM Studio 自动选择可用后端；先确认能加载并稳定对话，再调整 GPU offload / CPU threads。当前不知道笔记本独显型号，因此不预设 GPU 加速可用。
+- 此前设备记录为 RTX 3060 Laptop GPU / 6 GB GDDR6、Ryzen 7 5800H、约 14 GB 系统内存；部署时先用 nvidia-smi 复核当前 GPU、显存和驱动。
+- 首次加载先用 4K Context，基础问答稳定后再试 8K；不直接使用模型卡最大上下文。
+- Windows NVIDIA 环境优先测试 LM Studio 提供的 CUDA llama.cpp Runtime；先用 Auto GPU Offload，再按显存余量调整 GPU Layers。若 OOM，先降低 Context 或减少 GPU Offload，不要把权重文件大小误当成总显存需求。
+- 6 GB 显存需同时容纳模型权重、CUDA context、计算缓冲区和 KV Cache；约 14 GB 系统 RAM 还需容纳 Windows、Runtime、CPU offload 与文档索引。是否能全层 GPU offload 以实测为准。
 - Q4_K_M 文件大小不等于运行时总内存占用；必须实测加载峰值、稳定对话时内存和长上下文内存。
 
 ### 首测步骤
