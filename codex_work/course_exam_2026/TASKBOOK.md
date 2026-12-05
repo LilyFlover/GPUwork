@@ -5,7 +5,7 @@
 - Owner：用户
 - Orchestrator / 资料研究：ChatGPT
 - Engineering / 可复现工具：Codex（仅在用户要求后执行）
-- 状态：资料盘点与范围初始化完成；访存合并知识样板 v0.1 已建立；教师文档与关键 RTL 教学注释映射 v0.2 已完成首轮；4-lane SIMT 手算条目待制作；题库和本地模型尚未开始
+- 状态：资料盘点与范围初始化完成；访存合并知识样板 v0.1、4-lane SIMT 专题笔记 v0.1 已建立；教师文档/关键 RTL/课堂页码映射 v0.3 首轮完成；实现一致性核查、题库和本地模型尚未完成
 
 ## 1. 目标
 
@@ -92,7 +92,7 @@
 
 ### Phase 2 — 知识库与速查资料
 
-状态：**已启动**（首份样板：knowledge/memory_coalescing.md）。
+状态：**进行中**（knowledge/memory_coalescing.md v0.1；knowledge/simt_branch_reconvergence_4lane.md v0.1）。
 
 - 按课程知识域整理短笔记，不照搬讲义。
 - 关键概念包括定义、机制、适用条件、公式/伪代码、典型误区。
@@ -162,7 +162,7 @@
 ## 8. 当前下一步
 
 1. 用户有缺失讲义或习题时，直接补充上传；不必等待全部资料齐全。
-2. ChatGPT 从现有讲义和官方参考资料开始建立第一批知识条目，优先覆盖 CUDA 执行模型、存储层次、访存合并和 SIMT/分支分歧。
+2. ChatGPT 已建立访存合并和 4-lane SIMT 两份知识样板，并定位 SIMT 课堂 PPT 页码；下一步先核查规格与代码的 R2/嵌套 SSY 状态保存差异，再扩展其余知识域。
 3. 在确认题目来源后再冻结 10 题样板；教师答案与模型语料始终分开。
 4. 再进行 LM Studio 模型对照和断网重启验收。
 
@@ -210,8 +210,8 @@
 - 教师文档与关键 RTL 教学注释首轮审阅完成，详见 TEACHER_NOTES_EXAM_MAP.md §8–10；其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和可见 PR/Issue 评论尚待检查。
 
 当前优先下一步：
-1. 制作 4-lane SIMT 分支/再收敛知识条目和手算练习。
-2. 交叉核对剩余 RTL 与 C++ FuncSim/CycleSim，再检查公开提交差异与 PR/Issue 讨论。
-3. 将每个知识点与课堂讲义页码及 Gitee 文件章节三向映射。
+1. 核查 03 册 R1/R2、C++ FuncSim 与 RTL op_advance 的差异，并厘清嵌套 SSY 后下层 nextpc 的保存。
+2. 对照 t_diverge.cpp 的测试断言，确定现有嵌套测试的证明力边界。
+3. 继续把 SIMT 以外的知识点映射到课堂 PDF 页码和 Gitee 文件章节。
 
 进度以 [PROGRESS.md](PROGRESS.md) 为准；每次用户发起本项目工作时更新。
