@@ -12,8 +12,8 @@
 | 阶段 | 状态 | 当前证据 / 下一步 |
 |---|---|---|
 | Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
-| Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档首轮已读 |
-| Phase 1A 教师文档批注与考试映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.1；源码注释、PR/Issue 评论和完整 commit diff 尚待审阅 |
+| Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档与关键 RTL 教学注释首轮已读 |
+| Phase 1A 教师文档与关键 RTL 注释映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.1；其余 RTL、FuncSim/CycleSim 交叉核对、PR/Issue 评论和完整 commit diff 尚待审阅 |
 | Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.1；下一份优先做 4-lane SIMT Stack 手算 |
 | Phase 3 十道测试题与独立答案 | 未开始 | 等待教师习题/答案；先完成教师来源核查 |
 | Phase 4 LM Studio 本地模型样板 | 未开始 | Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照；尚未本机验证 |
@@ -32,8 +32,8 @@
 
 ## 当前下一步（建议执行顺序）
 
-1. **完成 4-lane SIMT 分支/再收敛知识条目**：以教师规格的 4-lane 例子为底稿，逐步列出 active mask、栈操作和路径恢复；明确这是自拟讲解，不是官方题解。
-2. **完成第二轮教师材料审阅**：查看相关 RTL 中的关键注释、提交差异和可见 PR/Issue 讨论，优先围绕 SIMT Stack、Scoreboard、Operand Collector、访存和同步；不碰标记为教师内部的手册内容。
+1. **制作 4-lane SIMT 分支/再收敛知识条目**：以教师规格的 4-lane 例子为底稿，逐步列出 active mask、栈操作和路径恢复；明确这是自拟讲解，不是官方题解。
+2. **完成第二轮交叉核对**：审阅剩余 RTL 与 C++ FuncSim/CycleSim，检查关键机制是否一致；再看公开提交差异和 PR/Issue 讨论，不碰标记为教师内部的手册内容。
 3. **建立知识点—课堂讲义页码—Gitee 文件/章节三向映射**：确保每条知识既对齐考试大纲，也能追溯教师项目来源。
 4. **补充教师习题与缺失讲义**：尤其 CUDA 第 5 课、CANN、大模型 GPU 编程、总复习和教师题目/标准答案。
 5. **完成 10 题小样板**：教师题优先；答案单独保存，不进入模型语料；不足部分用 GENERATED 自拟题标识。
@@ -45,3 +45,14 @@
 - 每条新资料记录来源、版本/commit、访问日期、文件路径、页码/章节和 SHA256（能取得时）。
 - 不进行未经要求的后台轮询；上游仓库变化在用户要求检查或开展下一轮审阅时核对。
 - 原始资料、教师答案、学生知识笔记和模型索引分开管理；任何新增资料不得覆盖原始文件。
+
+### 第二轮已读的关键 RTL 教学注释
+
+- simt_stack.sv：IPDOM/post-dominator、SSY、分支路径串行执行、路径重排、嵌套再收敛与 pre-Volta SIMT deadlock。
+- scoreboard.sv：追踪未完成目的寄存器，depvec==0 才可 issue；4 项/warp 与该模型 SP 4-cycle 延迟窗口的解释。
+- operand_collector.sv：4-bank/8 collector 设计动机；寄存器 bank 冲突由 collector 延迟吸收，而 LSU 访存资源问题用 replay，其他 Warp 可继续。
+- nsm.sv：明确标注教学 RTL 简化项（单 Warp 串行、无跨 Warp RR、BRA 不模拟分歧、L1D 未驱动等），不可当成完整架构行为。
+- l1d.sv：accept/replay/miss 三态、非停滞接口、L1D 跨 NSM 一致性限制。
+- dram_ctrl.sv：FR-FCFS、row hit 优先、Bank 状态和总线共享。
+- PROGRAMMING_GUIDE.md：补充教材第 1/3/4 章交叉引用及 exec_mask = tos.mask & guard_mask & lane_valid 公式。
+- 详细记录见 TEACHER_NOTES_EXAM_MAP.md §8–10。
