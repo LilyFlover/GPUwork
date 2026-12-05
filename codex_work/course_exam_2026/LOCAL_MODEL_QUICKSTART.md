@@ -7,6 +7,15 @@
 
 ## 硬件复核
 
+**2026-12-05 用户已提供实际 `nvidia-smi` 输出，首轮复核通过：**
+- GPU：NVIDIA GeForce RTX 3060 Laptop（控制台名称被截断；结合此前设备记录确认），总显存 6144 MiB。
+- Driver：546.30；驱动报告 CUDA Version 12.3。
+- 当时显存占用：39 MiB / 6144 MiB，GPU Util 0%，P8，10W / 88W。
+- 温度 55°C；Steam 和 QQ 显示为 C+G 图形进程，未见 AI 计算负载。
+- WDDM 下进程表的单进程显存显示 N/A，因此以总显存占用作为本次空闲快照，不对进程显存作细分。
+
+这确认显卡可见且当时基本空闲，但尚未验证 LM Studio 的 CUDA Runtime 能否加载模型。
+
 在 Windows PowerShell 中运行：
 
 ```powershell
@@ -54,7 +63,7 @@ GGUF 仓库：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
 
 ## 3. 首轮加载设置（RTX 3060 6GB 保守方案）
 
-- Runtime：在 LM Studio Runtime 管理中选择/下载适用于 Windows NVIDIA GPU 的 CUDA 版 llama.cpp Runtime（如果当前版本提供该选项）；不要只凭 Runtime 名称猜测，加载后确认实际后端。
+- Runtime：在 LM Studio Runtime 管理中查看 Windows NVIDIA CUDA 版 llama.cpp Runtime 的具体版本/要求。当前驱动 546.30 对应驱动报告 CUDA 12.3；NVIDIA 对 CUDA 12.3 Update 1 列出的对应 Windows 驱动为 546.12，而 CUDA 12.4 GA 对应 551.61。不要假设所有 CUDA 12 Runtime 都有相同要求；若 Runtime 提示驱动过旧，先停止并把提示发回，不要安装 Toolkit 或随意升级驱动。若确实需要更高驱动，再优先核对 Lenovo/NVIDIA 官方笔记本驱动包及当前系统兼容性。
 - Context Length：第一次先设 4096（4K）完成加载和 Smoke Test；确认显存与系统内存有余量后，再提高到 8192（8K）测试文档问答。不要一开始使用模型卡最大上下文。
 - GPU Offload：先 Auto；若界面提供 GPU Layers，可尝试尽可能多地 offload，但以成功加载、稳定生成且不发生 OOM 为准。6 GB 显存还要容纳 CUDA context、计算缓冲区和 KV Cache，不能只按 2.71 GB 权重文件估算。
 - CPU Threads：先用 Auto；若需要手动测试，可从 8 个物理核心开始。
