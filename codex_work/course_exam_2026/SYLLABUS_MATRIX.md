@@ -145,3 +145,11 @@
 - **大模型算子**：GEMM、Softmax、Attention、Fusion、IO-aware Tiling。
 
 优先级是复习组织建议，不代表教师公布的分值权重。
+
+## 五、教师 Gitee 项目给出的直接考试线索
+
+- **明确提示**：NutShellGPUbackend 的 [GuidanceHW2Basic.md §4.1](https://gitee.com/gpuap/NutShellGPUbackend/blob/main/GuidanceHW2Basic.md) 将 RTL_NUM_LANES=4 解释为“与期末考试 4-lane 手算题同构”。
+- **对应复习**：NutShellGPU 的 [03_NSM_SIMT核心微结构.md §4.7](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_spec/03_NSM_SIMT核心微结构.md) 有 4-lane 嵌套分支和 SIMT Stack 轨迹要求。
+- 因此 SIMT 分支分歧、active mask、SIMT Stack 和 reconvergence 应列为最高优先级的手算训练内容。
+- **限制**：HW2 的 SIMT Stack Depth=8 是作业规格，不是期末固定条件；目前没有教师公布的完整考试题干或分值。
+- 更完整的教师批注与推断边界见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
