@@ -1,13 +1,13 @@
 # 4-lane SIMT 分支分歧与再收敛：规格推演笔记
 
-- 版本：v0.2
+- 版本：v0.3
 - 日期：2026-12-05（Asia/Shanghai）
 - 类型：GENERATED 学习笔记（依据教师公开规格/代码整理，不是教师原题或官方题解）
 - 考试关联：高
 - 直接考试提示：NutShellGPUbackend / GuidanceHW2Basic.md §4.1 明确写明“SIMT 宽度 4，与期末考试 4-lane 手算题同构”。
 - 主要架构来源：NutShellGPU / NutShellGPU_spec/03_NSM_SIMT核心微结构.md §§4.1–4.7。
-- 对照来源：NutShellGPU_hw/rtl/simt_stack.sv；NutShellGPU_sim/func/func_sim.cpp；NutShellGPU_sim/tests/t_diverge.cpp；NutShellGPU_sim/timing/cycle_sim.cpp；NutShellGPUbackend/NutShellGPU/PROGRAMMING_GUIDE.md。
-- 重要边界：本笔记先按 03 册规格的状态机作概念推演；规格与当前 RTL/C++ 代码之间存在需要继续核实的细节，见第 8 节。不得把本文符号化快照说成已运行通过的测试结果。
+- 考试依据：NutShellGPUbackend / GuidanceHW2Basic.md §4.1 的 4-lane 期末手算提示；NutShellGPU 03 册 §§4.1–4.7。
+- 重要边界：本笔记只整理考试用概念模型与手算方法，按教师公开规格规则进行符号化推演；不审查或评价教师 RTL/模拟器实现。HW2 的 SIMT Stack Depth=8 是作业参数，不是期末题已知参数。
 
 ## 1. 先读懂 4-lane mask
 
@@ -168,7 +168,7 @@ I0 = { rpc=E, nextpc=inner_branch, mask=1110, dflag=false }
 [ S0, O, F, B, I0 ]
 ~~~
 
-**实现核查提醒：**03 册 §4.2 说明 SSY 压入新项并令新 TOS.nextpc=PC+8，但没有在该段明确写出旧 TOS 保存的 nextpc 如何推进。当前 C++ OP_SSY 与 RTL op_ssy 代码也没有显式更新下层帧的 nextpc。本文不替代码补写这个状态；精确嵌套栈快照需先解决第 8.3 节所列问题。
+本题按教师规格的抽象路径骨架推演；题面没有给出具体数值 PC，因此不补写未给出的指令地址。
 
 ### Step 4：内层 BRA 分歧，得到 C/1000 与 D/0110
 
@@ -316,7 +316,7 @@ B 的主体
 6. 每条路径到 join 时区分 R1；父项执行 join 指令后区分 R2。
 7. 嵌套题从内层 join 开始，再处理外层 join。
 
-## 8. 来源交叉核对与未决实现问题
+## 8. 考试复习边界与来源说明
 
 ### 8.1 教师规格与 C++ FuncSim
 
@@ -362,47 +362,13 @@ B 的主体
 1. 若外层分支两条路径的 mask 改为 1011 和 0100，popcount 规则会让哪条路径先成为 TOS？请写出父项 dflag 与两个子项的 rpc。
 2. 在本例中，为什么 E 处的 mask 不是 1111？若把 E 当作全 Warp 汇合点，会漏掉哪条路径？
 3. 说明 R1 与 R2 的触发条件各是什么，并解释为什么子路径不能直接执行 join 点指令。
-4. 代码核查题：对比 03 册 §4.4、FuncSim pop_reconverge 与 RTL op_advance，列出 R2 语义是否一致以及仍需验证的事项。
+4. 若内层 join E 与外层 join G 的 mask 相同，能否仅凭 mask 判断它们是同一个汇合点？说明还需要哪些控制流信息。
 
 ## 10. 来源链接
 
 - [HW2 指导 §4.1：期末 4-lane 手算提示](https://gitee.com/gpuap/NutShellGPUbackend/blob/main/GuidanceHW2Basic.md)
 - [NutShellGPU 03 册：SIMT 栈与分歧控制流](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_spec/03_NSM_SIMT核心微结构.md)
-- [RTL simt_stack.sv](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_hw/rtl/simt_stack.sv)
-- [C++ FuncSim 实现](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_sim/func/func_sim.cpp)
-- [t_diverge.cpp 测试](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_sim/tests/t_diverge.cpp)
-- [PROGRAMMING_GUIDE.md](https://gitee.com/gpuap/NutShellGPUbackend/blob/main/NutShellGPU/PROGRAMMING_GUIDE.md)
+- 课堂页码：03周.pdf pp.46–48；9-10周.pdf pp.20–25；周05.pdf pp.4–10。
 
-
-### 8.6 CycleSim 与 FuncSim 的关系
-
-来源：NutShellGPU_sim/timing/cycle_sim.cpp。
-
-- CycleSim 注释说明它复用 FuncSim 维护架构状态，并在其上叠加流水线/缓存/记分牌等时序状态。
-- writeback_tick 到达提交时调用 func.execute_inst(w, inst, exec_mask)，因此控制流和 SIMT Stack 的功能语义仍由 FuncSim 执行。
-- 这意味着 CycleSim 不是另一套独立的 SIMT Stack 参考实现；若 FuncSim 的嵌套 SSY/PC 恢复存在问题，CycleSim 会沿用同一功能语义，不能把两者结果当作独立交叉验证。
-
-### 8.7 t_diverge.cpp 中可具体追踪的嵌套 SSY PC 疑点
-
-来源：NutShellGPU_sim/tests/t_diverge.cpp 的 test_nested_divergence，以及 func_sim.cpp 的 OP_SSY、OP_BRA、pop_reconverge。
-
-测试程序给出的关键 PC：
-
-- 外层 SSY Louter：0x18，join 为 0x78。
-- 外层 @P0 BRA Lodd：0x20，P0 为奇数 Lane；taken 目标 0x68，fall-through 从 0x28 开始。
-- 奇数路径从 0x68 执行到 0x70，再 BRA 0x78。
-- 偶数路径从 0x28 进入内层逻辑；内层 SSY Linner 在 0x40，join 为 0x60；内层 BRA 在 0x48。
-- 内层 join 处 0x60 执行 BRA Louter（目标 0x78）。
-
-按 FuncSim OP_BRA 的规则，外层 taken/fall 两组各 16 Lane，popcount 相等，taken 路径保持 TOS，因此奇数路径先执行；随后偶数路径进入内层 SSY。
-
-静态代码追踪发现：
-
-1. 偶数路径的活动帧在 PC=0x40 执行 OP_SSY。
-2. OP_SSY 将新帧初始化为 nextpc=0x48 并压栈；未显式把下层偶数路径帧推进到内层区域结束后的继续位置。
-3. 内层分歧完成后，内层父帧在 PC=0x60 执行 BRA 0x78；FuncSim 的 R2 条件会弹出内层父帧。
-4. pop_reconverge 对中间层新 TOS 不更新 nextpc；当前下层偶数路径帧的 nextpc 仍可能是 0x40。
-5. 若无其他未观察到的更新机制，下一次取指会再次执行 0x40 的 SSY，而不是从 0x78 继续。这是一个具体、可复核的静态疑点。
-
-**证据边界：**以上是根据当前公开源码逐语句推演的静态结果，没有运行仓库测试，不能写成已经观察到的死循环、栈溢出或测试失败。现有 test_nested_divergence 在 sync 返回错误时也会把错误检测计为通过，因而无法排除该疑点。需要独立代码审查或在获授权的环境中增加严格断言后才能定论。
+本文的 A/B/F/C/D/E/G 路径骨架来自教师公开规格；题目未给出的 PC、指令序列和 taken/fall 标签不自行补造。
 
