@@ -75,7 +75,7 @@ LM Studio 官方说明：模型文件下载到本机后，聊天、文档问答/
 
 1. Windows 安装 LM Studio。
 2. 下载 Qwen3.5-4B Q4_K_M 和 LM Runtime；暂不下载 Qwen3 对照模型，除非首测需要比较。
-3. 以 8K Context 做基础中文问答与数学/代码解释测试，记录模型名、Runtime、加载时间、RAM、首 Token 和生成速度。
+3. 以 4K Context 做首次基础中文问答与数学/代码解释测试；稳定且有显存余量后再测试 8K，记录模型名、Runtime、加载时间、RAM/VRAM、首 Token 和生成速度。
 4. 使用一份可搜索文本和一份课程 PDF 测试 LM Studio Chat with Documents。
 5. 验证文档问答是否返回可靠文件名和 PDF 页码；若页码不可靠，才开发自有本地页码索引。
 6. 再下载 Qwen3-4B-Instruct-2507 Q4_K_M 做同题对照。
