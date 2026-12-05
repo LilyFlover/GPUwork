@@ -1,4 +1,4 @@
-# 教师项目批注与考试相关内容映射（v0.7）
+# 教师项目批注与考试相关内容映射（v0.8）
 
 - 检索日期：2026-12-05（Asia/Shanghai）
 - 状态：教师文档与关键 RTL 教学注释首轮审阅完成；已定位 SIMT 课堂 PPT 页码并建立 4-lane 专题笔记；已静态检查 FuncSim 与 CycleSim 语义调用关系，嵌套 SSY/RTL R2 疑点仍待独立核查；已补充 GPU 总体架构/NoC/L2/DRAM 与 CUDA 索引/同步/Tile 课堂页码映射。
@@ -514,3 +514,52 @@ NVIDIA CUDA Best Practices Guide 10.2.1 指出：compute capability 6.0 及以�
 ### 17.4 考试相关性判断
 
 GPU 总体架构/NoC/L2/DRAM 与 CUDA 索引/同步/Tile 均为课程大纲和课堂直接覆盖的高相关知识域；尚未发现教师明确写明这些具体细节“期末必考”。当前唯一明确提到期末 4-lane 手算题的教师直接提示仍是 NutShellGPUbackend GuidanceHW2Basic.md §4.1。
+
+
+## 18. OpenCL / OpenACC / OpenMP / MPI 与 Multi-GPU
+
+### 18.1 课堂 PDF 页码
+
+来源：周07.pdf（155 页，第六课）。
+
+- **OpenCL pp.4–14**：跨设备数据并行、NDRange/Work-group/Work-item、SPMD、Work-group 协作和同步边界。
+- **OpenCL pp.15–20**：Device/Compute Unit/Processing Element、Global/Constant/Local/Private Memory、Context。
+- **OpenCL pp.21–33**：Context/Command Queue、Buffer、Host↔Device Transfer、Program/Kernel 编译、Kernel 参数与 NDRange launch。
+- **OpenACC pp.35–57**：pragma、Vector Add/MatMul、copyin/copyout、Compiler-managed Kernel/Data Transfer、Parallel/Loop、Gang/Worker、Kernels Construct。
+- **OpenMP pp.60–70**：共享内存多线程、parallel/parallel for、shared/private/firstprivate/lastprivate、barrier/critical/single、API 与编译。
+- **Multi-GPU pp.72–88**：cudaSetDevice、Device-local Host Thread state、Device Memory、Unified Memory、Peer Transfer、Peer Access。
+- **Multi-GPU pp.89–100**：Batch vs Cooperative patterns、OpenMP host threads + CUDA streams、Cooperative Groups Multi-Device launch。
+- **MPI pp.103–130、147**：Process/Rank/Communicator、MPI_Init/Send/Recv/Barrier、Vector Addition、Stencil decomposition、Collectives。
+- **MPI + CUDA pp.131–146**：3D Stencil Z-axis domain decomposition、Halo/Ghost exchange、MPI_Sendrecv、CUDA Streams 与 D2H/H2D 数据路径。
+
+### 18.2 四种模型的核心差异
+
+| 模型 | 并行单位 | 内存/通信抽象 | 课堂重点 |
+|---|---|---|---|
+| OpenCL | Work-item / Work-group | Global/Constant/Local/Private；Work-group 内 barrier | NDRange 与显式 Host API |
+| OpenACC | Gang / Worker | Compiler-managed data movement；课件称不暴露线程间同步 | pragma、Parallel/Kernels、copyin/copyout |
+| OpenMP | Thread / Team | 单机共享内存 | parallel、parallel for、变量作用域与同步 |
+| MPI | Process / Rank | 分布式进程本地内存，消息传递 | Send/Recv、Barrier、Collectives、Domain Decomposition |
+
+OpenCL 概念映射（周07 p.7）：NDRange≈CUDA Grid，Work-group≈Block，Work-item≈Thread；但不要把所有 API 细节视为一一相同。
+
+### 18.3 Multi-GPU 与 MPI+CUDA 的边界
+
+- 周07 pp.72–100 的“Multi-GPU: OpenMP”是 Host OpenMP Threads 分别调用 cudaSetDevice、创建 Streams 并启动 CUDA Kernel；不是 OpenMP target offload。
+- cudaSetDevice 对当前 Host Thread 生效，不替其他 Host Threads 设置 Device。
+- Batch Processing 将独立任务分配给不同 GPU；Cooperative Pattern 需要跨设备协作/同步。
+- Cooperative Multi-Device Launch 是特殊 CUDA Cooperative Groups 机制；课件列出相同 Compute Capability、CC≥6、同一 Kernel、-rdc=true、禁用 MPS 和检查设备属性等条件。这些不是普通 Multi-GPU Kernel launch 的通用要求。
+- MPI+CUDA 课件详细示例使用 Host Buffers：Device D2H → MPI_Sendrecv → H2D；未证明采用 GPU-aware MPI 或直接传递 Device Pointer。
+
+### 18.4 MPI Stencil 与 Halo
+
+- 周07 p.132：3D Volume 沿 Z 轴分区，Stencil 存在邻域依赖。
+- pp.134–137：Server 分发包含边界重叠数据的子域，Compute Process 收到后复制到 Device。
+- pp.139–145：分配 Host Halo Buffers 和 CUDA Streams，先算边界/内部区域，使用 MPI_Sendrecv 与左右邻居交换 Halo，再将 Halo 拷回 Device。
+- p.147 列出 Collective Communication：Barrier、Broadcast、Reduce、Gather、Scatter。
+
+### 18.5 考试相关性与证据边界
+
+上述模型均由周07.pdf 直接覆盖，考试相关性高；但当前未发现教师明确写明某个 OpenCL/OpenACC/OpenMP/MPI API 或 Multi-GPU Cooperative Launch 条件“期末必考”。目前唯一直接期末题型提示仍是 NutShellGPUbackend GuidanceHW2Basic.md §4.1 的 4-lane SIMT 手算题。
+
+知识笔记：[parallel_programming_models_opencl_openacc_openmp_mpi.md](knowledge/parallel_programming_models_opencl_openacc_openmp_mpi.md) v0.1。
