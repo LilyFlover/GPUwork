@@ -33,6 +33,13 @@
 - Evaluation scorecard: [SAMPLE_10Q_SCORECARD_v0.1.md](../course_exam_2026/evaluation/SAMPLE_10Q_SCORECARD_v0.1.md).
 - Answer-key firewall: all `answer_key_private/` and `evaluation/` files are excluded from model corpus; `questions/` is also excluded from RAG index by default, with question text sent directly as the test prompt.
 
+## Laptop hardware and deployment configuration
+
+- Prior device record: Ryzen 7 5800H + NVIDIA RTX 3060 Laptop GPU (6 GB GDDR6) + approx. 14 GB system RAM.
+- This is a historical hardware record, not a fresh device probe. User should run `nvidia-smi` to confirm the current GPU, total VRAM and driver.
+- Quickstart now uses a conservative 4K Context first load, Auto GPU Offload, then 8K only after checking VRAM/RAM headroom. Prefer an LM Studio CUDA llama.cpp Runtime on Windows NVIDIA; no separate CUDA Toolkit installation is planned for the first test.
+- If OOM: reduce Context first, then GPU Offload layers; record actual memory before changing models.
+
 ## Model candidates
 
 - First test: Qwen3.5-4B Q4_K_M, LM Studio Community GGUF, approx. 2.71 GB.
@@ -46,7 +53,7 @@ A Ctrl+F revision PDF containing curated self-written notes, formulas, page inde
 
 ## Next action
 
-User installs LM Studio on Windows, downloads Qwen3.5-4B Q4_K_M and the needed Runtime, runs the three smoke prompts in LOCAL_MODEL_QUICKSTART.md, then reports loading success, rough RAM and speed. Next test local document RAG with one knowledge note and one course PDF. Only implement custom page-indexed RAG if built-in document chat cannot provide reliable citations.
+User first runs `nvidia-smi` in Windows PowerShell to confirm GPU/VRAM/driver, then installs LM Studio, downloads Qwen3.5-4B Q4_K_M and the compatible Runtime, starts at 4K Context and Auto GPU Offload, and reports loading success, VRAM/RAM and speed. If stable, test 8K. Next test local document RAG with one knowledge note and one course PDF. Only implement custom page-indexed RAG if built-in document chat cannot provide reliable citations.
 
 ## Previous handoffs (preserved)
 
