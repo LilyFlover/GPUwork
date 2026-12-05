@@ -163,7 +163,7 @@
 
 ## 8. 当前下一步
 
-1. **本机部署：**用户在 Windows 笔记本安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与所需 Runtime；首轮 Context 设为 8K，不直接使用模型卡最大上下文。
+1. **本机部署：**用户在 Windows 笔记本安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与所需 Runtime；首轮 Context 设为 4K，基础问答稳定且显存有余量后再试 8K；不直接使用模型卡最大上下文。
 2. **基础推理验收：**先验证中文解释、数学计算和 CUDA 代码阅读，记录 RAM、加载时间、首 Token 与生成速度；不稳定时再试 Qwen3-4B-Instruct-2507。
 3. **文档检索验收：**用一份知识笔记和一份课程 PDF 测试 LM Studio 内置 Chat with Documents；重点核对文件名、页码与答案依据。若页码不可靠，再开发本地全文索引/RAG，不提前过度开发。
 4. **三轮 10 题评测：**Bare、Manual-page、Auto-RAG 使用同一题干和相同模型参数，按 evaluation/SAMPLE_10Q_SCORECARD_v0.1.md 记录。
@@ -215,7 +215,7 @@
 - 教师公开资料与课堂页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.8 §8–18；十份考试知识笔记见 knowledge/README.md。教师 Gitee 代码审查历史记录不属于当前考试交付，不再安排 RTL/FuncSim/CycleSim 追查或修复。
 
 当前优先下一步：
-1. 在 Windows 笔记本安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与 Runtime，先用 8K Context 验证基础推理。
+1. 在 Windows 笔记本安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与 Runtime，先用 4K Context 验证基础推理，再视显存余量测试 8K。
 2. 用一份知识笔记和一份课程 PDF 测试内置文档问答，核对文件名与页码；不稳定时再开发本地页码索引。
 3. 使用已建立的 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测；答案文件始终独立。
 4. 取得缺失教师讲义、教师习题和第15周总复习资料后增量更新，不阻塞本机模型首测。
@@ -233,6 +233,6 @@
 
 - 首测：LM Studio + Qwen3.5-4B Q4_K_M（LM Studio Community GGUF，约 2.71 GB）。
 - 对照：Qwen3-4B-Instruct-2507 Q4_K_M（约 2.5 GB）。
-- 模型文件大小不等于运行时内存；先从 8K Context 开始，实测 RAM/延迟。
+- 模型文件大小不等于运行时内存；先从 4K Context 开始，基础问答稳定后再测试 8K，并实测 RAM/VRAM/延迟。
 - 模型搜索/下载与 Runtime 下载需要网络；下载完成后 LM Studio 的本地聊天、文档问答和 localhost server 可离线使用。
 - 具体步骤见 [LOCAL_MODEL_QUICKSTART.md](LOCAL_MODEL_QUICKSTART.md)。
