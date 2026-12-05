@@ -66,7 +66,7 @@
 - answer_key_private/：仅用于评分的标准答案/独立参考答案，不进入检索语料。
 - evaluation/：测试集、评分记录、模型回答和离线验收结果。
 
-每道题标记来源：TEACHER、TEXTBOOK、OFFICIAL、RESEARCH 或 GENERATED。教师题与自拟题分开统计。
+每道题标记来源：TEACHER、STUDENT_PROJECT、TEXTBOOK、OFFICIAL、RESEARCH 或 GENERATED。往届学生项目题库不得冒充教师原题；教师题与学生题库/自拟题分开统计。
 
 ## 5. 执行阶段与验收
 
@@ -114,6 +114,17 @@
 - 对计算题保留题目条件、单位、推导过程和判分点。
 
 验收：题集和独立答案已建立；三种模型测试尚未执行。模型只能看到题干及学习资料；人工评分使用独立答案文件。
+
+### Phase 3A — 公开历年资料与学生题库筛选
+
+状态：**首轮公开检索完成；未找到可核验完整历年原卷；找到一条教师明确考试提示和一个往届学生问答项目。**
+
+- 教师明确提示：NutShellGPUbackend / GuidanceHW2Basic.md §4.1 提到期末 4-Lane SIMT 手算题；对应 NutShellGPU 03 册 §4.7 提供教学模拟器中的 4-lane 嵌套分支示例。它是练习依据，不是完整原题。
+- 2025 秋季学生项目 GPU-Tutor 提供 8,140 条处理后 Q&A 记录和多组自建评测题；全部先标记 STUDENT_PROJECT，经过课程范围筛选、事实核验和去重后再选择性导入。
+- 尚无可核验的公开期末试卷、教师答案或评分标准；若后续取得，单独归档并核实年份/版本。
+- 详细检索结果：[PUBLIC_EXAM_RESOURCE_REVIEW.md](PUBLIC_EXAM_RESOURCE_REVIEW.md)。
+
+验收：教师提示、往届学生题库、通用生成题的来源边界明确；不将学生项目评测数据冒充教师原题。
 
 ### Phase 4 — 本地 AI 小样板
 
