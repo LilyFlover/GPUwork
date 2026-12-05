@@ -2,8 +2,21 @@
 
 - Task ID：GPU-EXAM-KB-2026
 - 日期：2026-12-05（Asia/Shanghai）
-- 设备假设：AMD Ryzen 7 5800H，约 14 GB 系统内存；当前未确认独显型号。
+- 硬件参考（来自此前用户提供/确认的设备记录，部署前须现场复核）：AMD Ryzen 7 5800H；NVIDIA GeForce RTX 3060 Laptop GPU，6 GB GDDR6；系统可用内存约 14 GB。旧记录中的驱动版本可能已变化。
 - 状态：准备完成，等待用户在本机执行；本文件不声称已安装或实测。
+
+## 0. 本机硬件复核
+
+在 Windows PowerShell 中运行：
+
+```powershell
+nvidia-smi
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+```
+
+确认输出中的 GPU 名称、显存总量和驱动版本。预期设备记录为 RTX 3060 Laptop GPU / 6 GB，但以本机当前输出为准。如果提示找不到命令或没有设备，不要自行安装 CUDA Toolkit；先把完整输出发回，判断是驱动、PATH 还是设备识别问题。
+
+可同时打开任务管理器 → 性能 → GPU，确认独显是否显示为 GPU 1 / NVIDIA RTX 3060。
 
 ## 0. 这次只做最小闭环
 
@@ -39,11 +52,14 @@ GGUF 仓库：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
 
 本轮只做文本问答，不需要额外下载视觉投影文件。模型权重 2.71 GB 不等于总运行内存；Runtime、KV Cache、Windows 和文档索引还会占用内存。
 
-## 3. 首轮加载设置
+## 3. 首轮加载设置（RTX 3060 6GB 保守方案）
 
-- Context Length：先设 8192（8K），不要一开始使用模型卡的最大上下文。
-- GPU Offload：先用 LM Studio 自动检测/默认值；若没有可用 GPU 后端，允许 CPU 推理。
+- Runtime：在 LM Studio Runtime 管理中选择/下载适用于 Windows NVIDIA GPU 的 CUDA 版 llama.cpp Runtime（如果当前版本提供该选项）；不要只凭 Runtime 名称猜测，加载后确认实际后端。
+- Context Length：第一次先设 4096（4K）完成加载和 Smoke Test；确认显存与系统内存有余量后，再提高到 8192（8K）测试文档问答。不要一开始使用模型卡最大上下文。
+- GPU Offload：先 Auto；若界面提供 GPU Layers，可尝试尽可能多地 offload，但以成功加载、稳定生成且不发生 OOM 为准。6 GB 显存还要容纳 CUDA context、计算缓冲区和 KV Cache，不能只按 2.71 GB 权重文件估算。
 - CPU Threads：先用 Auto；若需要手动测试，可从 8 个物理核心开始。
+- 如果显存不足：先把 Context 降回 4K，再减少 GPU offload 层数，让部分层留在 CPU；不要立即换模型或改系统设置。
+- 本阶段不需要单独安装 CUDA Toolkit；先使用 LM Studio 随 Runtime 提供的推理后端。
 - 其他采样参数：首轮先保持模型默认设置并记录；正式三轮评测时再冻结同一组参数。
 - 不需要 H20，也不需要修改任何 GPUwork CUDA 工程文件。
 
@@ -62,6 +78,14 @@ GGUF 仓库：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
 **测试 C：不确定性**
 
 > 如果没有给出 GPU 架构、Warp 大小和内存事务粒度，能否直接断言一次 Global Memory 访问固定需要 4 个 32-byte transaction？请说明条件。
+
+运行时可另开 PowerShell 观察显存：
+
+```powershell
+nvidia-smi -l 1
+```
+
+记录模型加载前后显存占用；测试结束按 Ctrl+C 退出监控。
 
 检查：
 - 是否正常加载，不闪退；
