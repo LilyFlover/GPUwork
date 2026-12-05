@@ -182,3 +182,15 @@ Do not pool Cohort A and Cohort B. Batch, repetition design, archive, and timing
 - No Window 1/2, 101-pair run, alternate timeline capture, `finalize.py`, `pack.py`, default promotion, merge, or protected root/model/data/history changes.
 - Default remains v0/512.
 
+
+## Separate workstream — GPU course offline exam assistant (2026-12-05)
+
+This workstream is separate from the H20 MNIST inference optimization research above. It is exam preparation, not a CUDA kernel implementation task.
+
+- Taskbook: course_exam_2026/TASKBOOK.md.
+- Progress: course_exam_2026/PROGRESS.md.
+- Current deployment: user has installed LM Studio Bionic. Its Runtime screen shows zero installed engines; CUDA llama.cpp Windows v2.86.0 (632.06 MB) is offered. Explore reports Network connection failed / Hugging Face search failed.
+- User confirms Chrome can open Hugging Face and LM Studio; current evidence does not support a claim that Hong Kong IP is region-blocked.
+- User selected Qwen3.5-4B Q4_K_M as the first model to deploy. Exact pinned GGUF: revision e52a809eba94f740f51bdd80a73f189d06ac9347, 2.71GB, SHA256 25082a7dd3776cc3c741c6347d3bd04523f05796607b3fbc32fa3a25dfa1418c.
+- Next: download the pinned GGUF in browser, verify hash, inspect Bionic Local Models → Library, then install CUDA llama.cpp Runtime separately. No model download, import, runtime installation, or inference is yet confirmed.
+- Cross-vendor model comparison remains open after first deployment; Qwen is not preselected as final winner.
