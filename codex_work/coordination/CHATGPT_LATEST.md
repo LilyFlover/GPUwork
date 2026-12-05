@@ -31,7 +31,7 @@
 - Questions: [SAMPLE_10Q_v0.1.md](../course_exam_2026/questions/SAMPLE_10Q_v0.1.md), 10 GENERATED questions, not teacher originals.
 - Private answer key: [SAMPLE_10Q_ANSWER_KEY_v0.1.md](../course_exam_2026/answer_key_private/SAMPLE_10Q_ANSWER_KEY_v0.1.md), exclude from all model contexts and indexes.
 - Evaluation scorecard: [SAMPLE_10Q_SCORECARD_v0.1.md](../course_exam_2026/evaluation/SAMPLE_10Q_SCORECARD_v0.1.md).
-- Answer-key firewall: all `answer_key_private/` and `evaluation/` files are excluded from model corpus.
+- Answer-key firewall: all `answer_key_private/` and `evaluation/` files are excluded from model corpus; `questions/` is also excluded from RAG index by default, with question text sent directly as the test prompt.
 
 ## Model candidates
 
