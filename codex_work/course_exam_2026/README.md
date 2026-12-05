@@ -1,6 +1,6 @@
 # GPU 期末考试离线 AI 与速查知识库（2026 秋）
 
-**状态：初始化完成；第一份知识样板已建立；题库构建和本地模型验收尚未完成。**
+**状态：资料盘点完成初版；访存合并知识样板 v0.1 与教师 Gitee 考试映射 v0.1 已建立；题库和本地模型验收尚未完成。**
 
 本目录是《GPU 架构与编程》期末复习的独立工作流。它不属于 GPUwork 的 MNIST CUDA CNN 性能实验，不改变该项目的代码、模型、数据、实验记录或默认配置。
 
@@ -81,3 +81,9 @@
 - 代码资料导入入口见 [source_repos/README.md](source_repos/README.md)。
 - 基础模型与 RAG 更新规则见 [MODEL_UPDATE_POLICY.md](MODEL_UPDATE_POLICY.md)。
 - 后续可以持续加入资料并更新检索索引，不需要每次重新训练基础模型。
+
+## 教师项目批注与进度
+
+- 教师 Gitee 文档中明确提到期末 4-lane SIMT 手算题；详细来源与考试相关性判断见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
+- 当前执行状态、未完成项和下一步见 [PROGRESS.md](PROGRESS.md)。
+- Gitee 源码注释、提交差异和公开 PR/Issue 评论仍待第二轮审阅。
