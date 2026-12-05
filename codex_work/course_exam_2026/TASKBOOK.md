@@ -215,10 +215,12 @@
 - 教师公开资料与课堂页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.8 §8–18；十份考试知识笔记见 knowledge/README.md。教师 Gitee 代码审查历史记录不属于当前考试交付，不再安排 RTL/FuncSim/CycleSim 追查或修复。
 
 当前优先下一步：
-1. 在 Windows 笔记本安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与 Runtime，先用 4K Context 验证基础推理，再视显存余量测试 8K。
-2. 用一份知识笔记和一份课程 PDF 测试内置文档问答，核对文件名与页码；不稳定时再开发本地页码索引。
-3. 使用已建立的 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测；答案文件始终独立。
-4. 取得缺失教师讲义、教师习题和第15周总复习资料后增量更新，不阻塞本机模型首测。
+1. 用户已下载 LM Studio Bionic 安装包；先安装并启动，在 Settings → Runtime 检查 llama.cpp Runtime。
+2. 在 Settings → Local Models → Explore 搜索并下载 Qwen3.5-4B GGUF Q4_K_M；在新 Session 中明确选择 Local，不选择 Cloud / Remote。
+3. 首轮使用 4K Context；若 Runtime 对 Driver 546.30 报兼容性错误，保存完整报错，不自行升级驱动。
+4. 基础推理通过后，用 Bionic Work Project 测试一份知识笔记和一份课程 PDF 的本地文档工作流；若页码引用不可靠，再评估传统 LM Studio Chat with Documents 或自建页码索引。
+5. 使用已建立的 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测；答案文件始终独立。
+6. 取得缺失教师讲义、教师习题和第15周总复习资料后增量更新，不阻塞本机模型首测。
 
 进度以 [PROGRESS.md](PROGRESS.md) 为准；每次用户发起本项目工作时更新。
 
