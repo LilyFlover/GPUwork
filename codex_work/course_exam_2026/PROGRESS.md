@@ -13,8 +13,8 @@
 |---|---|---|
 | Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
 | Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档与关键 RTL 教学注释首轮已读 |
-| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.3；关键 RTL 注释与 SIMT 课堂页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
-| Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.1；knowledge/simt_branch_reconvergence_4lane.md v0.1；实现一致性仍待核查 |
+| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.4；关键 RTL 注释与 SIMT 课堂页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
+| Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.1；knowledge/simt_branch_reconvergence_4lane.md v0.2；FuncSim/CycleSim 关系已核对，嵌套 SSY/RTL R2 疑点待独立复核 |
 | Phase 3 十道测试题与独立答案 | 未开始 | 等待教师习题/答案；先完成教师来源核查 |
 | Phase 4 LM Studio 本地模型样板 | 未开始 | Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照；尚未本机验证 |
 | Phase 5 断网重启验收 | 未开始 | 需要模型、Embedding、Runtime、语料索引全部本地化后验收 |
@@ -69,3 +69,11 @@
 - dram_ctrl.sv：FR-FCFS、row hit 优先、Bank 状态和总线共享。
 - PROGRAMMING_GUIDE.md：补充教材第 1/3/4 章交叉引用及 exec_mask = tos.mask & guard_mask & lane_valid 公式。
 - 详细记录见 TEACHER_NOTES_EXAM_MAP.md §8–10。
+
+### FuncSim / CycleSim 交叉核对（静态）
+
+- CycleSim 复用 FuncSim 维护架构状态；writeback_tick 通过 func.execute_inst 提交指令功能语义，因此不是独立 SIMT Stack 参考实现。
+- t_diverge.cpp 的 test_nested_divergence 在外层 equal-popcount 分支后先走 taken 奇数路径；偶数路径在 PC 0x40 执行内层 SSY，内层 join PC 0x60 再跳至 0x78。
+- FuncSim OP_SSY 未显式更新下层偶数路径帧的 nextpc；R2 弹出内层帧后，静态追踪显示下层帧可能仍指向 0x40，导致再次执行 SSY。
+- 以上是源码静态疑点，没有运行项目、没有观察到运行时错误；现有嵌套测试在 sync 错误时也可通过，不能作为成功执行证据。
+- 详细证据见 knowledge/simt_branch_reconvergence_4lane.md §8.6–8.7。
