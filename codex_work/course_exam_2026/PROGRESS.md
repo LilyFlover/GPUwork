@@ -155,3 +155,15 @@
 - 9B Q4_K_M GGUF 约 5.8–6.2GB，接近/超过 RTX 3060 Laptop 6GB VRAM；需 CPU/GPU 混合加载，14GB RAM 可能有压力。是否能稳定运行取决于实际 offload、Context、KV cache、运行时与系统占用。
 - Qwen4-35B-A3B 虽每 token 激活约 3.8B 参数，但模型规模约 35B 主参数 + 20.5B PLE 参数，远超本机内存预算；不作为本地候选。
 - 评测要求：同一批 10 题、同一资料、相同 System Prompt / Context / 评分标准，比较正确性、推导、来源页码、幻觉、延迟、生成速度、峰值 RAM/VRAM。若 9B 的实际收益不够抵消资源代价，保留 4B 并优先优化 RAG。
+
+
+## 多厂商模型选型修订（2026-12-05）
+
+用户指出模型不应默认限定为 Qwen。已将候选扩展为三家模型家族：
+- Qwen3.5-4B Q4_K_M：低内存基线候选，约 2.7–2.8GB。
+- Gemma 4 E4B-it Q4_K_M：Google 非 Qwen 挑战者，约 5.2–5.4GB；GGUF 显示 8B 总参数，不是 4B 总参数；内存估算约 7.9GB，需混合加载并观察约14GB系统内存。
+- Phi-4-mini-instruct Q4_K_M：Microsoft 轻量数学/逻辑候选，3.8B，约2.5GB；模型卡列出包括中文在内的24种语言，但训练知识截止2024-06，须验证中文专业表达。
+- Qwen3.5-9B 暂缓，不作为首轮必须候选；先跨厂商比较小模型。
+- OpenWeights Bench 的通用测试给出 Gemma4 E4B-it Overall 95.5 / Coding 89.9，Qwen3.5-4B Overall 90.9 / Coding 82.1；名次区间较宽且不是课程考试，不能据此直接决定赢家。
+- 首轮建议 Qwen3.5-4B 与 Phi-4-mini；若 RAM/VRAM 余量允许，再加入 Gemma4 E4B-it。统一10道题、资料、提示词、4K Context和评分标准。
+- 尚未在用户笔记本下载或实测任何模型。Bionic 网络/Runtime 安装仍是部署前置条件。
