@@ -324,3 +324,13 @@ Detailed review: [GPUwork project pause / readiness review](coordination/outbox/
 - Course closeout check against supplied requirements: root `evaluation.json` exists and matches the required fixed JSON; `REPORT.md` exists. Root `result.png`, `result_final.png`, `runs/final/acceptance.json` and final submission ZIP were not found on current GitHub main. This does not establish absence from the owner's Windows/H20 storage; those locations were not inspected. If the course assignment has already been submitted and accepted externally, closeout may be marked complete based on owner confirmation. Otherwise, final H20 acceptance/image/archive remains the concrete course-delivery task.
 - No `finalize.py` or `pack.py` was run; no CUDA source, model, data, inference config, default v0/batch 512, or historical evidence was changed.
 - Recommended state: temporarily paused; engineering baseline preserved; Pilot complete; performance root cause unresolved; course submission closeout to be confirmed.
+
+## 2026-12-05 — Bionic network path and first Qwen3.5-4B deployment choice
+
+- User selected Qwen3.5-4B Q4_K_M as the first model to deploy, without closing the later cross-vendor comparison.
+- Verified the exact LM Studio Community GGUF artifact at pinned revision e52a809eba94f740f51bdd80a73f189d06ac9347: 2,707,513,696 bytes; SHA256 25082a7dd3776cc3c741c6347d3bd04523f05796607b3fbc32fa3a25dfa1418c.
+- User reports Chrome can open Hugging Face and LM Studio, while Bionic Explore returns Network connection failed. There is no evidence at present of a Hong Kong IP regional block.
+- Hugging Face documentation states model downloads redirect from huggingface.co to separate Xet/CDN hosts; homepage reachability alone does not prove large-file download endpoints are reachable.
+- Next diagnostic: download the pinned model via Chrome, verify SHA256, then inspect Bionic Library. A successful download proves the browser's route to this artifact's CDN is functional; it does not prove Bionic's own model catalog or Runtime endpoints work.
+- Bionic Runtime remains uninstalled (0 engines in screenshot); CUDA llama.cpp Windows v2.86.0 (632.06 MB) is available but has not been downloaded or tested.
+- No model file has yet been confirmed downloaded, imported, or run on the laptop.
