@@ -2,7 +2,7 @@
 
 - Task ID：GPU-EXAM-KB-2026
 - 日期：2026-12-05（Asia/Shanghai）
-- 当前软件：用户已下载 LM Studio Bionic 安装包；是否已安装并启动，待确认。
+- 当前软件：用户已安装并打开 LM Studio Bionic，已提供 Runtime 与 Explore 界面截图。
 - 硬件：AMD Ryzen 7 5800H；NVIDIA GeForce RTX 3060 Laptop GPU，6 GB GDDR6；系统可用内存约 14 GB。
 - 状态：准备完成，等待用户在本机操作；本文件不声称模型已下载或实测。
 
@@ -146,6 +146,8 @@ Bionic 的 Work Project 面向研究、写作和复杂文档工作，可作为�
 
 ## 11. Bionic 网络故障排查（根据 2026-12-05 截图新增）
 
+用户后来确认 Chrome/Edge 可以打开 Hugging Face 与 LM Studio 官网。当前没有证据证明香港出口 IP 被 Bionic 官方封锁；Bionic 文档也未说明香港地区限制。仍不能排除特定 CDN / Xet 下载节点的网络路由问题。
+
 用户截图显示：
 - Runtime：0 installed engines；CUDA llama.cpp (Windows) v2.86.0（632.06 MB）可下载；另有 Vulkan 和 CPU 选项。RTX 3060 首选 CUDA，不需要同时下载 Vulkan/CPU。
 - Explore：显示 Network connection failed、Loading download options，以及 Hugging Face search failed。当前显示的 Qwen3.8 27B 是 Staff Pick，不是本项目目标模型；不要下载 27B。
@@ -168,7 +170,8 @@ Bionic 的 Work Project 面向研究、写作和复杂文档工作，可作为�
 用户截图显示 Bionic Explore 无法连接 Hugging Face，但 Chrome/Edge 可以打开 Hugging Face 和 LM Studio 网站。可以绕过 Bionic 的搜索目录，先通过浏览器下载模型文件：
 
 - 仓库：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
-- 精确文件：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf
+- 精确文件（固定 revision，推荐）：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF/resolve/e52a809eba94f740f51bdd80a73f189d06ac9347/Qwen3.5-4B-Q4_K_M.gguf
+- Revision：e52a809eba94f740f51bdd80a73f189d06ac9347。固定 revision 避免 main 分支后续变化。
 - 文件名：`Qwen3.5-4B-Q4_K_M.gguf`
 - 大小：约 2.71 GB
 - SHA256（Hugging Face 文件页提供）：`25082a7dd3776cc3c741c6347d3bd04523f05796607b3fbc32fa3a25dfa1418c`
@@ -186,3 +189,14 @@ Get-FileHash "E:\AI\Models\Qwen3.5-4B-Q4_K_M.gguf" -Algorithm SHA256
 Bionic 本地模型说明：https://lmstudio.ai/docs/bionic/models/download-local-models
 
 重要：手动下载 GGUF 只解决模型文件获取，不会安装 CUDA llama.cpp Runtime。Bionic 仍需一个兼容 Runtime 才能加载和推理。Runtime 下载仍失败时，单独排查 Bionic 代理继承或官方 Runtime 下载源；不要把“模型文件已下载”记为“模型已运行”。
+
+## 13. 香港出口 / 浏览器与 Bionic 网络路径区分（2026-12-05）
+
+- 用户说明当前网络出口使用香港 IP；Chrome 可以打开 huggingface.co 与 lmstudio.ai。
+- 目前没有官方证据显示 LM Studio Bionic 在香港 IP 下存在地区性封锁；Bionic 文档也未说明香港地区限制。仍不能排除特定 CDN / Xet 下载节点的网络路由问题。
+- 不能从“浏览器能打开 huggingface.co 首页”推出模型文件下载一定可用。Hugging Face 官方说明，模型文件下载会从 huggingface.co 重定向到独立的 Xet / CDN 域名；只允许 huggingface.co 不足以保证文件下载成功。
+- 官方下载端点参考（HTTPS/443）：huggingface.co、cas-server.xethub.hf.co、cas-server.xethub-eu.hf.co、transfer.xethub.hf.co、transfer.xethub-eu.hf.co、us.aws.cdn.hf.co、us.gcp.cdn.hf.co、cdn-lfs-us-1.hf.co、cdn-lfs-eu-1.hf.co。具体列表可能更新，必要时以 Hugging Face 最新文档为准。
+- 当前区分实验：先让用户用 Chrome 下载固定 revision 的 Qwen3.5-4B GGUF。若下载成功，说明浏览器路径到该文件存储/CDN可用，Bionic Explore 失败更偏向 Bionic 应用自己的代理/请求/目录加载路径；若下载卡住或失败，检查浏览器下载错误与最终重定向域名，再判断是否为 Xet/CDN 路由问题。
+- 这一步只下载模型文件，不等于 Bionic 已识别模型，也不等于 CUDA Runtime 已安装。下载后校验 SHA256；再查看 Bionic Settings → Local Models → Library 是否索引。官方 Bionic 文档没有明确描述手动导入任意外部 GGUF 的步骤，不能保证下载后会自动出现。
+- 目前尚未确认用户已经开始或完成下载，Runtime 也未安装、模型尚未推理。
+- 参考：Bionic 下载说明 https://lmstudio.ai/docs/bionic/models/download-local-models；Hugging Face 下载代理/CDN说明 https://huggingface.co/docs/hub/en/models-downloading
