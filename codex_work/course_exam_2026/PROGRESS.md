@@ -13,8 +13,8 @@
 |---|---|---|
 | Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
 | Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档与关键 RTL 教学注释首轮已读 |
-| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.4；关键 RTL 注释与 SIMT 课堂页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
-| Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.1；knowledge/simt_branch_reconvergence_4lane.md v0.2；FuncSim/CycleSim 关系已核对，嵌套 SSY/RTL R2 疑点待独立复核 |
+| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.5；关键 RTL 注释与 SIMT 课堂页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
+| Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.2；shared_memory_bank_conflict.md v0.1；simt_branch_reconvergence_4lane.md v0.2；FuncSim/CycleSim 关系已核对，嵌套 SSY/RTL R2 疑点待独立复核 |
 | Phase 3 十道测试题与独立答案 | 未开始 | 等待教师习题/答案；先完成教师来源核查 |
 | Phase 4 LM Studio 本地模型样板 | 未开始 | Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照；尚未本机验证 |
 | Phase 5 断网重启验收 | 未开始 | 需要模型、Embedding、Runtime、语料索引全部本地化后验收 |
@@ -77,3 +77,12 @@
 - FuncSim OP_SSY 未显式更新下层偶数路径帧的 nextpc；R2 弹出内层帧后，静态追踪显示下层帧可能仍指向 0x40，导致再次执行 SSY。
 - 以上是源码静态疑点，没有运行项目、没有观察到运行时错误；现有嵌套测试在 sync 错误时也可通过，不能作为成功执行证据。
 - 详细证据见 knowledge/simt_branch_reconvergence_4lane.md §8.6–8.7。
+
+### Coalescing 与 Shared Bank Conflict（2026-12-05）
+
+- 周05.pdf pp.32–40 已定位 Global Memory Coalescing 的 Burst Section、coalesced/uncoalesced、Lane 索引和矩阵乘法访问例子。
+- 03周.pdf pp.96–98 已定位 Shared Memory Bank 课堂讲解；pp.53–55 是 Register File Bank/Operand Collector，单独分类。
+- NutShellGPU 04 册 §2/§3 给出 32-bank/32-bit bank 映射、32B sector/128B line 访问规范化。
+- 记录两处来源差异：03周 p.97 的同址 bank conflict 文字与 Gitee 04 册/NVIDIA broadcast 规则不一致；HW1 §4.7 “按 co 维度相邻”与 §4.4 参考 NCHW/OIHW Kernel 的 ox-fastest 映射不完全一致。
+- 新建/更新知识笔记：memory_coalescing.md v0.2、shared_memory_bank_conflict.md v0.1。
+- 尚无直接证据表明 Coalescing 或 Shared Bank Conflict 被教师单独标为期末必考；当前优先级为基于课堂覆盖和大纲的高相关性推断。
