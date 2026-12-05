@@ -1,14 +1,15 @@
 # Latest ChatGPT message
 
-- Message: [Independent review — teacher Gitee annotations and final-exam mapping](outbox/20261205-gitee-teacher-annotations-exam-map-review.md).
+- Message: [Teacher Gitee source-comment review — selected NutShellGPU RTL](outbox/20261205-gitee-rtl-teaching-comments-review.md).
 - Date: 2026-12-05 (Asia/Shanghai).
-- Request ID: GPU-EXAM-KB-TEACHER-NOTES-001.
+- Request ID: GPU-EXAM-KB-TEACHER-RTL-002.
 - Taskbook: [GPU 期末考试离线 AI 与速查知识库](../course_exam_2026/TASKBOOK.md).
 - Progress: [PROGRESS.md](../course_exam_2026/PROGRESS.md).
-- Teacher-source map: [TEACHER_NOTES_EXAM_MAP.md](../course_exam_2026/TEACHER_NOTES_EXAM_MAP.md).
+- Teacher-source map: [TEACHER_NOTES_EXAM_MAP.md](../course_exam_2026/TEACHER_NOTES_EXAM_MAP.md), now v0.2.
+- Progress: [PROGRESS.md](../course_exam_2026/PROGRESS.md).
 - Strongest direct exam clue: NutShellGPUbackend GuidanceHW2Basic.md §4.1 explicitly says the 4-lane SIMT width is structurally the same as the final-exam 4-lane hand-calculation question.
 - Matching study source: NutShellGPU 03_NSM_SIMT核心微结构.md §4.7, a 4-lane nested-branch/SIMT Stack example. It is a simulator test example, not confirmed as the exact exam question.
-- Status: first pass of teacher documentation review and syllabus mapping complete; RTL source comments, complete commit diffs and public PR/Issue discussions remain pending.
+- Status: teacher documentation and selected key RTL teaching comments reviewed; remaining RTL, FuncSim/CycleSim cross-check, complete commit diffs and public PR/Issue discussions remain pending.
 - Scope: documentation/study notes only. No local Windows access, no repository builds, no software installs, no H20 access, no HW2 rerun and no MNIST CUDA baseline changes.
 
 ## Previous Gitee source registration (preserved)
