@@ -82,3 +82,12 @@
 - 原始资料和人工知识笔记可持续修改；RAG 向量索引可增量更新或重建。
 - 新增资料不要求重新训练基础 LLM。模型更新策略见 [MODEL_UPDATE_POLICY.md](MODEL_UPDATE_POLICY.md)。
 - 课程答案继续与模型语料分离。
+
+## 七、教师 Gitee 项目文档与批注
+
+- NutShellGPU：[README](https://gitee.com/gpuap/nutshellgpu/blob/master/README.md)、[GuidanceHW1Basic.md](https://gitee.com/gpuap/nutshellgpu/blob/master/GuidanceHW1Basic.md)、架构规格 00–10。
+- NutShellGPUbackend：[README](https://gitee.com/gpuap/NutShellGPUbackend/blob/main/README.md)、[GuidanceHW2Basic.md](https://gitee.com/gpuap/NutShellGPUbackend/blob/main/GuidanceHW2Basic.md)、[实验指南.md](https://gitee.com/gpuap/NutShellGPUbackend/blob/main/实验指南.md)、[OpenROAD模块加速方法学.md](https://gitee.com/gpuap/NutShellGPUbackend/blob/main/OpenROAD模块加速方法学.md)。
+- 直接考试提示：HW2 指引 §4.1 明确提到期末 4-lane 手算题。
+- 文档首轮摘录和考试相关性分级见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
+- 尚未逐项审阅源码注释、全部提交差异和公开 PR/Issue 评论；状态见 [PROGRESS.md](PROGRESS.md)。
+- GPU加速实施手册.md 的文档头标记为教师/助教内部资料，暂不导入学生考试语料。
