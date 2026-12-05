@@ -1,7 +1,7 @@
 # 教师项目批注与考试相关内容映射（v0.8）
 
 - 检索日期：2026-12-05（Asia/Shanghai）
-- 状态：教师文档与关键 RTL 教学注释首轮审阅完成；已定位 SIMT 课堂 PPT 页码并建立 4-lane 专题笔记；已静态检查 FuncSim 与 CycleSim 语义调用关系，嵌套 SSY/RTL R2 疑点仍待独立核查；已补充 GPU 总体架构/NoC/L2/DRAM 与 CUDA 索引/同步/Tile 课堂页码映射。
+- 状态：教师文档与关键 RTL 教学注释首轮审阅完成；已定位 SIMT 课堂 PPT 页码并建立 4-lane 专题笔记；已静态检查 FuncSim 与 CycleSim 语义调用关系，嵌套 SSY/RTL R2 疑点仍待独立核查；已补充 GPU 总体架构/NoC/L2/DRAM、CUDA 索引/同步/Tile，以及 OpenCL/OpenACC/OpenMP/MPI/Multi-GPU 课堂页码映射。
 - 目的：把教师项目中的强调、提醒、限制、架构规格与课程大纲连接起来；不把所有工程参数都误当成考试重点。
 - 分类规则：
   - **教师明确考试提示**：原文直接提到期末考试。
