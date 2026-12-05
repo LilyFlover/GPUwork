@@ -10,15 +10,15 @@
 - [Warp Scheduler / Scoreboard / Operand Collector](warp_scheduler_scoreboard_operand_collector.md) v0.1：03周.pdf pp.39–55、9-10周.pdf 相关章节；NutShellGPU 03 册 §§5–8。
 - [GPU 总体架构、NoC、L2 与 DRAM](gpu_overview_noc_l2_dram.md) v0.1：02周-2026秋.pdf pp.5–6、03周.pdf pp.8–9/34–37/94–103、周05.pdf pp.24–30；NutShellGPU 00/04 册。
 - [CUDA 线程索引、同步与 Tiled Parallel Patterns](cuda_indexing_sync_tiled_patterns.md) v0.1：04周.pdf pp.24–28/48–52/82–86/107/114–133、周05.pdf pp.4–14/44–64/68–73/79–88；NutShellGPU 01/04 册。
+- [OpenCL / OpenACC / OpenMP / MPI / Multi-GPU](parallel_programming_models_opencl_openacc_openmp_mpi.md) v0.1：周07.pdf pp.4–147。
 
 ## 后续建议条目
 
-1. OpenCL、OpenACC、OpenMP、MPI 等并行编程模型对比。
-2. CUDA 编程第 5 课（当前缺失讲义，取得后再整理）。
-3. Triton、TileLang、cuTile 的 Tile 编程抽象。
-4. CANN / Ascend C 编程模型。
-5. GEMM、Softmax、Attention 与 IO-aware Tiling。
-6. GPU 大模型训练/推理性能模型与总复习题型。
+1. CUDA 编程第 5 课（当前缺失讲义，取得后再整理）。
+2. Triton、TileLang、cuTile 的 Tile 编程抽象。
+3. CANN / Ascend C 编程模型。
+4. GEMM、Softmax、Attention 与 IO-aware Tiling。
+5. GPU 大模型训练/推理性能模型与总复习题型。
 
 ## 条目规范
 
