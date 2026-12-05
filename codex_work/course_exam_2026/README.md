@@ -36,7 +36,7 @@
 
 - 笔记本：AMD Ryzen 7 5800H，约 14 GB 内存。
 - 不依赖 NVIDIA H20。
-- 首选试验：LM Studio + Qwen3.5-4B 4-bit。
+- 首选试验：LM Studio Bionic Local + Qwen3.5-4B 4-bit；传统 LM Studio 可作为需要更细粒度参数或 Chat with Documents 时的备选。
 - 备选对照：Qwen3-4B 文本版。
 - 不做微调或训练；先验证模型加载、资料检索、回答引用和断网运行。
 - 模型与量化版本、实际内存占用和速度均尚未在笔记本上验证。
@@ -72,7 +72,7 @@
 
 ## 下一步
 
-按 [TASKBOOK.md](TASKBOOK.md) 推进。当前第一步是在 Windows 笔记本安装 LM Studio、下载 Qwen3.5-4B Q4_K_M 并验证基础推理；随后测试文档 RAG 和三轮 10 题评测。教师 RTL/模拟器代码审查已停止，不属于当前考试交付目标。
+按 [TASKBOOK.md](TASKBOOK.md) 推进。当前第一步是启动已下载的 LM Studio Bionic，在 Local Models → Explore 下载 Qwen3.5-4B Q4_K_M，并验证基础推理；随后测试文档 RAG 和三轮 10 题评测。教师 RTL/模拟器代码审查已停止，不属于当前考试交付目标。
 
 ## 教师 Gitee 项目与后续扩展
 
@@ -118,3 +118,6 @@
 - Ctrl+F PDF 速查册：待知识笔记和题库稳定后生成；原始课程 PDF 保留为独立原文兜底。
 
 - 本地考试助手 System Prompt：[LOCAL_EXAM_ASSISTANT_PROMPT_v0.1.md](LOCAL_EXAM_ASSISTANT_PROMPT_v0.1.md)，要求资料优先、页码引用、区分课堂内容与外部补充。
+
+
+用户已选择 LM Studio Bionic。它是独立于传统 LM Studio 的 Windows 应用，支持本地模型；本项目考试时只使用 Local 模式，不使用 Cloud/Remote。详见 [Bionic 部署指南](LOCAL_MODEL_QUICKSTART.md)。
