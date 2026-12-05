@@ -49,7 +49,7 @@ Knowledge index updated: knowledge/README.md.
 - NutShellGPU 01 册 §7 distinguishes BAR.SYNC (rendezvous), MEMBAR (memory ordering only; does not wait for other threads) and ATOM (indivisible operation).
 - Tiled MatMul uses two barriers per tile iteration: after cooperative load and after consumption before overwriting shared tile.
 - For arbitrary sizes, M-tile load, N-tile load and output-valid predicates are separate. Invalid input tile elements are zero-filled in the course example; threads with invalid outputs may still need to load shared data.
-- 04周.pdf p.131 text extraction appears to place __syncthreads() near/inside an output-valid if; indentation/scope cannot be confirmed from extracted text alone. The note flags this as unresolved and follows p.107's unconditional Block-barrier rule.
+- 04周.pdf p.131 text extraction shows the closing brace of the output-valid if before __syncthreads(); the barrier therefore appears outside that guard and inside the tile loop, consistent with p.107's unconditional Block-barrier rule. No conditional-barrier issue is evidenced by the extracted order.
 - 周05.pdf p.48 lists ghost-element policies such as zero or boundary replication; p.49–50 uses zero for 1D convolution.
 - Tiled 1D convolution input tile width is O_TILE_WIDTH+MASK_WIDTH-1; the note records the course data-reuse estimate and its caveat that edge ghost elements are ignored.
 
@@ -82,3 +82,8 @@ Knowledge index updated: knowledge/README.md.
 ## Execution boundary
 
 This work reopened Project PDFs and public Gitee architecture specifications and updated only study notes/private GPUwork documentation. No teacher repository was cloned/built/tested, no source code or original course PDF was modified, no software was installed, no H20 access was used, and no local Windows files were assumed accessible to Codex.
+
+
+## Addendum — p.131 barrier source recheck
+
+A follow-up read of the exact extracted page text confirms the closing brace for the output-valid if appears before __syncthreads(). The barrier is therefore outside the output-valid conditional in the extracted code order. The earlier concern was overcautious and has been removed from the knowledge note, teacher map, syllabus map, materials inventory, progress and taskbook. No p.131 barrier discrepancy is currently recorded.
