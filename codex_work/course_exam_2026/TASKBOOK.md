@@ -21,7 +21,7 @@
 
 ### 硬件与软件
 
-- 笔记本：Ryzen 7 5800H，约 14 GB 内存。
+- 笔记本：Ryzen 7 5800H，约 14 GB 系统内存；此前硬件记录为 NVIDIA RTX 3060 Laptop GPU、6 GB GDDR6。当前驱动与实际可用显存待本机用 nvidia-smi 复核。
 - 不依赖 H20。
 - 首选：LM Studio + Qwen3.5-4B 4-bit。
 - 对照/备选：Qwen3-4B 文本版。
