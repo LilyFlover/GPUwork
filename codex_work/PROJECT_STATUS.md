@@ -194,3 +194,10 @@ This workstream is separate from the H20 MNIST inference optimization research a
 - User selected Qwen3.5-4B Q4_K_M as the first model to deploy. Exact pinned GGUF: revision e52a809eba94f740f51bdd80a73f189d06ac9347, 2.71GB, SHA256 25082a7dd3776cc3c741c6347d3bd04523f05796607b3fbc32fa3a25dfa1418c.
 - Next: download the pinned GGUF in browser, verify hash, inspect Bionic Local Models → Library, then install CUDA llama.cpp Runtime separately. No model download, import, runtime installation, or inference is yet confirmed.
 - Cross-vendor model comparison remains open after first deployment; Qwen is not preselected as final winner.
+
+### Offline GPU exam preparation — public resource search update (2026-12-05)
+
+- First public search found no verifiable complete historical UCAS GPU Architecture & Programming final exam paper or official answer key.
+- Confirmed direct teacher exam hint: NutShellGPUbackend GuidanceHW2Basic.md §4.1 explicitly links RTL_NUM_LANES=4 with a final-exam 4-lane hand calculation; this confirms the topic, not the full original question.
+- Located 2025-fall student project GPU-Tutor with 8,140 processed Q&A records and self-built evaluation sets; these are STUDENT_PROJECT candidates, not teacher originals. 695 Doubao-generated Q&A entries are duplicated in a chapter-wise partition and aggregate file.
+- Detailed review: [PUBLIC_EXAM_RESOURCE_REVIEW.md](course_exam_2026/PUBLIC_EXAM_RESOURCE_REVIEW.md). Current progress: [PROGRESS.md](course_exam_2026/PROGRESS.md).
