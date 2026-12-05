@@ -24,8 +24,8 @@
   - 03周.pdf p.97 same-address Shared Bank wording conflicts with NutShellGPU 04册 §2.2 and broadcast semantics.
   - HW1 §4.7 “co dimension adjacent” wording does not directly match the §4.4/tiny_lenet ox-fastest reference mapping.
   - 03周.pdf p.53 depicts 4 Collector Units; current NutShellGPU spec/RTL uses 8.
-  - 04周.pdf p.131 barrier scope/indentation cannot be confirmed from extracted text; p.107 and NutShellGPU 01册 §7.1 require unconditional CTA barrier arrival.
 - Open SIMT code-review items: RTL op_advance does not visibly implement spec R2; nested SSY lower-frame nextpc restoration remains a static concern; CycleSim reuses FuncSim.execute_inst; t_diverge.cpp nested test does not require successful completion to pass.
+- 04周.pdf p.131 recheck: extracted text shows the output-valid if closes before __syncthreads(), so the barrier is outside that condition; no discrepancy found.
 - Status: six knowledge notes and teacher/lecture mappings created; no teacher code run or modified.
 - Next: map OpenCL/OpenACC/OpenMP/MPI from available materials; continue independent static review of SIMT nested SSY/R2; preserve unresolved source discrepancies.
 
