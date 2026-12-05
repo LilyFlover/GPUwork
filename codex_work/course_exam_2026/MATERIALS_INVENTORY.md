@@ -155,4 +155,4 @@
 - 周05.pdf pp.79–88：Stencil Tiling 数据复用估算。
 - NutShellGPU 01 册 §§1–3、7：线程线性化、通信同步、BAR.SYNC、MEMBAR、Atomic。
 - 对应知识笔记：knowledge/cuda_indexing_sync_tiled_patterns.md v0.1。
-- 04周.pdf p.131 的 barrier 代码缩进仅凭文本提取无法确认，已标为来源疑点；按 p.107 和 01 册全 CTA barrier 规则作答。
+- 04周.pdf p.131 的文本提取显示关闭输出有效性 if 的右花括号先于 __syncthreads()，屏障位于输出条件之外；与 p.107 和 01 册全 CTA barrier 规则一致。
