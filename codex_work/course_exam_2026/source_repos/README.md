@@ -28,3 +28,7 @@
 ## 运行依赖
 
 这里只做知识整理和检索，不需要安装 NutShellGPU 或 EDA 运行依赖。若要运行项目，先按 REPOSITORY_REGISTER.md 和各仓库当前 README 检查版本与环境；不要在考试知识库任务中擅自重跑课程大作业。
+
+## Teacher annotations and exam relevance
+
+Use [TEACHER_NOTES_EXAM_MAP.md](../TEACHER_NOTES_EXAM_MAP.md) for the extracted teacher emphasis, direct 4-lane final-exam clue, syllabus mapping, model-specific caveats, and exclusion of material marked teacher/TA internal. The current review is a first documentation pass; source comments and public review discussions remain to be inspected.
