@@ -5,7 +5,7 @@
 - Owner：用户
 - Orchestrator / 资料研究：ChatGPT
 - Engineering / 可复现工具：Codex（仅在用户要求后执行）
-- 状态：资料盘点与范围初始化完成；已建立 7 份知识笔记（Memory Coalescing v0.2、Shared Bank v0.1、4-lane SIMT v0.2、Scheduler/Scoreboard/Collector v0.1、GPU Overview/NoC/L2/DRAM v0.1、CUDA Indexing/Sync/Tile v0.1、OpenCL/OpenACC/OpenMP/MPI/Multi-GPU v0.1）；教师文档/关键 RTL/课堂页码映射 v0.8 首轮完成；嵌套 SSY/RTL R2 独立复核、教师习题整理、题库和本地模型尚未完成
+- 状态：资料盘点与范围初始化完成；已建立 10 份知识笔记（原 7 份 + Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention 3 份）；已建立 GENERATED 10 题样板、独立评分答案和三轮评测表；教师原题/标准答案仍缺；LM Studio 尚未在笔记本安装与实测
 
 ## 1. 目标
 
@@ -49,6 +49,7 @@
 ### Out of Scope（本阶段）
 
 - 训练或微调模型。
+- 教师 RTL/模拟器实现正确性审查、修复教师 GPU 代码或调试工程项目；这些不是期末复习交付物。
 - 依赖 H20、学校服务器或云端推理。
 - 开发完整 GUI、复杂 Agent 或联网功能。
 - 把教师未提供的题目/答案伪装成官方资料。
@@ -92,7 +93,7 @@
 
 ### Phase 2 — 知识库与速查资料
 
-状态：**进行中**（已建立 7 份知识笔记：knowledge/memory_coalescing.md v0.2；shared_memory_bank_conflict.md v0.1；simt_branch_reconvergence_4lane.md v0.2；warp_scheduler_scoreboard_operand_collector.md v0.1；gpu_overview_noc_l2_dram.md v0.1；cuda_indexing_sync_tiled_patterns.md v0.1；parallel_programming_models_opencl_openacc_openmp_mpi.md v0.1）。
+状态：**进行中**（已建立 10 份知识笔记：原有 7 份 + knowledge/triton_tilelang_cutile.md v0.1、cann_ascend_c.md v0.1、llm_gpu_programming_flashattention.md v0.1）。
 
 - 按课程知识域整理短笔记，不照搬讲义。
 - 关键概念包括定义、机制、适用条件、公式/伪代码、典型误区。
@@ -103,22 +104,22 @@
 
 ### Phase 3 — 10 道测试题与独立答案
 
-状态：等待教师习题/答案；可在用户确认后先做自拟题。
+状态：**GENERATED 样板已建立，教师原题待补充**。
 
-- 优先从教师习题中选择 10 道有标准答案的题。
-- 教师答案只进入 answer_key_private/，不喂给模型。
-- 若缺少教师答案，可自拟题并独立推导参考答案，标注 GENERATED/非官方。
+- 优先从教师习题中选择 10 道有标准答案的题（当前尚未取得独立教师习题集）。
+- 已先建立 10 道跨知识域 GENERATED 样板题，题干位于 questions/，答案独立保存在 answer_key_private/，不喂给模型。
+- 教师答案只进入 answer_key_private/，不喂给模型；后续取得教师原题后替换/扩展 GENERATED 题并保留来源标签。
 - 题目覆盖多个大纲知识域，不把 10 道题全部集中在访存合并。
 - 对计算题保留题目条件、单位、推导过程和判分点。
 
-验收：模型只能看到题干及学习资料；评分程序/人工对照使用独立答案文件。
+验收：题集和独立答案已建立；三种模型测试尚未执行。模型只能看到题干及学习资料；人工评分使用独立答案文件。
 
 ### Phase 4 — 本地 AI 小样板
 
-状态：未开始。
+状态：**部署前准备完成，等待本机安装与实测**。
 
 - 在 Windows 笔记本上使用 LM Studio。
-- 先测试 Qwen3.5-4B 4-bit；内存或速度不理想时对照 Qwen3-4B。
+- 首测候选已确认：Qwen3.5-4B Q4_K_M（约2.71 GB）；对照候选：Qwen3-4B-Instruct-2507 Q4_K_M（约2.5 GB）。尚未下载或实测。
 - 先用简单本地文档检索，不训练模型、不开发完整界面。
 - 回答必须能指出知识来源或文件页码；检索不到时应明确说不知道。
 - 记录模型版本、量化、上下文长度、内存峰值、首 token/总延迟和回答质量。
@@ -161,10 +162,13 @@
 
 ## 8. 当前下一步
 
-1. 用户有缺失讲义或习题时，直接补充上传；不必等待全部资料齐全。
-2. ChatGPT 已建立七份知识笔记并完成 GPU 总体架构/NoC/L2/DRAM、CUDA 索引/同步/Tile、OpenCL/OpenACC/OpenMP/MPI/Multi-GPU 的首轮课堂页码映射；下一步集中独立复核 SIMT 实现问题、澄清来源差异并制作 10 题样板。
-3. 在确认题目来源后再冻结 10 题样板；教师答案与模型语料始终分开。
-4. 再进行 LM Studio 模型对照和断网重启验收。
+1. **本机部署：**用户在 Windows 笔记本安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与所需 Runtime；首轮 Context 设为 8K，不直接使用模型卡最大上下文。
+2. **基础推理验收：**先验证中文解释、数学计算和 CUDA 代码阅读，记录 RAM、加载时间、首 Token 与生成速度；不稳定时再试 Qwen3-4B-Instruct-2507。
+3. **文档检索验收：**用一份知识笔记和一份课程 PDF 测试 LM Studio 内置 Chat with Documents；重点核对文件名、页码与答案依据。若页码不可靠，再开发本地全文索引/RAG，不提前过度开发。
+4. **三轮 10 题评测：**Bare、Manual-page、Auto-RAG 使用同一题干和相同模型参数，按 evaluation/SAMPLE_10Q_SCORECARD_v0.1.md 记录。
+5. **持续补资料：**取得 CUDA 第五课、CANN/大模型教师讲义、第15周总复习和教师习题后增量整理；当前缺口不阻塞首轮模型测试。
+
+教师 RTL/模拟器代码审查仅作为历史资料留档，不再列为当前工作；考试复习不修复教师工程代码。
 
 本任务书是当前执行范围的事实来源。聊天中的新要求若改变范围，更新任务书并通过 GitHub latest 指针交接。
 
@@ -216,3 +220,18 @@
 4. 依据现有教师原题先制作 10 题样板；未取得教师原题时使用 GENERATED 标识，答案独立保存。
 
 进度以 [PROGRESS.md](PROGRESS.md) 为准；每次用户发起本项目工作时更新。
+
+## 12. GENERATED 样板题与独立评分答案
+
+- 题目：[questions/SAMPLE_10Q_v0.1.md](questions/SAMPLE_10Q_v0.1.md)，10题、10个知识域、全部标记 GENERATED。
+- 独立答案：[answer_key_private/SAMPLE_10Q_ANSWER_KEY_v0.1.md](answer_key_private/SAMPLE_10Q_ANSWER_KEY_v0.1.md)，只用于人工评分，不得进入模型语料。
+- 评测表：[evaluation/SAMPLE_10Q_SCORECARD_v0.1.md](evaluation/SAMPLE_10Q_SCORECARD_v0.1.md)，规定 Bare / Manual-page / Auto-RAG 三轮对照。
+- 语料防火墙：[MODEL_CORPUS_POLICY.md](MODEL_CORPUS_POLICY.md)，明确排除 answer_key_private/ 与 evaluation/。
+
+## 13. 本地模型候选与启动顺序
+
+- 首测：LM Studio + Qwen3.5-4B Q4_K_M（LM Studio Community GGUF，约 2.71 GB）。
+- 对照：Qwen3-4B-Instruct-2507 Q4_K_M（约 2.5 GB）。
+- 模型文件大小不等于运行时内存；先从 8K Context 开始，实测 RAM/延迟。
+- 模型搜索/下载与 Runtime 下载需要网络；下载完成后 LM Studio 的本地聊天、文档问答和 localhost server 可离线使用。
+- 具体步骤见 [LOCAL_MODEL_QUICKSTART.md](LOCAL_MODEL_QUICKSTART.md)。
