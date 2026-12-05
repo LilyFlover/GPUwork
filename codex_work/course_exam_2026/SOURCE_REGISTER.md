@@ -153,3 +153,10 @@
 - 不要将 backend 内嵌副本与主仓库重复灌入检索索引。
 - 不建议把 OpenROAD/Yosys/Magic/Netgen/ORFS 全量源码和 Sky130 PDK 全量资产纳入考试知识库；优先索引教师文档、规格书、少量关键 RTL 和 flow 脚本。
 - 资料导入时记录 branch、commit、文件相对路径和 SHA256。具体目录与安装矩阵见 [REPOSITORY_REGISTER.md](REPOSITORY_REGISTER.md)。
+
+## 九、教师 Gitee 文档中的考试提示
+
+- NutShellGPUbackend / GuidanceHW2Basic.md §4.1 明确将 4-lane SIMT 宽度与期末 4-lane 手算题联系起来。
+- NutShellGPU / NutShellGPU_spec/03_NSM_SIMT核心微结构.md §4.7 的 4-lane 嵌套分支/SIMT Stack 例子是对应的高价值学习来源。
+- NutShellGPU / 01 编程模型与 ABI、03 SIMT 核、04 存储系统规格分别补充线程层次/同步、Warp 调度与 Scoreboard、Coalescing 与 Shared Bank Conflict。
+- 教师批注、考试相关性分级和教学模型数值的适用边界见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
