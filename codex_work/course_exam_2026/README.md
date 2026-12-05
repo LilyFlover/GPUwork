@@ -73,3 +73,11 @@
 ## 下一步
 
 按 [TASKBOOK.md](TASKBOOK.md) 推进。当前最有帮助的补充材料是：缺失课程讲义、教师习题、标准答案和第 15 周总复习资料。
+
+## 教师 Gitee 项目与后续扩展
+
+- 两个教师仓库： [NutShellGPU](https://gitee.com/gpuap/nutshellgpu) 和 [NutShellGPUbackend](https://gitee.com/gpuap/NutShellGPUbackend)。
+- 仓库用途、依赖和建议导入范围见 [REPOSITORY_REGISTER.md](REPOSITORY_REGISTER.md)。
+- 代码资料导入入口见 [source_repos/README.md](source_repos/README.md)。
+- 基础模型与 RAG 更新规则见 [MODEL_UPDATE_POLICY.md](MODEL_UPDATE_POLICY.md)。
+- 后续可以持续加入资料并更新检索索引，不需要每次重新训练基础模型。
