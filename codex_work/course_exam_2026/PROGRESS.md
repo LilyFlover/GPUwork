@@ -7,21 +7,26 @@
 
 ## 当前总览
 
-**状态：资料整理与知识样板阶段；尚未进入本地模型部署。**
+**状态：10题知识样板与本地模型部署准备已完成；下一步在 Windows 笔记本安装 LM Studio 并开始模型/RAG 实测。**
 
 | 阶段 | 状态 | 当前证据 / 下一步 |
 |---|---|---|
 | Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
 | Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档与关键 RTL 教学注释首轮已读 |
-| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.8；SIMT、Memory、Scheduler、NoC/L2/DRAM、CUDA 索引/同步、OpenCL/OpenACC/OpenMP/MPI/Multi-GPU 页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
-| Phase 2 知识笔记 | 进行中 | 已有 7 份知识笔记：Memory Coalescing v0.2、Shared Bank v0.1、4-lane SIMT v0.2、Scheduler/Scoreboard/Collector v0.1、GPU Overview/NoC/L2/DRAM v0.1、CUDA Indexing/Sync/Tile v0.1、OpenCL/OpenACC/OpenMP/MPI/Multi-GPU v0.1；嵌套 SSY/RTL R2 疑点待独立复核 |
-| Phase 3 十道测试题与独立答案 | 未开始 | 等待教师习题/答案；先完成教师来源核查 |
-| Phase 4 LM Studio 本地模型样板 | 未开始 | Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照；尚未本机验证 |
+| Phase 1A 教师资料与课堂页码映射 | 首轮完成（归档） | TEACHER_NOTES_EXAM_MAP.md v0.8；用于考试知识点定位。教师 RTL/模拟器代码审查不再是当前工作。 |
+| Phase 2 知识笔记 | 进行中 | 已有 10 份知识笔记：原有 7 份 + Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention；缺失教师讲义继续标注为外部补充 |
+| Phase 3 十道测试题与独立答案 | 样板已建立 | 10道 GENERATED 题、独立评分答案、三轮评测表已提交；教师原题/标准答案尚未取得，答案文件已从模型语料排除 |
+| Phase 4 LM Studio 本地模型样板 | 待本机启动 | Qwen3.5-4B Q4_K_M（约2.71GB）首测；Qwen3-4B-Instruct-2507 Q4_K_M（约2.5GB）对照；尚未下载/实测 |
 | Phase 5 断网重启验收 | 未开始 | 需要模型、Embedding、Runtime、语料索引全部本地化后验收 |
 
 ## 本轮完成（2026-12-05）
 
-- 新建 OpenCL/OpenACC/OpenMP/MPI/Multi-GPU 知识笔记 v0.1：对应周07.pdf pp.4–147，覆盖 Work-item/Group、Gang/Worker、OpenMP shared-memory、MPI Rank/Send/Recv/Barrier、Multi-GPU Peer Access/Cooperative Groups 和 MPI+CUDA Halo Exchange。
+- 纠正项目方向：当前工作聚焦期末复习、题库和本地模型；停止继续追查教师 RTL/FuncSim/CycleSim 实现问题。SIMT 笔记 v0.3 已移除代码审查内容，只保留考试概念与手算规则。
+- 新建 Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention 三份知识笔记 v0.1；周08.pdf pp.12–21、23–33、44–51、104–116 已映射；CANN 与第13–14周缺失部分以官方文档/论文补充并标注非教师讲义。
+- 建立 questions/SAMPLE_10Q_v0.1.md：10道跨知识域 GENERATED 练习题，不冒充教师原题。
+- 建立 answer_key_private/SAMPLE_10Q_ANSWER_KEY_v0.1.md、evaluation/SAMPLE_10Q_SCORECARD_v0.1.md 和 MODEL_CORPUS_POLICY.md；答案与评测文件明确排除模型语料。
+- 在线核对模型目录：Qwen3.5-4B Q4_K_M 约2.71GB；Qwen3-4B-Instruct-2507 Q4_K_M 约2.5GB。LM Studio 与本地 RAG 的离线能力已查阅官方说明；尚未在用户笔记本下载或运行。
+- 新建 GPU 总体架构/NoC/L2/DRAM 知识笔记 v0.1：对应周07.pdf pp.4–147，覆盖 Work-item/Group、Gang/Worker、OpenMP shared-memory、MPI Rank/Send/Recv/Barrier、Multi-GPU Peer Access/Cooperative Groups 和 MPI+CUDA Halo Exchange。
 - 教师映射文档升级到 TEACHER_NOTES_EXAM_MAP.md v0.8，新增 §18；同步更新 SYLLABUS_MATRIX、MATERIALS_INVENTORY、knowledge/README。
 - 新建 GPU 总体架构/NoC/L2/DRAM 知识笔记 v0.1：对应 02周大纲、03周总体架构/缓存页、周05 DRAM 页及 NutShellGPU 00/04 册；明确区分课堂概览与 Gitee 规格细节。
 - 新建 CUDA 索引/同步/Tiled Patterns 知识笔记 v0.1：对应 04周 Grid/Block/Thread、Row-major、Shared/Barrier、Tiled MatMul、任意尺寸边界处理，以及周05 Warp 线性化、Stencil/Convolution、Pitch 和数据复用。
@@ -42,11 +47,11 @@
 
 ## 当前下一步（建议执行顺序）
 
-1. **SIMT 独立复核**：继续检查嵌套 SSY/RTL R2 静态疑点，设计严格测试断言；未经授权不运行、不修改教师代码。
-2. **澄清两处来源差异**：03周 p.97 同址 Shared Bank 文字、HW1 §4.7 co 维度建议与参考 Kernel 映射。
-3. **补齐缺失材料**：CUDA 编程第 5 课、教师习题/标准答案、第 15 周总复习，以及课程范围内需要的 CANN/大模型 GPU 编程资料。
-4. **制作 10 题样板**：教师题优先，答案独立保存；未取得教师原题时使用 GENERATED 标识。
-5. **最后进行 LM Studio 本地模型对照和断网验收**：Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照。
+1. 用户在 Windows 笔记本安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与 Runtime，先以 8K Context 验证基础对话。
+2. 用一份知识笔记和一份课程 PDF 测试内置文档问答，核对文件名、页码与检索质量；页码不稳定时再开发自有本地索引。
+3. 使用 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测；答案文件不进入模型语料。
+4. 如首测资源或效果不理想，再下载 Qwen3-4B-Instruct-2507 Q4_K_M 做对照。
+5. 继续收集 CUDA 第五课、CANN/大模型教师讲义、第15周总复习和教师习题；不阻塞首轮部署。
 
 
 
@@ -129,3 +134,12 @@
 - 周07.pdf pp.103–130、147：MPI Process/Rank/Communicator、Send/Recv/Barrier、Vector Addition、Collectives、Stencil decomposition。
 - 周07.pdf pp.131–146：MPI+CUDA Host staging、Halo exchange、MPI_Sendrecv 与 CUDA Streams。
 - 新建 knowledge/parallel_programming_models_opencl_openacc_openmp_mpi.md v0.1；明确区分 OpenMP 单机线程模型、MPI 分布式进程模型、OpenMP 管理 Multi-GPU 与 MPI+CUDA。
+
+
+### 本轮题库与模型准备（2026-12-05）
+
+- 新增知识笔记：Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention，知识笔记总数 10。
+- 题库样板：10题，覆盖 GPU 架构、4-lane SIMT、Scheduler/Scoreboard、Coalescing、Shared Bank、CUDA Tiling/Sync、OpenCL/OpenACC/OpenMP/MPI、Triton、Tile/CANN、FlashAttention。
+- 题目均标记 GENERATED；没有把自拟题写成教师原题。
+- 独立答案和评测表已建立，语料 allowlist 明确排除 answer_key_private/ 与 evaluation/。
+- 模型候选已在线核对，但没有本地运行证据；下一步需要用户 Windows 本机安装 LM Studio。
