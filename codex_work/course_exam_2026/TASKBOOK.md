@@ -92,7 +92,7 @@
 
 ### Phase 2 — 知识库与速查资料
 
-状态：**进行中**（已建立 7 份知识笔记：knowledge/memory_coalescing.md v0.2；shared_memory_bank_conflict.md v0.1；simt_branch_reconvergence_4lane.md v0.2；warp_scheduler_scoreboard_operand_collector.md v0.1；gpu_overview_noc_l2_dram.md v0.1；cuda_indexing_sync_tiled_patterns.md v0.1）。
+状态：**进行中**（已建立 7 份知识笔记：knowledge/memory_coalescing.md v0.2；shared_memory_bank_conflict.md v0.1；simt_branch_reconvergence_4lane.md v0.2；warp_scheduler_scoreboard_operand_collector.md v0.1；gpu_overview_noc_l2_dram.md v0.1；cuda_indexing_sync_tiled_patterns.md v0.1；parallel_programming_models_opencl_openacc_openmp_mpi.md v0.1）。
 
 - 按课程知识域整理短笔记，不照搬讲义。
 - 关键概念包括定义、机制、适用条件、公式/伪代码、典型误区。
