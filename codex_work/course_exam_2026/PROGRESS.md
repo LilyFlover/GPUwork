@@ -136,3 +136,13 @@
 - 官方离线说明明确：模型搜索、模型下载和 Runtime 下载均需网络；已下载模型的本地推理及本地文档处理可离线。参考：https://lmstudio.ai/docs/app/offline
 - 官方 Bionic 下载流程：Settings → Local Models → Explore 搜索/下载，下载后在 Library 确认，并在 Session 中选择 Local。参考：https://lmstudio.ai/docs/bionic/models/download-local-models
 - 当前证据只来自用户截图；尚未运行本机网络诊断、下载 Runtime 或模型。
+
+
+## 浏览器直下模型方案（2026-12-05）
+
+- 用户确认 Chrome/Edge 可以打开 Hugging Face 和 LM Studio 网站，但 Bionic Explore 报 Network connection failed。
+- 已找到 Qwen3.5-4B Q4_K_M 的 Hugging Face 官方直链，大小约 2.71 GB；SHA256：`25082a7dd3776cc3c741c6347d3bd04523f05796607b3fbc32fa3a25dfa1418c`。
+- 可先用浏览器下载 GGUF，PowerShell 用 Get-FileHash 校验。
+- Bionic 对外部 GGUF 的手动导入入口尚未从官方 Bionic 文档确认；下载后先查看 Settings → Local Models → Library，不要擅自移动文件。
+- 模型文件下载与 Runtime 安装是两个独立步骤；仍需安装 CUDA llama.cpp (Windows) v2.86.0（或兼容版本）才能用 Bionic 推理。
+- 当前状态：已提供直链；用户尚未确认开始/完成下载；模型未导入、Runtime 未安装、推理未测试。
