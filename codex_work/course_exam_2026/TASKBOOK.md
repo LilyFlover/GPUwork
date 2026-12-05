@@ -211,13 +211,13 @@
 - 该 HW2 项目的 SIMT Stack Depth=8 是作业参数，不代表考试题必然使用深度 8。
 - 03/04 册的【F】表示功能模拟器语义标记，不是考试重点标记。
 - GPU加速实施手册.md 自身标记为教师/助教内部资料，不导入学生考试语料。
-- 教师文档与关键 RTL 教学注释、SIMT 课堂 PPT 页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.8 §8–18；七份知识笔记见 knowledge/README.md。CycleSim 复用 FuncSim，不能当作独立 SIMT Stack 验证；嵌套 SSY 下层 nextpc 仍有静态疑点。其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和可见 PR/Issue 评论尚待检查。
+- 教师公开资料与课堂页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.8 §8–18；十份考试知识笔记见 knowledge/README.md。教师 Gitee 代码审查历史记录不属于当前考试交付，不再安排 RTL/FuncSim/CycleSim 追查或修复。
 
 当前优先下一步：
-1. 对 SIMT 嵌套 SSY/RTL R2 静态疑点做独立复核，明确需要的严格测试断言；未经授权不运行或修改教师代码。
-2. 复核并继续标注两处来源差异：03周 p.97 同址 Shared Bank 文字、HW1 §4.7 co 维度建议；04周 p.131 已核对，屏障位于输出有效性 if 之外。
-3. 补齐缺失讲义（CUDA 第 5 课）、教师习题/标准答案和总复习材料。
-4. 依据现有教师原题先制作 10 题样板；未取得教师原题时使用 GENERATED 标识，答案独立保存。
+1. 在 Windows 笔记本安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与 Runtime，先用 8K Context 验证基础推理。
+2. 用一份知识笔记和一份课程 PDF 测试内置文档问答，核对文件名与页码；不稳定时再开发本地页码索引。
+3. 使用已建立的 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测；答案文件始终独立。
+4. 取得缺失教师讲义、教师习题和第15周总复习资料后增量更新，不阻塞本机模型首测。
 
 进度以 [PROGRESS.md](PROGRESS.md) 为准；每次用户发起本项目工作时更新。
 
