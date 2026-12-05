@@ -166,3 +166,15 @@
 | SIMT Stack 在分支收敛时的隐式同步/线程合并 | 11周2.pdf p.26 | NutShellGPU 03 册 §4 | B |
 
 注意：03周 PPT 的 T1–T4 示例、9-10周 PPT 的 PTX 示例、NutShellGPU 03 册 §4.7 的 A/B/F/C/D/E/G mask 路径是不同来源的示例，不能合并成一题或互相替换。完整映射和实现核查见 TEACHER_NOTES_EXAM_MAP.md §11–12。
+
+## 七、访存合并与 Shared Memory Bank Conflict：课堂/教师项目映射
+
+| 知识点 | 课堂来源（PDF 页码） | 教师 Gitee 来源 | 考试优先级 |
+|---|---|---|---|
+| DRAM Burst Section 与 Coalesced/Un-coalesced Loads | 周05.pdf pp.32–35 | NutShellGPU 04 册 §3；HW1 Guidance §4.7 | A |
+| Row-major、矩阵乘法访问映射 | 周05.pdf pp.36–39 | HW1 Guidance §4.4、tiny_lenet kernels.cu | A |
+| Shared Memory Tiling / Data Reuse | 周05.pdf p.40 及后续 Tiling 部分 | HW1 Guidance §4.7 | A |
+| Shared Memory Bank Conflict | 03周.pdf pp.96–98 | NutShellGPU 04 册 §2 | A |
+| Register File Bank Conflict / Operand Collector | 03周.pdf pp.53–55；9-10周.pdf 相关 One/Two/Three-Loop 章节 | NutShellGPU 03 册、RTL operand_collector.sv | A |
+
+来源差异必须保留：03周.pdf p.97 对 Shared 同址访问的文字与 NutShellGPU 04 册 §2.2/NVIDIA 官方广播规则不一致；HW1 §4.7 的“按 co 维度相邻”与其 §4.4 参考 Kernel 的 ox-fastest 线性映射也需要按具体张量地址核对。详见 TEACHER_NOTES_EXAM_MAP.md §14。
