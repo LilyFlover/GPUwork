@@ -173,10 +173,11 @@ D. 在多台计算节点上划分 3D Stencil 子域，通过消息交换相邻�
 
 1. cuTile Python 中，`@ct.kernel`、`ct.launch()`、`ct.load()` 和 `ct.store()` 分别承担什么职责？
 2. cuTile 的 Array 与 Tile 在存储位置、可变性和用途上有什么区别？
-3. Ascend C 中 Host 侧 Tiling 与 Device 侧 Kernel 如何分工？Tiling 参数如何传递？
-4. TileLang/cuTile 与 Ascend C 都涉及分块计算，但为什么不能把它们的 API 和硬件语义直接等同？
+3. TileLang 的 Tile 抽象如何与多级内存、数据搬运、GEMM 和软件流水配合？
+4. Ascend C 中 Host 侧 Tiling 与 Device 侧 Kernel 如何分工？Tiling 参数如何传递？
+5. TileLang/cuTile 与 Ascend C 都涉及分块计算，但为什么不能把它们的 API 和硬件语义直接等同？
 
-**来源：**周08.pdf pp.104–116；NVIDIA cuTile Python 官方文档；TileLang 官方 Overview；华为 Ascend C 算子开发指南（外部补充，非教师讲义）。
+**来源：**周08.pdf pp.104–116；NVIDIA cuTile Python 官方文档；TileLang 官方 Overview/Programming Guides；华为 Ascend C 算子开发指南（外部补充，非教师讲义）。
 
 ## Q10 — LLM GPU 编程与 FlashAttention（10分）
 
