@@ -5,7 +5,7 @@
 - Owner：用户
 - Orchestrator / 资料研究：ChatGPT
 - Engineering / 可复现工具：Codex（仅在用户要求后执行）
-- 状态：资料盘点与范围初始化完成；已建立 10 份知识笔记（原 7 份 + Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention 3 份）；已建立 GENERATED 10 题样板、独立评分答案和三轮评测表；教师原题/标准答案仍缺；LM Studio 尚未在笔记本安装与实测
+- 状态：资料盘点与范围初始化完成；已建立 10 份知识笔记（原 7 份 + Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention 3 份）；已建立 GENERATED 10 题样板、独立评分答案和三轮评测表；教师原题/标准答案仍缺；用户已下载 LM Studio Bionic 安装包；是否已安装启动、模型是否下载和实测均待确认
 
 ## 1. 目标
 
@@ -23,7 +23,7 @@
 
 - 笔记本：Ryzen 7 5800H，约 14 GB 系统内存；此前硬件记录为 NVIDIA RTX 3060 Laptop GPU、6 GB GDDR6。当前驱动与实际可用显存待本机用 nvidia-smi 复核。
 - 不依赖 H20。
-- 首选：LM Studio + Qwen3.5-4B 4-bit。
+- 首选运行软件：用户已下载 LM Studio Bionic；使用 Local 模式 + Qwen3.5-4B 4-bit。传统 LM Studio 可作为需要更细粒度运行参数或文档 RAG 时的并行备选。
 - 对照/备选：Qwen3-4B 文本版。
 - 上述模型与量化组合尚未在本机验证。
 
@@ -43,7 +43,7 @@
 - 课堂 PDF 的内容索引、页码索引和知识点整理。
 - 根据大纲搜索教材、官方文档、标准和高质量论文。
 - 建立 10 道测试题及独立参考答案。
-- 搭建本地资料检索和 LM Studio 模型调用样板。
+- 搭建本地资料检索和 Bionic Local 模型调用样板。
 - 断网、重启后的离线验收。
 
 ### Out of Scope（本阶段）
@@ -119,7 +119,7 @@
 
 状态：**部署前准备完成，等待本机安装与实测**。
 
-- 在 Windows 笔记本上使用 LM Studio。
+- 在 Windows 笔记本上先使用 LM Studio Bionic 的 Local 模型功能；若页码检索或低层参数控制不足，再评估传统 LM Studio 或自建本地 RAG。
 - 首测候选已确认：Qwen3.5-4B Q4_K_M（约2.71 GB）；对照候选：Qwen3-4B-Instruct-2507 Q4_K_M（约2.5 GB）。尚未下载或实测。
 - 先用简单本地文档检索，不训练模型、不开发完整界面。
 - 回答必须能指出知识来源或文件页码；检索不到时应明确说不知道。
@@ -163,9 +163,9 @@
 
 ## 8. 当前下一步
 
-1. **本机部署：**用户在 Windows 笔记本安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与所需 Runtime；首轮 Context 设为 4K，基础问答稳定且显存有余量后再试 8K；不直接使用模型卡最大上下文。
+1. **本机部署：**用户已下载 Bionic 安装包，下一步确认安装启动；在 Settings → Local Models → Explore 下载 Qwen3.5-4B Q4_K_M，并在 Settings → Runtime 检查兼容的 llama.cpp Runtime；首轮 Context 设为 4K，基础问答稳定且显存有余量后再试 8K；不直接使用模型卡最大上下文。
 2. **基础推理验收：**先验证中文解释、数学计算和 CUDA 代码阅读，记录 RAM、加载时间、首 Token 与生成速度；不稳定时再试 Qwen3-4B-Instruct-2507。
-3. **文档检索验收：**用一份知识笔记和一份课程 PDF 测试 LM Studio 内置 Chat with Documents；重点核对文件名、页码与答案依据。若页码不可靠，再开发本地全文索引/RAG，不提前过度开发。
+3. **文档检索验收：**用一份知识笔记和一份课程 PDF 先测试 Bionic Work Project 的本地文档工作流；若页码引用不足，再评估传统 LM Studio Chat with Documents；重点核对文件名、页码与答案依据。若页码不可靠，再开发本地全文索引/RAG，不提前过度开发。
 4. **三轮 10 题评测：**Bare、Manual-page、Auto-RAG 使用同一题干和相同模型参数，按 evaluation/SAMPLE_10Q_SCORECARD_v0.1.md 记录。
 5. **持续补资料：**取得 CUDA 第五课、CANN/大模型教师讲义、第15周总复习和教师习题后增量整理；当前缺口不阻塞首轮模型测试。
 
@@ -231,8 +231,8 @@
 
 ## 13. 本地模型候选与启动顺序
 
-- 首测：LM Studio + Qwen3.5-4B Q4_K_M（LM Studio Community GGUF，约 2.71 GB）。
+- 首测：LM Studio Bionic Local + Qwen3.5-4B Q4_K_M（LM Studio Community GGUF，约 2.71 GB）。
 - 对照：Qwen3-4B-Instruct-2507 Q4_K_M（约 2.5 GB）。
 - 模型文件大小不等于运行时内存；先从 4K Context 开始，基础问答稳定后再测试 8K，并实测 RAM/VRAM/延迟。
-- 模型搜索/下载与 Runtime 下载需要网络；下载完成后 LM Studio 的本地聊天、文档问答和 localhost server 可离线使用。
+- Bionic 模型搜索/下载与 Runtime 下载需要网络；考试时只使用 Local 模型，不能选择 Cloud / Remote。模型、Runtime 和资料准备齐全后，再验证断网运行。
 - 具体步骤见 [LOCAL_MODEL_QUICKSTART.md](LOCAL_MODEL_QUICKSTART.md)。
