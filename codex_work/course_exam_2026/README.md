@@ -1,6 +1,6 @@
 # GPU 期末考试离线 AI 与速查知识库（2026 秋）
 
-**状态：资料盘点完成初版；已建立 7 份知识笔记并完成教师资料/关键 RTL/课堂页码映射 v0.8 首轮；题库和本地模型验收尚未开始。**
+**状态：资料盘点完成初版；已建立 10 份知识笔记和 10 道 GENERATED 样板题，独立答案与三轮评测表已建立；本地模型尚待 Windows 笔记本安装与实测。**
 
 本目录是《GPU 架构与编程》期末复习的独立工作流。它不属于 GPUwork 的 MNIST CUDA CNN 性能实验，不改变该项目的代码、模型、数据、实验记录或默认配置。
 
@@ -72,7 +72,7 @@
 
 ## 下一步
 
-按 [TASKBOOK.md](TASKBOOK.md) 推进。当前下一步是独立复核 SIMT 嵌套 SSY 疑点、澄清两处教师材料差异，并取得缺失课程讲义、教师习题、标准答案和第 15 周总复习资料。
+按 [TASKBOOK.md](TASKBOOK.md) 推进。当前第一步是在 Windows 笔记本安装 LM Studio、下载 Qwen3.5-4B Q4_K_M 并验证基础推理；随后测试文档 RAG 和三轮 10 题评测。教师 RTL/模拟器代码审查已停止，不属于当前考试交付目标。
 
 ## 教师 Gitee 项目与后续扩展
 
@@ -86,7 +86,7 @@
 
 - 教师 Gitee 文档中明确提到期末 4-lane SIMT 手算题；详细来源与考试相关性判断见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
 - 当前执行状态、未完成项和下一步见 [PROGRESS.md](PROGRESS.md)。
-- 关键 RTL 教学注释与课堂页码映射已更新到 v0.8；SIMT 嵌套 SSY/RTL R2 的静态疑点仍待独立复核，未运行或修改教师代码。
+- 关键 RTL 教学注释与课堂页码映射已更新到 v0.8；SIMT 知识笔记已调整为考试复习版本 v0.3，不再包含教师代码实现审查。
 
 - 4-lane SIMT 知识笔记：[knowledge/simt_branch_reconvergence_4lane.md](knowledge/simt_branch_reconvergence_4lane.md)。
 - 课堂 PPT 页码和规格/实现差异：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §11–18。
@@ -104,3 +104,13 @@
 - 最新教师资料与课堂页码映射：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) v0.8 §16–18。
 
 - OpenCL / OpenACC / OpenMP / MPI / Multi-GPU：[knowledge/parallel_programming_models_opencl_openacc_openmp_mpi.md](knowledge/parallel_programming_models_opencl_openacc_openmp_mpi.md) v0.1。
+
+
+- 新增 Tile 编程笔记：[knowledge/triton_tilelang_cutile.md](knowledge/triton_tilelang_cutile.md)。
+- 新增 CANN 笔记：[knowledge/cann_ascend_c.md](knowledge/cann_ascend_c.md)，标记为官方资料补充，教师讲义待取得。
+- 新增大模型/FlashAttention 笔记：[knowledge/llm_gpu_programming_flashattention.md](knowledge/llm_gpu_programming_flashattention.md)，标记为论文补充，教师原版讲义待取得。
+- 10题样板：[questions/SAMPLE_10Q_v0.1.md](questions/SAMPLE_10Q_v0.1.md)。
+- 评分答案隔离：[answer_key_private/SAMPLE_10Q_ANSWER_KEY_v0.1.md](answer_key_private/SAMPLE_10Q_ANSWER_KEY_v0.1.md)。
+- 三轮评测表：[evaluation/SAMPLE_10Q_SCORECARD_v0.1.md](evaluation/SAMPLE_10Q_SCORECARD_v0.1.md)。
+- 语料排除规则：[MODEL_CORPUS_POLICY.md](MODEL_CORPUS_POLICY.md)。
+- 本机部署步骤：[LOCAL_MODEL_QUICKSTART.md](LOCAL_MODEL_QUICKSTART.md)。
