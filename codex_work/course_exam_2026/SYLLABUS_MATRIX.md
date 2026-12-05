@@ -178,3 +178,15 @@
 | Register File Bank Conflict / Operand Collector | 03周.pdf pp.53–55；9-10周.pdf 相关 One/Two/Three-Loop 章节 | NutShellGPU 03 册、RTL operand_collector.sv | A |
 
 来源差异必须保留：03周.pdf p.97 对 Shared 同址访问的文字与 NutShellGPU 04 册 §2.2/NVIDIA 官方广播规则不一致；HW1 §4.7 的“按 co 维度相邻”与其 §4.4 参考 Kernel 的 ox-fastest 线性映射也需要按具体张量地址核对。详见 TEACHER_NOTES_EXAM_MAP.md §14。
+
+## 八、Warp Scheduling / Scoreboard / Operand Collector / Replay 映射
+
+| 知识点 | 课堂来源（PDF 页码） | 教师 Gitee 来源 | 优先级 |
+|---|---|---|---|
+| Warp issue、Round-Robin Priority | 03周.pdf pp.39–44；9-10周.pdf pp.66–75 | NutShellGPU 03 册 §5 | A |
+| Scoreboard、RAW/WAR/WAW、depvec | 03周.pdf pp.49–50；9-10周.pdf pp.91–104 | NutShellGPU 03 册 §6、scoreboard.sv | A |
+| Three-Loop Approximation、延迟隐藏 | 9-10周.pdf pp.106–117 | NutShellGPU 03 册 §5–8 | A |
+| Operand Collector、RF Bank arbitration | 03周.pdf pp.53–55；9-10周.pdf pp.141–145、163 | NutShellGPU 03 册 §7–8、operand_collector.sv | A |
+| Instruction Replay / Structural Hazards | 9-10周.pdf pp.182–190 | NutShellGPU 03 册 §5、04 册访存 replay 规则、operand_collector.sv 注释 | A |
+
+参数差异：03周.pdf p.53 画出 4 个 Collector Units；NutShellGPU 03 册和 operand_collector.sv 使用 8 个。题目指定模型后再代入，不把其当成通用硬件常数。详见 TEACHER_NOTES_EXAM_MAP.md §15。
