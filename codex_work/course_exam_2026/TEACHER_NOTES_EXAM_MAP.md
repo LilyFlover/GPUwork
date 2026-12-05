@@ -1,4 +1,4 @@
-# 教师项目批注与考试相关内容映射（v0.5）
+# 教师项目批注与考试相关内容映射（v0.6）
 
 - 检索日期：2026-12-05（Asia/Shanghai）
 - 状态：教师文档与关键 RTL 教学注释首轮审阅完成；已定位 SIMT 课堂 PPT 页码并建立 4-lane 专题笔记；已静态检查 FuncSim 与 CycleSim 语义调用关系，嵌套 SSY/RTL R2 疑点仍待独立核查。
@@ -409,3 +409,40 @@ NVIDIA CUDA Best Practices Guide 10.2.1 指出：compute capability 6.0 及以�
 知识笔记：
 - [memory_coalescing.md](knowledge/memory_coalescing.md) v0.2
 - [shared_memory_bank_conflict.md](knowledge/shared_memory_bank_conflict.md) v0.1
+
+
+## 15. Warp Scheduling、Scoreboard、Operand Collector 与 Instruction Replay
+
+### 15.1 课堂 PDF 页码
+
+- **03周.pdf pp.39–44**：SIMT 核取址、译码、I-Buffer、发射；p.43 明确写 Round-Robin Priority；p.44 写发射后执行、Scoreboard 目的寄存器保留和 SIMT Stack 更新。
+- **03周.pdf pp.49–50**：Scoreboard，解释 RAW/WAR/WAW 数据冒险、记分牌在发射阶段与 Warp Scheduler/SIMT Stack 协作。
+- **03周.pdf pp.53–55**：Operand Collector、RF Bank 冲突、Bank 仲裁与操作数收集时序。
+- **9-10周.pdf pp.66–75**：理想内存系统下的 Warp Scheduling、细粒度多线程、Round-Robin 和延迟隐藏。
+- **9-10周.pdf pp.91–104**：Two-Loop Approximation / Scoreboard，从传统寄存器忙闲表到 Coon 式短表项/依赖位向量。
+- **9-10周.pdf pp.106–117、141–145、163**：Three-Loop Approximation、Banked Register File、Operand Collector 微结构和时序。
+- **9-10周.pdf pp.182–190**：Instruction Replay 与结构冒险，比较 CPU stall 和 GPU replay 的取舍。
+- **9-10周.pdf pp.56–60**：收敛屏障与 spin-lock 的 Warp 调度研究示例，属于扩展背景。
+
+### 15.2 NutShellGPU 规格与 RTL
+
+- 03 册 §5：Warp 发射资格、Round-Robin 游标、每周期扫描并选择第一个合格 Warp。
+- 03 册 §6 / scoreboard.sv：每 Warp 4 项短记分牌；D 阶段生成 depvec，depvec==0 才可发射；写回释放项并清除 I-Buffer 对应依赖位。
+- 03 册 §7–8 / operand_collector.sv：4 个单端口 RF banks、8 个 Collector Units、写回优先、最多 3 个 Bank 读名额；RF bank 读冲突由 Collector 延迟吸收，不产生 LSU replay。
+- nsm.sv：教学简化 RTL 明确没有完整跨 Warp RR 调度器，也没有真实 4-bank Collector 仲裁路径；不能用该简化顶层否定完整架构规格。
+
+### 15.3 课件与 Gitee 参数差异
+
+03周.pdf p.53 的课堂图文标注 4 个 Collector Units；NutShellGPU 03 册 §8 和 operand_collector.sv 则是 8 个 Collector Units。应将其记录为课堂参考架构与当前 Gitee 教学模型之间的参数差异。题目若指定模型，按题目；不能把任一数字泛化为所有 GPU 的常数。
+
+### 15.4 概念边界
+
+- Warp Scheduler：选择哪个 Warp 发射。
+- Scoreboard：判断数据依赖是否解除。
+- Operand Collector：从 RF banks 收集操作数并仲裁读取。
+- Instruction Replay：结构/资源冲突后的重试机制。
+- RF Bank Conflict、Shared Memory Bank Conflict、Global Memory Coalescing 是三种不同问题；尤其 RF Bank conflict 在 NutShellGPU Collector 中通常只是读取延迟，不应直接说成 LSU replay。
+
+未发现教师在两个 Gitee 仓库中直接写明上述每项“期末必考”；当前高优先级是依据课堂覆盖、大纲知识域与教师规格的考试相关性推断。
+
+知识笔记：[warp_scheduler_scoreboard_operand_collector.md](knowledge/warp_scheduler_scoreboard_operand_collector.md) v0.1。
