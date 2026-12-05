@@ -122,3 +122,34 @@
 - 不将整本商业教材或未经许可的教师讲义全文复制到知识库。
 - 优先保存自写摘要、短摘录、页码索引和原始 URL。
 - 原始课程 PDF 若要放入 GitHub，先确认仓库可见性和教师材料的分享权限；本轮尚未提交 PDF 二进制文件。
+
+## 八、教师 Gitee 教学项目
+
+### 13. NutShellGPU
+
+- 仓库：https://gitee.com/gpuap/nutshellgpu
+- 当前读取分支：master；访问日期：2026-12-05；README 标注版本 1.4。
+- 定位：自研 NTAS1 指令集的教学 GPU 硬件仿真器与模拟器。
+- 组成：SystemVerilog RTL、C++ FuncSim/CycleSim、Python 工具链（NTCC/NTASM/NTDB/ntrun/ntruntime）、架构规格书和教学示例。
+- 推荐用于：GPU 编程模型、SIMT 栈、Scoreboard、流水线、寄存器/存储系统、指令执行和周期级性能分析。
+- 优先阅读 00–10 架构规格书及 SAXPY/矩阵乘/LeNet 示例。
+- 环境：主工具链 Python 3.10+、C++17 编译器；CMake 3.16+ 可选；NumPy 用于 LeNet 示例。普通 FuncSim/CycleSim 不需要 NVIDIA GPU；CUDA 对照路径才需要 NVIDIA GPU 与 NVRTC。
+- 注意：NutCC 是实验性独立路线，需要 LLVM Clang 18.1.x 等额外依赖；本阶段不安装。
+
+### 14. NutShellGPUbackend
+
+- 仓库：https://gitee.com/gpuap/NutShellGPUbackend
+- 当前读取分支：main；访问日期：2026-12-05；README 标注流程版本 1.0。
+- 定位：基于 NutShellGPU RTL 的 OpenROAD RTL→GDSII 物理设计流程。
+- 推荐用于：RTL 实现、综合、布局布线、时序、DRC/LVS、Profiling 和物理版图案例。
+- 优先阅读：GuidanceHW2Basic.md、Proposal.md、实验指南.md、GPU加速实施手册.md、OpenROAD模块加速方法学.md、flow/ 中的关键脚本，以及 NSM/Scoreboard/SIMT Stack 相关 RTL。
+- 环境：以 Docker 和项目 OpenLane 镜像为主要运行方式；仓库 README 说明镜像准备完成后可在离线环境运行。
+- 用户此前已为课程 HW2 配置 WSL2、Docker Desktop、OpenLane 2024.09.22 和相关 EDA 工具并完成基础流程；当前不建议重复安装或重跑。
+
+### 两个项目的使用边界
+
+- NutShellGPU 是主教学架构/模拟器来源；NutShellGPUbackend 内含一份 NutShellGPU 设计副本。
+- 架构规格以主仓库为主；RTL→GDS 流程以 backend 仓库为主。
+- 不要将 backend 内嵌副本与主仓库重复灌入检索索引。
+- 不建议把 OpenROAD/Yosys/Magic/Netgen/ORFS 全量源码和 Sky130 PDK 全量资产纳入考试知识库；优先索引教师文档、规格书、少量关键 RTL 和 flow 脚本。
+- 资料导入时记录 branch、commit、文件相对路径和 SHA256。具体目录与安装矩阵见 [REPOSITORY_REGISTER.md](REPOSITORY_REGISTER.md)。
