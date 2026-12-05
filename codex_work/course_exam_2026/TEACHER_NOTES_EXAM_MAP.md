@@ -505,7 +505,7 @@ NVIDIA CUDA Best Practices Guide 10.2.1 指出：compute capability 6.0 及以�
 ### 17.3 两处必须保留的课堂/规格边界
 
 1. 周05.pdf pp.5–6 说明多维 Block 按 Row-major 线性化并切分 Warp，同时提醒不要依赖 Warp 执行顺序；NutShellGPU 固定 32 lanes 是其教学模型条件。
-2. 04周.pdf p.131 的文本提取把 __syncthreads() 显示在输出有效性 if 附近，无法仅凭文本确认实际缩进。这与 p.107 的“同一 Block 所有线程必须到达”规则存在潜在冲突；知识笔记保留该疑点，不把有歧义的代码提取当成安全模板。
+2. 04周.pdf p.131 的文本提取在 __syncthreads() 之前显示关闭输出有效性 if 的右花括号，屏障位于外层 tile 循环内、输出条件之外；按当前提取顺序与 p.107 的全 Block barrier 规则一致，未发现屏障被条件化的证据。
 
 知识笔记：
 - [cuda_indexing_sync_tiled_patterns.md](knowledge/cuda_indexing_sync_tiled_patterns.md) v0.1。
