@@ -120,3 +120,14 @@
 - NutShellGPU HW1 Guidance §4.4/§4.7：NCHW/OIHW 卷积参考映射与 coalescing/tiling 调优提示。
 - 对应知识笔记：knowledge/memory_coalescing.md v0.2；knowledge/shared_memory_bank_conflict.md v0.1。
 - 两处需要澄清的源内差异见 TEACHER_NOTES_EXAM_MAP.md §14。
+
+### Warp Scheduling / Scoreboard / Operand Collector / Replay
+
+- 03周.pdf pp.39–44：SIMT 核取址/译码/I-Buffer/发射；Round-Robin Priority。
+- 03周.pdf pp.49–50：Scoreboard、RAW/WAR/WAW。
+- 03周.pdf pp.53–55：Operand Collector、RF Bank 仲裁。
+- 9-10周.pdf pp.66–75：Warp Scheduling 与延迟隐藏。
+- 9-10周.pdf pp.91–104：Two-Loop Scoreboard；pp.106–117、141–145、163：Three-Loop/Operand Collector；pp.182–190：Instruction Replay。
+- NutShellGPU 03 册 §§5–8、scoreboard.sv、operand_collector.sv、nsm.sv。
+- 对应笔记：knowledge/warp_scheduler_scoreboard_operand_collector.md v0.1。
+- 课件 4 Collector Units 与 Gitee 8 Collector Units 差异见 TEACHER_NOTES_EXAM_MAP.md §15。
