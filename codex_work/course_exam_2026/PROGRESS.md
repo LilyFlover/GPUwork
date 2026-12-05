@@ -8,7 +8,7 @@
 
 ## 当前总览
 
-**状态：题库样板与本地模型部署准备已完成；用户已安装并打开 Bionic，Runtime/Explore 界面已检查；Chrome 可打开 Hugging Face 和 LM Studio，但 Bionic Explore 请求失败。用户决定先用浏览器下载 Qwen3.5-4B Q4_K_M，随后校验 SHA256 并检查 Bionic Library；CUDA Runtime 仍未安装。**
+**状态：课程知识库与 10 题 GENERATED 样板已建立；公开历年考试资料首轮检索完成（未找到可核验完整原卷），确认教师明确提示 4-Lane SIMT 手算题，并找到 2025 学生项目 GPU-Tutor 作为非官方题库候选。用户正在浏览器下载 Qwen3.5-4B Q4_K_M；哈希、Bionic Library 识别和 CUDA Runtime 安装尚待完成。**
 
 | 阶段 | 状态 | 当前证据 / 下一步 |
 |---|---|---|
@@ -17,6 +17,7 @@
 | Phase 1A 教师 Gitee / 课堂页码映射 | 首轮完成并归档 | TEACHER_NOTES_EXAM_MAP.md v0.8；仅用于定位考试相关知识，不继续审查教师代码实现 |
 | Phase 2 知识笔记 | 进行中 | 共 10 份：GPU 架构、SIMT、Coalescing、Shared Bank、Scheduler、CUDA Indexing/Sync、并行模型、Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention |
 | Phase 3 10 道测试题与独立答案 | 样板已建立 | 10 道 GENERATED 题、独立评分答案、三轮评测表；教师原题/标准答案尚未取得 |
+| Phase 3A 公开考试资料检索 | 首轮完成 | 未找到可核验完整历年原卷；确认教师 4-Lane SIMT 手算提示；登记 GPU-Tutor 2025 学生项目题库，标记 STUDENT_PROJECT，待筛选 |
 | Phase 4 Bionic 本地模型样板 | 进行中：模型文件待下载 | nvidia-smi 已确认 RTX 3060 Laptop 6GB、Driver 546.30、CUDA 显示 12.3、空闲占用 39 MiB；Runtime 显示 0 installed engines；CUDA llama.cpp v2.86.0 可下载但未安装；Explore 显示 Network connection failed。Chrome 可打开 HF/LM Studio，下一步通过浏览器固定 revision 下载 Qwen3.5-4B，校验 SHA256，再检查 Library。 |
 | Phase 5 断网重启验收 | 未开始 | 模型、Runtime、Embedding、资料索引准备好后再断网重启 |
 
@@ -67,12 +68,13 @@
 
 ## 当前下一步（建议执行顺序）
 
-1. 用户已提供 nvidia-smi 输出；当前先安装并启动已下载的 Bionic，检查 Settings → Runtime，再从 Local Models → Explore 下载 Qwen3.5-4B Q4_K_M，以 4K Context 首测，再视显存余量试 8K。
-2. 记录模型加载、RAM、首 Token 延迟、生成速度和 Runtime 版本。
-3. 用一份知识笔记和一份课程 PDF 测试内置 Chat with Documents，核对文件名、页码和检索质量；页码不可靠时再开发本地全文索引。
-4. 使用 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测。
-5. 如首测资源或效果不理想，再下载 Qwen3-4B-Instruct-2507 Q4_K_M 做对照。
-6. 继续收集缺失教师讲义与教师习题；不阻塞首轮部署。
+1. 用户正在通过浏览器下载固定 revision 的 Qwen3.5-4B Q4_K_M；完成后校验 SHA256，再检查 Bionic Library 是否识别模型。
+2. 单独安装 Bionic CUDA llama.cpp Runtime；若驱动兼容报错，保留完整信息，不盲目升级驱动。
+3. 模型和 Runtime 就绪后以 4K Context 首测，记录模型加载、RAM、首 Token 延迟、生成速度和 Runtime 版本。
+4. 用一份知识笔记和一份课程 PDF 测试内置 Chat with Documents，核对文件名、页码和检索质量；页码不可靠时再开发本地全文索引。
+5. 使用 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测。
+6. 如首测资源或效果不理想，再下载 Qwen3-4B-Instruct-2507 Q4_K_M 做对照。
+7. 继续收集缺失教师讲义与教师习题；不阻塞首轮部署。
 
 ## 语料与评测隔离
 
@@ -177,3 +179,12 @@
 - 用户尚未确认下载完成。若 Chrome 下载成功，证明当前浏览器到模型文件 CDN 的链路可用；若失败，再检查下载报错和重定向后的 Xet/CDN 域名。
 - Bionic 官方流程要求下载后在 Settings → Local Models → Library 检查索引，再在 Session 选择模型；官方文档尚未确认手动导入外部 GGUF 的具体入口。
 - Runtime 与模型文件分离：仍需单独安装 CUDA llama.cpp Windows Runtime（截图显示 v2.86.0，632.06MB）；尚未安装或验证兼容性。
+
+## 公开期末资料检索结果（2026-12-05）
+
+- 首轮公开检索未找到可核验的完整国科大《GPU架构与编程》历年期末原卷或教师标准答案；不代表校内/私人资料不存在。
+- 已确认教师明确提示：NutShellGPUbackend / GuidanceHW2Basic.md §4.1 提到期末 4-Lane SIMT 手算题。对应 NutShellGPU 03 册 §4.7 的 4-lane 嵌套分支/SIMT Stack 例子是学习来源，不是已确认原题。
+- 找到 2025 秋季国科大同课程学生项目 GPU-Tutor。`processed_dataset_converted.json` 有 8,140 条记录；基础/拓展评测文件 105/191 条；另两组独立评测文件 100/95 条；695 条 Doubao 生成数据在分章文件与汇总文件中重复出现，去重后只计 695 条。
+- GPU-Tutor 的 test_dataset 与 test_ground_truth 同名文件题干不重合，评测脚本会用选定文件内的 output 作为参考答案并计算 ROUGE-L；这些是学生自建评测数据，不是教师原题。docs 目录主要是 2025 大作业二材料，不是期末卷。
+- 详细报告：[PUBLIC_EXAM_RESOURCE_REVIEW.md](PUBLIC_EXAM_RESOURCE_REVIEW.md)。来源登记：[SOURCE_REGISTER.md](SOURCE_REGISTER.md)。
+- 下一步：优先把 4-Lane SIMT 手算做成多种 GENERATED 练习；再人工筛选 GPU-Tutor 学生题库，来源标记 STUDENT_PROJECT，答案隔离保存。
