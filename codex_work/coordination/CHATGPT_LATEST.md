@@ -40,6 +40,10 @@
 - Neither has been downloaded or tested on the user's laptop.
 - First Context Length: 8K; measure actual RAM and latency.
 
+## Pending searchable PDF fallback
+
+A Ctrl+F revision PDF containing curated self-written notes, formulas, page index and questions is planned after the knowledge notes/question bank stabilize. Original teacher PDFs remain in Project Sources / user's local materials; they are not copied to GitHub until sharing permissions are confirmed.
+
 ## Next action
 
 User installs LM Studio on Windows, downloads Qwen3.5-4B Q4_K_M and the needed Runtime, runs the three smoke prompts in LOCAL_MODEL_QUICKSTART.md, then reports loading success, rough RAM and speed. Next test local document RAG with one knowledge note and one course PDF. Only implement custom page-indexed RAG if built-in document chat cannot provide reliable citations.
