@@ -13,14 +13,16 @@
 |---|---|---|
 | Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
 | Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档与关键 RTL 教学注释首轮已读 |
-| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.7；SIMT、Memory、Scheduler、NoC/L2/DRAM、CUDA 索引/同步页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
-| Phase 2 知识笔记 | 进行中 | 已有 6 份知识笔记：Memory Coalescing v0.2、Shared Bank v0.1、4-lane SIMT v0.2、Scheduler/Scoreboard/Collector v0.1、GPU Overview/NoC/L2/DRAM v0.1、CUDA Indexing/Sync/Tile v0.1；嵌套 SSY/RTL R2 疑点待独立复核 |
+| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.8；SIMT、Memory、Scheduler、NoC/L2/DRAM、CUDA 索引/同步、OpenCL/OpenACC/OpenMP/MPI/Multi-GPU 页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
+| Phase 2 知识笔记 | 进行中 | 已有 7 份知识笔记：Memory Coalescing v0.2、Shared Bank v0.1、4-lane SIMT v0.2、Scheduler/Scoreboard/Collector v0.1、GPU Overview/NoC/L2/DRAM v0.1、CUDA Indexing/Sync/Tile v0.1、OpenCL/OpenACC/OpenMP/MPI/Multi-GPU v0.1；嵌套 SSY/RTL R2 疑点待独立复核 |
 | Phase 3 十道测试题与独立答案 | 未开始 | 等待教师习题/答案；先完成教师来源核查 |
 | Phase 4 LM Studio 本地模型样板 | 未开始 | Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照；尚未本机验证 |
 | Phase 5 断网重启验收 | 未开始 | 需要模型、Embedding、Runtime、语料索引全部本地化后验收 |
 
 ## 本轮完成（2026-12-05）
 
+- 新建 OpenCL/OpenACC/OpenMP/MPI/Multi-GPU 知识笔记 v0.1：对应周07.pdf pp.4–147，覆盖 Work-item/Group、Gang/Worker、OpenMP shared-memory、MPI Rank/Send/Recv/Barrier、Multi-GPU Peer Access/Cooperative Groups 和 MPI+CUDA Halo Exchange。
+- 教师映射文档升级到 TEACHER_NOTES_EXAM_MAP.md v0.8，新增 §18；同步更新 SYLLABUS_MATRIX、MATERIALS_INVENTORY、knowledge/README。
 - 新建 GPU 总体架构/NoC/L2/DRAM 知识笔记 v0.1：对应 02周大纲、03周总体架构/缓存页、周05 DRAM 页及 NutShellGPU 00/04 册；明确区分课堂概览与 Gitee 规格细节。
 - 新建 CUDA 索引/同步/Tiled Patterns 知识笔记 v0.1：对应 04周 Grid/Block/Thread、Row-major、Shared/Barrier、Tiled MatMul、任意尺寸边界处理，以及周05 Warp 线性化、Stencil/Convolution、Pitch 和数据复用。
 - 教师映射文档升级到 TEACHER_NOTES_EXAM_MAP.md v0.7，新增 §16–17；同步更新 SYLLABUS_MATRIX、MATERIALS_INVENTORY、knowledge/README。
@@ -116,3 +118,14 @@
 - 周05.pdf pp.4–6、44–64、68–73、79–88：Warp 线性化、Convolution/Ghost、Tiled Convolution、Pitch/Constant Mask 和数据复用估算。
 - NutShellGPU 01 册 §§1–3、7 补充精确 3D 线程线性化、BAR.SYNC、MEMBAR 与 Atomic 语义。
 - 新建 knowledge/cuda_indexing_sync_tiled_patterns.md v0.1；复核 04周 p.131：文本提取显示右花括号先于 __syncthreads()，屏障位于输出条件之外；与 p.107 全 Block barrier 规则一致。
+
+
+### OpenCL / OpenACC / OpenMP / MPI / Multi-GPU（2026-12-05）
+
+- 周07.pdf pp.4–33：OpenCL NDRange/Work-group/Work-item、四类 Device Memory、Context/Queue/Buffer/Kernel/Host Transfer。
+- 周07.pdf pp.35–57：OpenACC pragmas、copyin/copyout、parallel/kernels、Gang/Worker。
+- 周07.pdf pp.60–70：OpenMP shared-memory threads、parallel/parallel for、数据作用域与同步。
+- 周07.pdf pp.72–100：Multi-GPU CUDA Host API、Peer Access、OpenMP Host Threads + Streams、Cooperative Multi-Device Launch。
+- 周07.pdf pp.103–130、147：MPI Process/Rank/Communicator、Send/Recv/Barrier、Vector Addition、Collectives、Stencil decomposition。
+- 周07.pdf pp.131–146：MPI+CUDA Host staging、Halo exchange、MPI_Sendrecv 与 CUDA Streams。
+- 新建 knowledge/parallel_programming_models_opencl_openacc_openmp_mpi.md v0.1；明确区分 OpenMP 单机线程模型、MPI 分布式进程模型、OpenMP 管理 Multi-GPU 与 MPI+CUDA。
