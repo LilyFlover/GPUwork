@@ -8,7 +8,7 @@
 
 ## 当前总览
 
-**状态：题库样板与本地模型部署准备已完成；2026-12-05 已取得本机 nvidia-smi 输出，确认 RTX 3060 Laptop 6GB 可见、当时仅占用 39 MiB 显存；用户已下载 LM Studio Bionic 安装包；下一步确认安装启动并检查 Bionic Settings → Runtime 与 546.30 驱动兼容性。**
+**状态：题库样板与本地模型部署准备已完成；用户已安装并打开 Bionic，Runtime/Explore 界面已检查；Chrome 可打开 Hugging Face 和 LM Studio，但 Bionic Explore 请求失败。用户决定先用浏览器下载 Qwen3.5-4B Q4_K_M，随后校验 SHA256 并检查 Bionic Library；CUDA Runtime 仍未安装。**
 
 | 阶段 | 状态 | 当前证据 / 下一步 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | Phase 1A 教师 Gitee / 课堂页码映射 | 首轮完成并归档 | TEACHER_NOTES_EXAM_MAP.md v0.8；仅用于定位考试相关知识，不继续审查教师代码实现 |
 | Phase 2 知识笔记 | 进行中 | 共 10 份：GPU 架构、SIMT、Coalescing、Shared Bank、Scheduler、CUDA Indexing/Sync、并行模型、Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention |
 | Phase 3 10 道测试题与独立答案 | 样板已建立 | 10 道 GENERATED 题、独立评分答案、三轮评测表；教师原题/标准答案尚未取得 |
-| Phase 4 Bionic 本地模型样板 | 安装包已下载，待启动 | nvidia-smi 已确认 RTX 3060 Laptop 6GB、Driver 546.30、CUDA 显示 12.3、空闲占用 39 MiB；Bionic Settings → Runtime 待检查；Local Models → Explore 待下载 Qwen3.5-4B；4K 起步再试 8K |
+| Phase 4 Bionic 本地模型样板 | 进行中：模型文件待下载 | nvidia-smi 已确认 RTX 3060 Laptop 6GB、Driver 546.30、CUDA 显示 12.3、空闲占用 39 MiB；Runtime 显示 0 installed engines；CUDA llama.cpp v2.86.0 可下载但未安装；Explore 显示 Network connection failed。Chrome 可打开 HF/LM Studio，下一步通过浏览器固定 revision 下载 Qwen3.5-4B，校验 SHA256，再检查 Library。 |
 | Phase 5 断网重启验收 | 未开始 | 模型、Runtime、Embedding、资料索引准备好后再断网重启 |
 
 ## 本轮完成（2026-12-05）
@@ -167,3 +167,13 @@
 - OpenWeights Bench 的通用测试给出 Gemma4 E4B-it Overall 95.5 / Coding 89.9，Qwen3.5-4B Overall 90.9 / Coding 82.1；名次区间较宽且不是课程考试，不能据此直接决定赢家。
 - 首轮建议 Qwen3.5-4B 与 Phi-4-mini；若 RAM/VRAM 余量允许，再加入 Gemma4 E4B-it。统一10道题、资料、提示词、4K Context和评分标准。
 - 尚未在用户笔记本下载或实测任何模型。Bionic 网络/Runtime 安装仍是部署前置条件。
+
+## Bionic 香港出口网络与模型下载下一步（2026-12-05）
+
+- 用户说明当前网络出口使用香港 IP；Chrome 可打开 Hugging Face 与 LM Studio。
+- 暂无证据表明 Bionic 在香港 IP 下存在地区性封锁；不将问题归因于“香港 IP 不支持”。
+- Hugging Face 官方说明，模型文件下载会重定向到独立 Xet/CDN 主机；主页可打开不等于模型大文件下载链路可达。
+- 已给用户固定 revision 下载链接：Qwen3.5-4B-Q4_K_M.gguf，revision e52a809eba94f740f51bdd80a73f189d06ac9347，2.71GB，SHA256 25082a7dd3776cc3c741c6347d3bd04523f05796607b3fbc32fa3a25dfa1418c。
+- 用户尚未确认下载完成。若 Chrome 下载成功，证明当前浏览器到模型文件 CDN 的链路可用；若失败，再检查下载报错和重定向后的 Xet/CDN 域名。
+- Bionic 官方流程要求下载后在 Settings → Local Models → Library 检查索引，再在 Session 选择模型；官方文档尚未确认手动导入外部 GGUF 的具体入口。
+- Runtime 与模型文件分离：仍需单独安装 CUDA llama.cpp Windows Runtime（截图显示 v2.86.0，632.06MB）；尚未安装或验证兼容性。
