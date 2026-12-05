@@ -162,7 +162,7 @@
 ## 8. 当前下一步
 
 1. 用户有缺失讲义或习题时，直接补充上传；不必等待全部资料齐全。
-2. ChatGPT 已建立 Memory Coalescing v0.2、Shared Memory Bank Conflict v0.1、4-lane SIMT v0.2 三份知识笔记，并定位相关课堂 PPT 页码；下一步并行推进 SIMT 实现问题的独立复核，以及 GPU 总体架构、NoC/L2/DRAM、CUDA Kernel 编程与同步、并行编程模型的课堂页码和教师代码映射。
+2. ChatGPT 已建立 Memory Coalescing v0.2、Shared Memory Bank Conflict v0.1、4-lane SIMT v0.2、Warp Scheduling/Scoreboard/Operand Collector v0.1 四份知识笔记，并定位相关课堂 PPT 页码；下一步并行推进 SIMT 实现问题的独立复核，以及 GPU 总体架构、NoC/L2/DRAM、CUDA Kernel 编程与同步、并行编程模型的课堂页码和教师代码映射。
 3. 在确认题目来源后再冻结 10 题样板；教师答案与模型语料始终分开。
 4. 再进行 LM Studio 模型对照和断网重启验收。
 
