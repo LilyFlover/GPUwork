@@ -59,12 +59,15 @@ Bionic 官方说明：本地模型下载后可在设备上推理；Cloud 模型�
 
 | 角色 | 模型 | 量化 | 权重文件大小 | 备注 |
 |---|---|---|---:|---|
-| 首测 | Qwen3.5-4B | Q4_K_M | 约 2.71 GB | LM Studio Community GGUF；4B；页面列有 Reasoning / Vision 能力；本阶段只做文本测试 |
-| 对照 | Qwen3-4B-Instruct-2507 | Q4_K_M | 约 2.5 GB | 纯文本指令模型，作为轻量对照 |
+| 基线 | Qwen3.5-4B | Q4_K_M | 约 2.7–2.8 GB | 更适合 6GB VRAM 的首次部署；先验证 Runtime、加载与本地文档流程 |
+| 质量挑战者 | Qwen3.5-9B | Q4_K_M | 约 5.8–6.2 GB | 官方通用基准高于 4B；权重接近/超过 6GB VRAM，预计需要 CPU/GPU 混合加载，14GB RAM 有压力，必须实测 |
+| 备用轻量对照 | Qwen3-4B-Instruct-2507 | Q4_K_M | 约 2.5 GB | 仅当 Qwen3.5-4B 兼容性/回答表现不佳时再考虑 |
 
 - LM Studio 模型目录：https://lmstudio.ai/models/qwen/qwen3.5-4b
 - Qwen3.5 GGUF：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
 - Qwen3-4B Instruct 2507：https://lmstudio.ai/models/qwen/qwen3-4b-2507
+- Qwen3.5-9B 官方模型卡：https://huggingface.co/Qwen/Qwen3.5-9B
+- Qwen3.5-9B GGUF（Q4_K_M 文件约 5.8–6.2 GB，因发行包而异）：https://huggingface.co/SoAIHQ/Qwen3.5-9B-GGUF
 - 此前设备记录为 RTX 3060 Laptop GPU / 6 GB GDDR6、Ryzen 7 5800H、约 14 GB 系统内存；部署时先用 nvidia-smi 复核当前 GPU、显存和驱动。
 - 用户已下载 LM Studio Bionic 安装包。Bionic 是与传统 LM Studio 分开的应用，支持本地模型；本轮优先使用 Bionic，不必同时安装传统 LM Studio。
 - Bionic 模型入口：Settings → Local Models → Explore；下载后在 Library 检查，并在 Session 模型选择器中选择 Local。
@@ -74,15 +77,19 @@ Bionic 官方说明：本地模型下载后可在设备上推理；Cloud 模型�
 - 若 Bionic 对低层加载参数或页码检索控制不足，再考虑并行安装传统 LM Studio；两款应用可以并存，但不是当前首要步骤。
 - 6 GB 显存需同时容纳模型权重、CUDA context、计算缓冲区和 KV Cache；约 14 GB 系统 RAM 还需容纳 Windows、Runtime、CPU offload 与文档索引。是否能全层 GPU offload 以实测为准。
 - Q4_K_M 文件大小不等于运行时总内存占用；必须实测加载峰值、稳定对话时内存和长上下文内存。
+- Qwen 官方模型卡公布的通用基准中，9B 高于 4B（如 MMLU-Pro 82.5 vs 79.1、C-Eval 88.2 vs 85.1、GPQA Diamond 81.7 vs 76.2、HMMT Feb 25 83.2 vs 74.0）；这些不是本课程期末题成绩，必须用相同的 10 道样板题做本地 A/B 评测。
+- Qwen3.5-9B Q4_K_M 不适合承诺全层驻留 6GB VRAM；若测试，先保持 4K context、使用部分 GPU offload，监控系统 RAM/VRAM 和生成速度。若系统开始大量换页、OOM 或明显卡顿，停止该配置，保留 4B。
+- 新发布 Qwen4-35B-A3B 的 3.8B 是每 token 激活参数，不是总权重规模；其约 35B 主参数 + 20.5B PLE 参数，不适合本机 6GB VRAM / 约14GB RAM。
 
 ### 首测步骤
 
 1. 启动用户已下载的 LM Studio Bionic。
-2. 在 Settings → Runtime 检查可用 llama.cpp Runtime；在 Settings → Local Models → Explore 下载 Qwen3.5-4B Q4_K_M；暂不下载 Qwen3 对照模型。
+2. 在 Settings → Runtime 安装 CUDA llama.cpp Runtime；先下载 Qwen3.5-4B Q4_K_M，作为部署基线。确认稳定后，再视内存余量下载 Qwen3.5-9B Q4_K_M 作为质量挑战者；不要一开始同时下载多个模型。
 3. 在新 Session 选择 Local 模型，以 4K Context 做首次基础中文问答与数学/代码解释测试；稳定且有显存余量后再测试 8K，记录模型名、Runtime、加载时间、RAM/VRAM、首 Token 和生成速度。
 4. 使用一份知识笔记和一份课程 PDF 测试 Bionic Work Project 的本地文档工作流。
 5. 验证文档问答是否返回可靠文件名和 PDF 页码；若页码不可靠，再评估传统 LM Studio Chat with Documents 或自有本地页码索引。
-6. 只有当首测资源或回答质量不理想时，再下载 Qwen3-4B-Instruct-2507 Q4_K_M 做同题对照。
+6. 对 4B 与 9B 使用相同的 10 道题、相同资料上下文、System Prompt、Context Length 和评分表，比较正确性、推导完整性、来源/页码准确率、幻觉、加载时间、首 Token 延迟、生成速度、峰值 RAM/VRAM。若 9B 的正确性提升不足以抵消显著速度/内存代价，保留 4B + 更好的 RAG。
+7. Qwen3-4B-Instruct-2507 只作为后续轻量备用，不是当前优先对照。
 
 ### 离线前必须下载
 
