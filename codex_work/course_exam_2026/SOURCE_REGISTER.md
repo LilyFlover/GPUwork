@@ -160,3 +160,30 @@
 - NutShellGPU / NutShellGPU_spec/03_NSM_SIMT核心微结构.md §4.7 的 4-lane 嵌套分支/SIMT Stack 例子是对应的高价值学习来源。
 - NutShellGPU / 01 编程模型与 ABI、03 SIMT 核、04 存储系统规格分别补充线程层次/同步、Warp 调度与 Scoreboard、Coalescing 与 Shared Bank Conflict。
 - 教师批注、考试相关性分级和教学模型数值的适用边界见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
+
+## 十、本地模型与离线运行资料（2026-12-05）
+
+### 15. Qwen3.5-4B（首测候选）
+
+- LM Studio 模型页：https://lmstudio.ai/models/qwen/qwen3.5-4b
+- GGUF 仓库：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
+- Q4_K_M 文件大小：约 2.71 GB（模型权重文件；运行时、上下文 KV Cache 和文档索引另占内存）。
+- 架构：Qwen3.5，4B 参数；LM Studio 页面列有 Reasoning / Vision Input 能力。
+- 本项目首测只需要文本输入，不下载额外视觉投影文件；若未来要让模型直接看扫描图，再单独评估图像编码器。
+- 状态：在线目录确认存在；尚未在用户 Windows 笔记本下载或运行。
+
+### 16. Qwen3-4B-Instruct-2507（文本对照候选）
+
+- LM Studio 模型页：https://lmstudio.ai/models/qwen/qwen3-4b-2507
+- GGUF 仓库入口：https://huggingface.co/lmstudio-community/Qwen3-4B-Instruct-2507-GGUF
+- Q4_K_M 文件约 2.5 GB。
+- 该 2507 Instruct 变体是非思考模式，模型卡强调指令跟随、逻辑推理、文本理解、数学、科学和代码能力；作为纯文本对照模型。
+- 状态：在线目录确认存在；尚未在用户 Windows 笔记本下载或运行。
+
+### 17. LM Studio 离线运行与文档问答
+
+- Offline Operation：https://lmstudio.ai/docs/app/offline
+- Chat with Documents / RAG：https://lmstudio.ai/docs/app/basics/rag
+- LM Studio 官方说明：下载到本机的模型可离线聊天；本地文档问答/RAG 和 localhost API 可离线工作。模型搜索、下载、Runtime 下载/更新需要网络。
+- 运行时与模型都必须在断网前下载；文档索引和 Embedding 若使用本地组件，也要在断网前验证已准备完成。
+- 内置 RAG 是否能稳定返回精确 PDF 页码尚待本机测试；不能默认认为引用页码准确。
