@@ -104,3 +104,5 @@
 - 此记录尚未通过本轮本机命令复核；当前驱动版本和可用显存仍待 nvidia-smi 输出。
 - LM Studio 首测调整为 4K Context 起步、Auto GPU Offload；基础问答稳定后再测试 8K。若 OOM，优先降低 Context 或 GPU Layers。
 - 不需要单独安装 CUDA Toolkit；先使用 LM Studio 自带/管理的兼容 Runtime。未在笔记本实测前不宣称模型已能全层驻留显存。
+
+- 新建 LOCAL_EXAM_ASSISTANT_PROMPT_v0.1.md：定义查资料/解题两种模式、教师资料优先级、页码引用和不确定性规则；待模型加载后进行实际效果测试。
