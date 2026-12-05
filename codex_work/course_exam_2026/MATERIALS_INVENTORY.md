@@ -91,3 +91,15 @@
 - 文档首轮摘录和考试相关性分级见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
 - 尚未逐项审阅源码注释、全部提交差异和公开 PR/Issue 评论；状态见 [PROGRESS.md](PROGRESS.md)。
 - GPU加速实施手册.md 的文档头标记为教师/助教内部资料，暂不导入学生考试语料。
+
+### 关键 RTL 教学注释来源（已完成首轮）
+
+- NutShellGPU_hw/rtl/simt_stack.sv：IPDOM、SSY、分歧路径重排、pre-Volta SIMT deadlock。
+- NutShellGPU_hw/rtl/scoreboard.sv：RAW/WAW/WAR、depvec、4 项/warp 设计理由。
+- NutShellGPU_hw/rtl/operand_collector.sv：RF 4-bank、collector、bank conflict delay 与 LSU replay 的区别。
+- NutShellGPU_hw/rtl/nsm.sv：顶层教学 RTL 的简化边界。
+- NutShellGPU_hw/rtl/l1d.sv：accept/replay/miss、非停滞接口、L1D 一致性限制。
+- NutShellGPU_hw/rtl/dram_ctrl.sv：FR-FCFS 与 DRAM bank/row 调度。
+- NutShellGPUbackend/NutShellGPU/PROGRAMMING_GUIDE.md：教材章节/页码交叉引用与 exec_mask 说明。
+
+详细教学摘录见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §8–10。上述教材页码不是课堂 PPT 页码，后续仍需逐页对应。
