@@ -64,6 +64,12 @@ User has provided `nvidia-smi` output and downloaded Bionic. Next: install/launc
 
 - [RTX 3060 Laptop — Local Exam Model Deployment Preparation](outbox/20261205-rtx3060-local-model-deployment-prep.md).
 
+## Browser model-download fallback
+
+- Bionic Explore currently fails, while the user's browser can open Hugging Face and LM Studio. A direct browser URL for `Qwen3.5-4B-Q4_K_M.gguf` is available from the official lmstudio-community Hugging Face repository (2.71 GB; SHA256 `25082a7dd3776cc3c741c6347d3bd04523f05796607b3fbc32fa3a25dfa1418c`).
+- Quickstart updated with direct-download and hash-verification steps.
+- Important distinction: manual GGUF download does not install Bionic's CUDA llama.cpp Runtime. Bionic's external-GGUF import mechanism is not yet confirmed by its official docs; after download, inspect Settings → Local Models → Library before moving the file.
+
 ## Latest Bionic network diagnostic
 
 - [Bionic Runtime and Explore Network Diagnostic](outbox/20261205-bionic-runtime-network-diagnostic.md).
