@@ -103,3 +103,11 @@
 - NutShellGPUbackend/NutShellGPU/PROGRAMMING_GUIDE.md：教材章节/页码交叉引用与 exec_mask 说明。
 
 详细教学摘录见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §8–10。上述教材页码不是课堂 PPT 页码，后续仍需逐页对应。
+
+### SIMT 相关课堂 PDF 页码
+
+- 03周.pdf pp.36–48：SIMT 核前端与 Per-Warp Reconvergence Stack；pp.46–47 介绍 PC/RPC/Active Mask 和 T1–T4 示例。
+- 9-10周.pdf pp.20–25：SIMT Execution Mask、嵌套 CUDA C/PTX、SIMT Stack operation、reconvergence point 与 IPDOM。
+- 周05.pdf pp.4–10：Warp as Scheduling Units、Warp 内 SIMD、Control Divergence 定义和例子。
+- 11周2.pdf p.26：per-warp SIMT Stack 在分支收敛时的作用，作为研究方向背景。
+- 4-lane 手算题的直接教师提示仍来自 NutShellGPUbackend GuidanceHW2Basic.md §4.1；Gitee 03 册 §4.7 给出 A/B/F/C/D/E/G mask 路径。课堂 PPT 的其他示例不可误标为该考试原题。
