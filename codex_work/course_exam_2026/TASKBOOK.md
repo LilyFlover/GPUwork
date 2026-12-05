@@ -24,7 +24,7 @@
 - 笔记本：Ryzen 7 5800H，约 14 GB 系统内存；此前硬件记录为 NVIDIA RTX 3060 Laptop GPU、6 GB GDDR6。当前驱动与实际可用显存待本机用 nvidia-smi 复核。
 - 不依赖 H20。
 - 首选运行软件：用户已下载 LM Studio Bionic；必须使用 Local 模式。模型不限定 Qwen，候选包括 Qwen3.5-4B、Google Gemma 4 E4B-it、Microsoft Phi-4-mini-instruct；按同一题集实测决定。传统 LM Studio 可作为需要更细粒度运行参数或文档 RAG 时的并行备选。
-- 模型比较策略：Qwen3.5-4B Q4_K_M 作为部署基线；Qwen3.5-9B Q4_K_M 作为质量挑战者（需 CPU/GPU 混合加载，内存/速度风险待实测）；Qwen3-4B-Instruct-2507 仅作为后续轻量备用。
+- 首轮部署选择：按用户当前决定，先部署 Qwen3.5-4B Q4_K_M 作为本地模型样板，不代表最终模型家族已定。后续仍可与 Microsoft Phi-4-mini-instruct、Google Gemma 4 E4B-it 做同题对照；Qwen3.5-9B 暂缓。
 - 上述模型与量化组合尚未在本机验证。
 
 ### 方法约束
@@ -215,8 +215,10 @@
 - 教师公开资料与课堂页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.8 §8–18；十份考试知识笔记见 knowledge/README.md。教师 Gitee 代码审查历史记录不属于当前考试交付，不再安排 RTL/FuncSim/CycleSim 追查或修复。
 
 当前优先下一步：
-1. 用户已下载 LM Studio Bionic 安装包；先安装并启动，在 Settings → Runtime 检查 llama.cpp Runtime。
-2. 在 Settings → Local Models → Explore 搜索并下载 Qwen3.5-4B GGUF Q4_K_M；在新 Session 中明确选择 Local，不选择 Cloud / Remote。
+1. 用户已安装并打开 Bionic；Runtime 显示尚无已安装 engine，Explore 显示 Hugging Face 网络请求失败。用户确认 Chrome 能打开 Hugging Face 与 LM Studio。
+2. 按用户决定，先用 Chrome 从固定 revision 直链下载 Qwen3.5-4B-Q4_K_M.gguf（2.71GB），保存到 E:\\AI\\Models，并校验 SHA256。
+3. 下载后查看 Bionic Settings → Local Models → Library 是否已索引该 GGUF；Bionic 官方文档未明确保证外部 GGUF 自动导入，若未出现，先回报截图，不要擅自搬动大文件。
+4. 单独安装 Settings → Runtime 中的 CUDA llama.cpp Windows v2.86.0（632.06MB）；若下载失败，再排查 Bionic 网络/代理路径。
 3. 首轮使用 4K Context；若 Runtime 对 Driver 546.30 报兼容性错误，保存完整报错，不自行升级驱动。
 4. 基础推理通过后，用 Bionic Work Project 测试一份知识笔记和一份课程 PDF 的本地文档工作流；若页码引用不可靠，再评估传统 LM Studio Chat with Documents 或自建页码索引。
 5. 使用已建立的 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测；答案文件始终独立。
@@ -233,8 +235,14 @@
 
 ## 13. 本地模型候选与启动顺序
 
-- 首测：LM Studio Bionic Local + Qwen3.5-4B Q4_K_M（LM Studio Community GGUF，约 2.71 GB）。
+- 首测：LM Studio Bionic Local + Qwen3.5-4B Q4_K_M（LM Studio Community GGUF，2.71GB，固定 revision e52a809；文件尚未确认下载）。
 - 对照：Qwen3-4B-Instruct-2507 Q4_K_M（约 2.5 GB）。
 - 模型文件大小不等于运行时内存；先从 4K Context 开始，基础问答稳定后再测试 8K，并实测 RAM/VRAM/延迟。
 - Bionic 模型搜索/下载与 Runtime 下载需要网络；考试时只使用 Local 模型，不能选择 Cloud / Remote。模型、Runtime 和资料准备齐全后，再验证断网运行。
 - 具体步骤见 [LOCAL_MODEL_QUICKSTART.md](LOCAL_MODEL_QUICKSTART.md)。
+
+
+### 网络状态澄清（2026-12-05）
+- 用户的浏览器可以打开 Hugging Face 与 LM Studio，当前没有证据证明香港 IP 被 Bionic 地区封锁。
+- Hugging Face 模型文件会重定向到独立 Xet/CDN 域名；主页可打开不等于模型大文件下载链路可达。
+- 首轮先浏览器直下固定 revision 的 Qwen3.5-4B GGUF，再校验文件哈希、检查 Bionic Library；Runtime 仍单独安装。
