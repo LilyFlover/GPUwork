@@ -91,3 +91,7 @@
 - 4-lane SIMT 知识笔记：[knowledge/simt_branch_reconvergence_4lane.md](knowledge/simt_branch_reconvergence_4lane.md)。
 - 课堂 PPT 页码和规格/实现差异：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §11–13。
 - 当前进度：[PROGRESS.md](PROGRESS.md)。
+
+- Memory Coalescing：[knowledge/memory_coalescing.md](knowledge/memory_coalescing.md) v0.2。
+- Shared Memory Bank Conflict：[knowledge/shared_memory_bank_conflict.md](knowledge/shared_memory_bank_conflict.md) v0.1。
+- 教师来源差异与课堂页码映射：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §14。
