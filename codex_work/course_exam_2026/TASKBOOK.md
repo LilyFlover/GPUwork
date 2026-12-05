@@ -5,7 +5,7 @@
 - Owner：用户
 - Orchestrator / 资料研究：ChatGPT
 - Engineering / 可复现工具：Codex（仅在用户要求后执行）
-- 状态：资料盘点与范围初始化完成；访存合并知识样板 v0.1、4-lane SIMT 专题笔记 v0.1 已建立；教师文档/关键 RTL/课堂页码映射 v0.3 首轮完成；实现一致性核查、题库和本地模型尚未完成
+- 状态：资料盘点与范围初始化完成；访存合并知识样板 v0.1、4-lane SIMT 专题笔记 v0.2 已建立；教师文档/关键 RTL/课堂页码映射 v0.4 首轮完成；嵌套 SSY/RTL R2 独立复核、题库和本地模型尚未完成
 
 ## 1. 目标
 
@@ -207,7 +207,7 @@
 - 该 HW2 项目的 SIMT Stack Depth=8 是作业参数，不代表考试题必然使用深度 8。
 - 03/04 册的【F】表示功能模拟器语义标记，不是考试重点标记。
 - GPU加速实施手册.md 自身标记为教师/助教内部资料，不导入学生考试语料。
-- 教师文档与关键 RTL 教学注释、SIMT 课堂 PPT 页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.3 §8–12；4-lane 专题笔记见 knowledge/simt_branch_reconvergence_4lane.md。其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和可见 PR/Issue 评论尚待检查。
+- 教师文档与关键 RTL 教学注释、SIMT 课堂 PPT 页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.4 §8–13；4-lane 专题笔记见 knowledge/simt_branch_reconvergence_4lane.md。CycleSim 复用 FuncSim，不能当作独立 SIMT Stack 验证；嵌套 SSY 下层 nextpc 仍有静态疑点。其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和可见 PR/Issue 评论尚待检查。
 
 当前优先下一步：
 1. 核查 03 册 R1/R2、C++ FuncSim 与 RTL op_advance 的差异，并厘清嵌套 SSY 后下层 nextpc 的保存。
