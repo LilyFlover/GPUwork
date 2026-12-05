@@ -10,7 +10,7 @@
 - Materials inventory: [MATERIALS_INVENTORY.md](../course_exam_2026/MATERIALS_INVENTORY.md).
 - Source register: [SOURCE_REGISTER.md](../course_exam_2026/SOURCE_REGISTER.md).
 - Model update policy: [MODEL_UPDATE_POLICY.md](../course_exam_2026/MODEL_UPDATE_POLICY.md).
-- Local model quickstart: [LOCAL_MODEL_QUICKSTART.md](../course_exam_2026/LOCAL_MODEL_QUICKSTART.md).
+- Local model quickstart: [LOCAL_MODEL_QUICKSTART.md](../course_exam_2026/LOCAL_MODEL_QUICKSTART.md), updated for the user's downloaded LM Studio Bionic app.
 - Model corpus policy: [MODEL_CORPUS_POLICY.md](../course_exam_2026/MODEL_CORPUS_POLICY.md).
 
 ## Knowledge notes (10)
@@ -36,14 +36,14 @@
 ## Laptop hardware and deployment configuration
 
 - User supplied actual Windows `nvidia-smi` output on 2026-12-05: NVIDIA GeForce RTX 3060 Laptop, 6144 MiB; Driver 546.30; reported CUDA Version 12.3; 39 MiB / 6144 MiB in use, GPU Util 0%, P8, 10W / 88W, 55°C. Steam and QQ appear as C+G graphics processes; WDDM process-level VRAM values are N/A.
-- GPU visibility and an idle snapshot are confirmed; LM Studio Runtime compatibility and model inference are not yet tested.
+- GPU visibility and an idle snapshot are confirmed; user has downloaded LM Studio Bionic, but installation, Runtime compatibility and model inference are not yet confirmed.
 - NVIDIA CUDA release notes list Windows driver 546.12 for CUDA 12.3 Update 1 and 551.61 for CUDA 12.4 GA. Select a Runtime matching the actual driver; if LM Studio reports an insufficient driver, stop and inspect the exact message before updating drivers.
 - Quickstart uses 4K Context first, Auto GPU Offload, then 8K only after checking VRAM/RAM headroom. No separate CUDA Toolkit installation is planned for the first test.
 - If OOM: reduce Context first, then GPU Offload layers; record actual memory before changing models.
 
 ## Model candidates
 
-- First test: Qwen3.5-4B Q4_K_M, LM Studio Community GGUF, approx. 2.71 GB.
+- First test: Qwen3.5-4B Q4_K_M, LM Studio Community GGUF, approx. 2.71 GB, running as a Bionic Local model.
 - Comparison: Qwen3-4B-Instruct-2507 Q4_K_M, approx. 2.5 GB.
 - Neither has been downloaded or tested on the user's laptop.
 - First Context Length: 4K for initial load; test 8K only after confirming RAM/VRAM headroom.
@@ -58,7 +58,7 @@ A Ctrl+F revision PDF containing curated self-written notes, formulas, page inde
 
 ## Next action
 
-User first runs `nvidia-smi` in Windows PowerShell to confirm GPU/VRAM/driver, then installs LM Studio, downloads Qwen3.5-4B Q4_K_M and the compatible Runtime, starts at 4K Context and Auto GPU Offload, and reports loading success, VRAM/RAM and speed. If stable, test 8K. Next test local document RAG with one knowledge note and one course PDF. Only implement custom page-indexed RAG if built-in document chat cannot provide reliable citations.
+User has provided `nvidia-smi` output and downloaded Bionic. Next: install/launch Bionic, inspect Settings → Runtime, download Qwen3.5-4B Q4_K_M through Settings → Local Models → Explore, select Local (not Cloud/Remote), start at 4K Context and Auto GPU Offload if available. If Runtime reports driver incompatibility, capture the exact message before any driver update. Next test local document RAG with one knowledge note and one course PDF. Test Bionic Work Project for local document work; only add classic LM Studio Chat with Documents or custom page-indexed RAG if Bionic cannot provide reliable citations.
 
 ## Latest hardware-specific handoff
 
