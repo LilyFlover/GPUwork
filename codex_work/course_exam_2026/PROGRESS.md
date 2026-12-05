@@ -8,7 +8,7 @@
 
 ## 当前总览
 
-**状态：题库样板与本地模型部署准备已完成；已将此前 RTX 3060 Laptop 6GB 硬件记录纳入部署方案，下一步先在 Windows 复核 GPU/驱动，再安装 LM Studio。**
+**状态：题库样板与本地模型部署准备已完成；2026-12-05 已取得本机 nvidia-smi 输出，确认 RTX 3060 Laptop 6GB 可见、当时仅占用 39 MiB 显存；下一步核对 LM Studio Runtime 与 546.30 驱动兼容性。**
 
 | 阶段 | 状态 | 当前证据 / 下一步 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | Phase 1A 教师 Gitee / 课堂页码映射 | 首轮完成并归档 | TEACHER_NOTES_EXAM_MAP.md v0.8；仅用于定位考试相关知识，不继续审查教师代码实现 |
 | Phase 2 知识笔记 | 进行中 | 共 10 份：GPU 架构、SIMT、Coalescing、Shared Bank、Scheduler、CUDA Indexing/Sync、并行模型、Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention |
 | Phase 3 10 道测试题与独立答案 | 样板已建立 | 10 道 GENERATED 题、独立评分答案、三轮评测表；教师原题/标准答案尚未取得 |
-| Phase 4 LM Studio 本地模型样板 | 待本机启动 | 参考硬件 RTX 3060 Laptop 6GB + Ryzen 7 5800H + 约14GB RAM；先 nvidia-smi 复核；Qwen3.5-4B Q4_K_M 首测，4K 起步再试 8K；尚未下载/实测 |
+| Phase 4 LM Studio 本地模型样板 | 待本机启动 | nvidia-smi 已确认 RTX 3060 Laptop 6GB、Driver 546.30、CUDA 显示 12.3、空闲占用 39 MiB；待选兼容 Runtime 并下载模型；4K 起步再试 8K |
 | Phase 5 断网重启验收 | 未开始 | 模型、Runtime、Embedding、资料索引准备好后再断网重启 |
 
 ## 本轮完成（2026-12-05）
@@ -106,3 +106,12 @@
 - 不需要单独安装 CUDA Toolkit；先使用 LM Studio 自带/管理的兼容 Runtime。未在笔记本实测前不宣称模型已能全层驻留显存。
 
 - 新建 LOCAL_EXAM_ASSISTANT_PROMPT_v0.1.md：定义查资料/解题两种模式、教师资料优先级、页码引用和不确定性规则；待模型加载后进行实际效果测试。
+
+
+## 本机 GPU 复核（2026-12-05）
+
+- 用户在 Windows PowerShell 提供 nvidia-smi 输出：NVIDIA GeForce RTX 3060 Laptop，6144 MiB；Driver 546.30；nvidia-smi 报告 CUDA Version 12.3。
+- 快照：39 MiB / 6144 MiB，GPU Util 0%，P8，10W / 88W，55°C。Steam、QQ 为 C+G 图形进程；WDDM 进程表的显存列为 N/A。
+- 结论：GPU 被驱动正常识别，采样时基本空闲。该输出不代表 CUDA Toolkit 已安装，也不证明 LM Studio Runtime 已成功加载。
+- 驱动兼容性提醒：NVIDIA CUDA Release Notes 将 546.12 列为 CUDA 12.3 Update 1 对应 Windows 驱动，将 551.61 列为 CUDA 12.4 GA 对应 Windows 驱动。应根据 LM Studio Runtime 实际要求选择，不提前假设 546.30 能运行任意 CUDA 12 Runtime；若提示驱动不足，先回报提示再决定是否更新驱动。
+- 尚未下载 LM Studio、Runtime 或模型，未进行推理测试。
