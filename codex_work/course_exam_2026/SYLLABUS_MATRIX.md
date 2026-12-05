@@ -1,0 +1,147 @@
+# 课程大纲与知识点映射
+
+来源：02周-2026秋.pdf，第 5–6 页（课程内容），第 18–19 页（期末考试信息）。以下按大纲组织，不按已上传文件的先后顺序组织。
+
+## 一、周次范围
+
+| 周次 | 大纲内容 | 目前对应材料 | 状态 |
+|---|---|---|---|
+| 2 | GPU 简介、课程简介、AI Coding、课程大作业 | 02周-2026秋.pdf；另有 01-背景介绍.pdf（主题不匹配） | 已有课程介绍 |
+| 3–6 | GPU 架构：总体架构、SIMT 核、NoC、L2、访存系统等 | 03周.pdf；9-10周.pdf；11周2.pdf | 部分覆盖；需补缺失课次 |
+| 7–9 | CUDA 编程（NVIDIA 原版教案） | 04周.pdf、周05.pdf、周07.pdf | 部分覆盖；缺第 5 课 |
+| 10 | Tile 编程：Triton、TileLang、cuTile | 周08.pdf | 已有入门和部分教程 |
+| 11–12 | 国产 GPU 编程，含华为 CANN | 暂无对应课程讲义；大纲 PDF 提到 Ascend C 参考资料 | 缺失 |
+| 13–14 | 大模型（NVIDIA 原版教案） | 周08.pdf 有一部分 Triton/Tile 编程内容 | 部分覆盖；教师原版大模型讲义缺失 |
+| 15 | 大作业讲解、颁奖、总复习 | 暂无 | 缺失 |
+| 16 | 期末考试 | 大纲已提供 | 已知考试形式，具体题型未确认 |
+
+课程 PDF 记录期末考试为第 16 周、线下纸质试卷、开卷；期末考试占总评 30%。用户另行转述的“本地 AI 允许、考试不能联网”作为教师口头补充要求记录，不能与 PDF 原文混写。
+
+## 二、按知识域拆分的复习地图
+
+### A. GPU 概览与总体架构
+
+- GPU 的发展历史、图形处理到 GPGPU 的演进。
+- CPU 与 GPU 的设计目标差异；吞吐量与延迟的权衡。
+- GPU 总体结构：GPC/计算簇、SM/SIMT 核、互联网络、缓存和显存系统。
+- 编程模型与硬件模型之间的关系。
+- GPGPU-Sim 等架构模拟器的用途和边界。
+
+主要材料：03周.pdf；参考书《General-Purpose Graphics Processor Architectures》。
+
+### B. SIMT 核与指令执行微架构
+
+- Thread、Warp、Block 与 SIMT 执行关系。
+- SIMT 前端、取指、译码、执行掩码和 SIMT Stack。
+- Warp Scheduling、指令缓冲、Scoreboard。
+- Operand Collector、结构冲突与 Instruction Replay。
+- One-Loop、Two-Loop、Three-Loop Approximation。
+- 延迟隐藏、多 Warp 驻留和寄存器文件资源约束。
+
+主要材料：03周.pdf；9-10周.pdf。
+
+### C. 分支分歧与微架构研究方向
+
+- Warp 内控制流分歧的成因与执行影响。
+- Warp Compaction、Intra-Warp Divergent Path Management。
+- 有限 MIMD 能力与复杂分支管理。
+- Scalarization、Uniform/Affine Variables。
+- Hierarchical、Drowsy、Virtualized、Partitioned Register File 与 RegLess。
+
+主要材料：11周2.pdf。注意区分“传统机制解释”和“研究方向提案”，不能把论文中的候选机制当成现有 GPU 的普遍实现。
+
+### D. GPU 存储系统与访存性能
+
+- DRAM 阵列、Bank、Burst、带宽与延迟。
+- Global、Shared、Local、Constant、Register 等 CUDA 存储空间。
+- L1/L2 Cache、数据局部性、数据复用。
+- Memory Coalescing、访存事务和地址布局。
+- Host–Device 数据传输、Unified Memory。
+- 访存延迟隐藏与并发执行。
+
+重点材料：周05.pdf 第 22–40 页；04周.pdf 的 CUDA Memories 部分；03周.pdf 的存储系统部分。
+
+**特别核对项：**周05.pdf 第 32–34 页使用 DRAM burst-section 的教学抽象解释合并访问；现代 CUDA 编程指南用 32-byte memory segments 等术语解释全局内存访问事务。复习时要同时保留“课堂模型”和“现代硬件文档模型”，不能将某一代硬件的事务粒度当成所有 GPU 的固定常数。
+
+### E. CUDA 编程模型与基本编程
+
+- Host/Device 异构执行模型。
+- Kernel、Grid、Block、Thread 和索引计算。
+- Kernel Launch、数据分配与 H2D/D2H 传输。
+- CUDA C 程序结构、SPMD 编程。
+- 设备属性、线程调度和资源分配。
+
+主要材料：04周.pdf；参考书 PMPP 第 3 版第 2–3 章及第 4 版相应章节。
+
+### F. CUDA 内存、同步与并行算法模式
+
+- CUDA 各类存储空间的作用和可见范围。
+- Shared Memory、Tiling、数据复用。
+- Block 内同步与 __syncthreads() 的正确使用条件。
+- Tiled Matrix Multiplication、边界处理和任意矩阵尺寸。
+- Warp/SIMD 执行效率、Control Divergence。
+- Stencil、Reduction 等并行计算模式。
+- 计算与通信重叠。
+
+主要材料：04周.pdf、周05.pdf、周07.pdf。CUDA 编程第 5 课缺失，相关内容需补齐后再确定讲授边界。
+
+### G. 其他并行编程模型
+
+- OpenCL：Platform/Device/Context/Queue/Kernel/NDRange/Work-item/Work-group。
+- OpenACC：Directive/Pragma 与编译器管理的并行化。
+- OpenMP 与 Multi-GPU 编程。
+- MPI：点对点通信、集合通信、Halo Exchange，以及与 CUDA 的协作。
+
+主要材料：周07.pdf。
+
+### H. Tile 与领域专用 GPU 编程语言
+
+- Triton 编程模型、Program/Tile、Mask、Layout 和 Kernel Launch。
+- Vector Add、Fused Softmax、Matrix Multiplication。
+- Dropout、Layer Normalization、Fused Attention。
+- Group GEMM、Persistent Matmul。
+- TileLang 的编程抽象、编译流程和后端。
+- cuTile/CUDA Tile 的 Tile Kernel 编程模型及硬件特性。
+
+主要材料：周08.pdf。具体 API 和版本需以对应官方文档为准。
+
+### I. 国产 GPU/NPU 与 CANN
+
+- CANN 软件栈及其在 Ascend 软硬件之间的作用。
+- Ascend C 编程模型、Kernel、Host/Device 侧职责。
+- AI Core 计算与存储单元的基本抽象。
+- Tiling、数据搬运、同步、编译运行、调试和性能调优。
+- 与 CUDA/SIMT/Tile 编程的异同。
+
+课程讲义尚未取得；先以昇腾官方文档补充，取得教师讲义后再校准考试范围。
+
+### J. 大模型 GPU 编程
+
+- GEMM/Matmul、Softmax、LayerNorm 和 Attention 等核心算子。
+- Tiling、片上存储复用与 HBM 流量。
+- Fused Kernel、Persistent Kernel、Group GEMM。
+- Tensor Core、TMA 等硬件特性与编程抽象。
+- FlashAttention 作为 IO-aware Tiling 的代表性案例。
+
+目前周08.pdf 覆盖部分 Triton 示例；第 13–14 周 NVIDIA 原版大模型讲义尚未取得。扩展资料要标记为“补充”，不能冒充课堂重点。
+
+## 三、材料缺口
+
+1. CUDA 编程第 5 课（课程周次 6）讲义。
+2. 第 11–12 周国产 GPU/CANN 讲义。
+3. 第 13–14 周 NVIDIA 大模型 GPU 编程原版讲义。
+4. 第 15 周总复习资料。
+5. 教师习题、作业题、标准答案。
+6. 若有历年期末试题和评分标准，也请单独提供。
+
+周07.pdf 的目录中出现“23年期中考试讲解”字样，但当前文件检查未发现独立的历史试题与标准答案，暂不将其计作可用题库。
+
+## 四、复习优先级建议
+
+- **核心基础**：CUDA 执行模型、Warp/SIMT、存储层次、访存合并、Shared Memory/Tiling、同步、分支分歧。
+- **架构理解**：SM/SIMT 微架构、调度、Scoreboard、Operand Collector、NoC/L2/DRAM。
+- **编程模型对比**：CUDA、OpenCL、OpenACC、OpenMP、MPI。
+- **新型编程抽象**：Triton、TileLang、cuTile、CANN/Ascend C。
+- **大模型算子**：GEMM、Softmax、Attention、Fusion、IO-aware Tiling。
+
+优先级是复习组织建议，不代表教师公布的分值权重。
