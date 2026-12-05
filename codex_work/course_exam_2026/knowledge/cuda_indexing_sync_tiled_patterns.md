@@ -270,7 +270,7 @@ __syncthreads();
 
 只有 Row < Width && Col < Width 的线程计算/写回有效输出；但所有 CTA 线程仍须按一致控制流参与 Tile 加载和必要的屏障。
 
-**来源核查提醒：**04周.pdf p.131 的文本提取把 __syncthreads() 显示在 if (Row < Width && Col < Width) 的代码块附近，无法仅凭文本提取确认其实际缩进/作用域。这与 p.107 “同一 Block 所有线程必须到达屏障”的规则存在潜在冲突。本文不把该段有歧义的缩进当作可直接复制的安全代码；答题和编程应遵守 p.107 的全 Block barrier 规则。
+**来源核查：**04周.pdf p.131 的文本提取在 __syncthreads() 之前显示了关闭输出有效性 if 代码块的右花括号，随后屏障仍位于外层 tile 循环内。因此，按当前提取出的代码顺序，屏障是在输出条件之外执行的，与 p.107“同一 Block 所有线程必须到达屏障”的规则一致。当前没有证据表明教师在 p.131 将屏障放进了条件分支。答题和编程仍应遵守 p.107 的全 Block barrier 规则。
 
 ## 7. Parallel Pattern：Stencil / Convolution
 
