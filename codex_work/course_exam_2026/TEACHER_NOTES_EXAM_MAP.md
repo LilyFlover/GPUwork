@@ -210,3 +210,120 @@ NutShellGPU 是课程自研教学架构。其具体时钟、NSM 数量、缓存�
 4. 将现有 knowledge/memory_coalescing.md 与 04 册 32B sector / 128B line 模型并列对照，明确课堂模型、NutShellGPU 模型和现代 CUDA 文档模型的差异。
 
 所有自拟练习题标记 GENERATED，不伪装成教师原题。教师明确考试提示只保留原始来源链接和原文依据。
+
+## 8. RTL 源码注释中的教学解释（关键模块首轮审阅）
+
+**审阅范围：**NutShellGPU master / NutShellGPU_hw/rtl 的 simt_stack.sv、scoreboard.sv、operand_collector.sv、nsm.sv、l1d.sv、dram_ctrl.sv。源码头部标注 Author: Di Zhao, Trae CN，并列出学生改进贡献者；因此这里记录为仓库中的教学注释，不对每一行注释作个人作者归属推断。
+
+### 8.1 SIMT Stack：为什么需要 post-dominator / IPDOM
+
+来源：[simt_stack.sv](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_hw/rtl/simt_stack.sv)，模块开头教学注记；对应 03 册 §4。
+
+- Warp 内 Lane 锁步执行；条件分支使 taken 与 fall 两组 Lane 需要分开执行。
+- 两条路径可以串行执行，但必须在二者都必经的控制流汇合点会合，即 post-dominator。
+- 编译器静态求 immediate post-dominator（IPDOM），在分歧前发射 SSY，把再收敛地址 RPC 压入 SIMT Stack。
+- 栈项保存 RPC、NextPC、active mask、dflag；TOS 决定下一条 PC 与当前 active mask。
+- 嵌套分歧通过栈式管理实现内层先汇合、外层后汇合。
+- 源码注释还解释路径重排：优先执行 active Lane 更多的路径，以限制栈深。
+- 注释明确提到 pre-Volta 风格 SIMT 语义可能出现 SIMT deadlock：先到达再收敛点的 Lane 被挂起，无法执行释放锁的路径；示例测试 t_cas_spinlock 预期 ERR_DEADLOCK。
+
+**考试相关性推断：高。**除 4-lane mask 手算外，应理解“为什么需要 IPDOM”“SSY 的作用”“路径串行与再收敛”以及 SIMT Stack 对控制流的管理。死锁例子作为机制理解，不假定一定出题。
+
+### 8.2 Scoreboard：为什么是 4 项/warp
+
+来源：[scoreboard.sv](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_hw/rtl/scoreboard.sv)，模块开头教学注记。
+
+- 每 Warp 最多追踪 4 个已发射、尚未写回的目的寄存器。
+- D 级生成 depvec；只有 depvec==0 的指令才可在 I 级发射；W 级写回后释放对应项。
+- 追踪的是未完成目的寄存器，而不是存储全部寄存器依赖图。
+- 注释解释 4 项与该模型 SP 流水线 4 拍延迟相对应：同一 Warp 连续发射 4 条 ALU 指令后，第 5 条若依赖第 1 条结果就必须等待。
+- 在该模型的顺序发射/collector 约束下，简单 scoreboard 可检测 RAW/WAW/WAR。
+
+**考试相关性推断：高。**重点是 scoreboard 如何检测依赖、依赖未解除时为什么不能 issue，以及它如何避免流水线冒险；4 项容量和 SP=4 是本模型参数。
+
+### 8.3 Operand Collector：寄存器 Bank 冲突与 Replay 的区别
+
+来源：[operand_collector.sv](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_hw/rtl/operand_collector.sv)，模块开头教学注记。
+
+- 该模型用 4 个单端口逻辑 RF bank 和 8 个 collector unit。
+- 写回优先占用一个 bank，其他最多 3 个 bank 可用于读操作数。
+- 同 bank 读冲突在 collector 内延迟，不产生 replay。
+- LSU 的 Shared Bank Conflict、L1 miss、PRT 满、WDB 满则可能触发 replay；指令留在 ibuf，下拍重试，其他 Warp 继续执行。
+- 教学注记反对把单一全局 stall 传播到所有 Warp，因为这会损失 GPU 通过其他 Warp 隐藏延迟的机会。
+
+**考试相关性推断：高。**尤其适合比较 register-bank conflict、memory-system replay 与 global pipeline stall 的差异。
+
+### 8.4 NSM 顶层 RTL 的简化边界
+
+来源：[nsm.sv](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_hw/rtl/nsm.sv)，模块开头“与真实硬件的简化差异”教学注记。
+
+该文件明确说明此顶层 RTL 是教学简化版，包含以下限制：
+
+- 每个时钟只服务一个 Warp，没有跨 Warp round-robin 调度器。
+- RF 读取简化，没有真正走 Operand Collector 的 4-bank 仲裁路径。
+- I-Cache 简化为单周期命中。
+- BRA 按统一跳转处理，不模拟 Lane 分歧。
+- L1D 仅例化，测试程序没有驱动访存接口。
+
+**重要使用规则：**不能只读 nsm.sv 就断言完整 NutShellGPU 架构没有 Warp 调度或分支分歧。理解完整机制时，以 01/03/04 册规格与相应模拟器为主；nsm.sv 用来学习该教学 RTL 顶层及其明确简化范围。
+
+### 8.5 L1D：非停滞接口与一致性限制
+
+来源：[l1d.sv](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_hw/rtl/l1d.sv)，模块开头教学注记。
+
+- L1D 资源不足时返回拒绝，由 LSU replay，不把全局 stall 向流水线深处传播。
+- 接口区分 accept、replay、miss；accept 与 miss 可以同时为真，表示请求已接受但要等待 fill。
+- 该教学模型的 L1D 之间不互保一致；可写共享数据需通过 L2 与 MEMBAR.GL/原子等机制管理。
+- VI/VT 的动机是避免每次访问先经过 MMU 翻译；代价与 alias/跨 NSM 一致性限制由基线恒等映射和软件策略规避。
+
+**考试相关性推断：中高。**适合帮助理解 cache miss、MSHR/PRT、replay 和缓存一致性边界；具体 VI/VT 参数属于模型扩展。
+
+### 8.6 DRAM Controller：FR-FCFS
+
+来源：[dram_ctrl.sv](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_hw/rtl/dram_ctrl.sv)，模块开头教学注记。
+
+- 每通道 8 个 Bank，各自维护行缓冲状态。
+- 通道命令/数据总线由各 Bank 共享。
+- FR-FCFS：优先服务 row hit；否则选择最老请求。
+- tCAS/tRCD/tRP/tRAS/tRC 等时序决定命令可发射条件；总线竞争也会造成排队。
+
+**考试相关性推断：中。**若课程存储系统章节讲 DRAM Bank、Row Buffer、Row Hit 与调度，可作为示例；具体 GDDR5 数值是 NutShellGPU 模型参数。
+
+## 9. PROGRAMMING_GUIDE 的教材交叉引用
+
+来源：[NutShellGPU/PROGRAMMING_GUIDE.md](https://gitee.com/gpuap/NutShellGPUbackend/blob/main/NutShellGPU/PROGRAMMING_GUIDE.md)。
+
+该指南直接把实现内容映射到教材章节/页码（以下是**教材页码，不是课堂 PPT 页码**）：
+
+- 第 1 章 §1.2 GPU Hardware Basics，p.2：整体 GPU 芯片结构。
+- 第 3 章 §3.1 One-Loop Approximation，p.22。
+- 第 3 章 §3.1.1 SIMT Execution Masking，p.23。
+- 第 3 章 §3.1.2 SIMT Deadlock and Stackless SIMT Architectures，p.26。
+- 第 3 章 §3.1.3 Warp Scheduling，p.31。
+- 第 3 章 §3.3 Three-Loop Approximation，p.35。
+- 第 3 章 §3.4 Research Directions on Branch Divergence，p.41。
+- 第 4 章 §4.1 First-Level Memory Structures，p.67。
+- 第 4 章 §4.1.1 Scratchpad Memory and L1 Data Cache，p.68。
+- 第 4 章 §4.3 Memory Partition Unit，p.75。
+- 第 4 章 §4.3.3 Memory Access Scheduler，p.76。
+
+指南还给出执行掩码关系：
+
+exec_mask = tos.mask & guard_mask & lane_valid
+
+其中分别代表 SIMT 栈顶掩码、谓词保护掩码和 Lane 有效位。指南指出遗漏 guard_mask 会使受谓词保护的 BRA 行为错误，导致控制流错误。
+
+**考试相关性推断：高。**这一公式很适合结合 4-lane mask 题理解“栈掩码”和“谓词掩码”不是同一个东西。不要把教材页码误填为课堂讲义页码；后续仍需对照课程 PDF 页码。
+
+## 10. 源码审阅范围与未完成项
+
+已完成关键文件首轮阅读：simt_stack.sv、scoreboard.sv、operand_collector.sv、nsm.sv、l1d.sv、dram_ctrl.sv，以及 PROGRAMMING_GUIDE.md。
+
+尚未完成：
+
+- 全部 RTL 的逐行注释审阅（例如 noc.sv、l2.sv、pkg/defines）。
+- NutShellGPU C++ FuncSim/CycleSim 对应实现的交叉核对。
+- 两仓库全部提交历史、差异和公开 PR/Issue 评论的系统性审阅。
+- 与课堂 PPT 精确页码的三向映射。
+
+后续不能把源码教学简化当作完整架构规格；所有模型特定值继续加 NutShellGPU 标签。
