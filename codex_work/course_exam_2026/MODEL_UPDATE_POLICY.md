@@ -138,3 +138,21 @@ Sources:
 5. Prefer the model with the best exam score under reliable offline runtime and acceptable speed, not the biggest model or the highest generic leaderboard score.
 6. Check each GGUF's chat template and Bionic/llama.cpp architecture compatibility before download. A model card or GGUF file existing does not prove compatibility with the installed Bionic runtime.
 7. No model has yet been downloaded or run on the laptop. All performance claims remain hypotheses until measured.
+
+## 8. User-selected first deployment model (2026-12-05)
+
+The user explicitly chose Qwen3.5-4B Q4_K_M as the first local deployment model. This is a practical first prototype choice, not a decision that Qwen is the final winning model family. Cross-vendor evaluation remains open after the runtime and exam workflow are working.
+
+- Repository: https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
+- Revision: e52a809eba94f740f51bdd80a73f189d06ac9347
+- File: Qwen3.5-4B-Q4_K_M.gguf
+- Size: 2,707,513,696 bytes (2.71 GB)
+- SHA256: 25082a7dd3776cc3c741c6347d3bd04523f05796607b3fbc32fa3a25dfa1418c
+- Pinned download: https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF/resolve/e52a809eba94f740f51bdd80a73f189d06ac9347/Qwen3.5-4B-Q4_K_M.gguf
+
+Network interpretation:
+- Browser access to huggingface.co and lmstudio.ai is confirmed by the user; Bionic Explore still fails.
+- No evidence currently shows a Hong Kong IP regional block by LM Studio Bionic.
+- Hugging Face model file downloads redirect to separate Xet/CDN hostnames, so opening the Hub homepage alone does not prove the large file endpoint is reachable.
+- Download the pinned GGUF in Chrome first. Success distinguishes a Bionic app/catalog path problem from a broader HF file CDN route problem. Failure requires inspection of the final redirected host and browser error.
+- Downloading a GGUF does not install the Bionic CUDA Runtime or guarantee Bionic indexes the external file. After download, verify SHA256 and inspect Settings → Local Models → Library.
