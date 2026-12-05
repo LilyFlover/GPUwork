@@ -220,3 +220,25 @@
 | Tiled Convolution / Halo / Data Reuse | 周05.pdf pp.56–64、79–88 | NutShellGPU 04 册 §§1–3（存储路径） | A |
 
 来源边界：课程 PPT 讲解 CUDA API 与算法模式；NutShellGPU 01 册提供该教学架构的精确线程线性化、BAR.SYNC、MEMBAR 和 Atomic 语义。04周.pdf p.131 的文本提取显示右花括号先于 __syncthreads()，屏障位于输出有效性 if 之外，与 p.107 全 Block barrier 规则一致。详见 TEACHER_NOTES_EXAM_MAP.md §17。
+
+
+## 十一、OpenCL / OpenACC / OpenMP / MPI / Multi-GPU
+
+| 知识点 | 课堂来源（PDF 页码） | 核心抽象 / 需要掌握 | 优先级 |
+|---|---|---|---|
+| OpenCL Data Parallel Model | 周07.pdf pp.4–14 | NDRange、Work-group、Work-item、SPMD、Work-group barrier | A |
+| OpenCL Device/Memory/Host API | 周07.pdf pp.15–33 | Compute Unit/PE、Global/Constant/Local/Private、Context、Queue、Buffer、Kernel launch | A |
+| OpenACC | 周07.pdf pp.35–57 | pragma、copyin/copyout、parallel vs kernels、Gang/Worker | A |
+| OpenMP | 周07.pdf pp.60–70 | shared-memory Thread Team、parallel/parallel for、shared/private、barrier/critical/single | A |
+| Multi-GPU CUDA APIs | 周07.pdf pp.72–88 | cudaSetDevice、Peer Access、cudaMemcpyPeerAsync、Unified Addressing | A |
+| Multi-GPU scheduling patterns | 周07.pdf pp.89–100 | Batch vs Cooperative、OpenMP Host Threads + Streams、Cooperative Multi-Device Launch 条件 | A |
+| MPI Process Model | 周07.pdf pp.103–117、147 | Process/Rank/Communicator、Send/Recv、Barrier、Collectives | A |
+| MPI Stencil / Domain Decomposition | 周07.pdf pp.119–130、132–146 | Z-axis decomposition、Halo/Ghost、MPI_Sendrecv、MPI+CUDA Host staging、Streams | A |
+
+比较边界：
+- OpenMP 是课件中的单机共享内存线程模型；MPI 是分布式进程/消息传递模型。
+- 周07.pdf pp.72–100 的 OpenMP 用法是 Host Threads 管理多块 CUDA GPU，不是 OpenMP target offload。
+- MPI+CUDA 详细 Stencil 示例使用 Host Buffer 的 D2H/MPI/H2D 路径；没有证据表明课件示例使用 GPU-aware MPI。
+- 课件的 Cooperative Multi-Device Launch 限制属于该特殊机制，不应泛化为普通 Multi-GPU 程序的必要条件。
+
+详见 TEACHER_NOTES_EXAM_MAP.md §18 与 knowledge/parallel_programming_models_opencl_openacc_openmp_mpi.md。
