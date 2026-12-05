@@ -5,7 +5,7 @@
 - Owner：用户
 - Orchestrator / 资料研究：ChatGPT
 - Engineering / 可复现工具：Codex（仅在用户要求后执行）
-- 状态：资料盘点与范围初始化完成；访存合并知识样板 v0.2、Shared Bank Conflict 知识笔记 v0.1、4-lane SIMT 专题笔记 v0.2 已建立；教师文档/关键 RTL/课堂页码映射 v0.5 首轮完成；嵌套 SSY/RTL R2 独立复核、其他知识域映射、题库和本地模型尚未完成
+- 状态：资料盘点与范围初始化完成；访存合并知识样板 v0.2、Shared Bank Conflict 知识笔记 v0.1、4-lane SIMT 专题笔记 v0.2、Warp Scheduling/Scoreboard/Operand Collector 知识笔记 v0.1 已建立；教师文档/关键 RTL/课堂页码映射 v0.6 首轮完成；嵌套 SSY/RTL R2 独立复核、其余知识域映射、题库和本地模型尚未完成
 
 ## 1. 目标
 
@@ -92,7 +92,7 @@
 
 ### Phase 2 — 知识库与速查资料
 
-状态：**进行中**（knowledge/memory_coalescing.md v0.2；knowledge/shared_memory_bank_conflict.md v0.1；knowledge/simt_branch_reconvergence_4lane.md v0.2）。
+状态：**进行中**（knowledge/memory_coalescing.md v0.2；knowledge/shared_memory_bank_conflict.md v0.1；knowledge/simt_branch_reconvergence_4lane.md v0.2；knowledge/warp_scheduler_scoreboard_operand_collector.md v0.1）。
 
 - 按课程知识域整理短笔记，不照搬讲义。
 - 关键概念包括定义、机制、适用条件、公式/伪代码、典型误区。
@@ -162,7 +162,7 @@
 ## 8. 当前下一步
 
 1. 用户有缺失讲义或习题时，直接补充上传；不必等待全部资料齐全。
-2. ChatGPT 已建立 Memory Coalescing v0.2、Shared Memory Bank Conflict v0.1、4-lane SIMT v0.2 三份知识笔记，并定位相关课堂 PPT 页码；下一步并行推进 SIMT 实现问题的独立复核，以及 Warp Scheduling、Scoreboard、Operand Collector、Instruction Replay 的课堂页码和教师代码映射。
+2. ChatGPT 已建立 Memory Coalescing v0.2、Shared Memory Bank Conflict v0.1、4-lane SIMT v0.2 三份知识笔记，并定位相关课堂 PPT 页码；下一步并行推进 SIMT 实现问题的独立复核，以及 GPU 总体架构、NoC/L2/DRAM、CUDA Kernel 编程与同步、并行编程模型的课堂页码和教师代码映射。
 3. 在确认题目来源后再冻结 10 题样板；教师答案与模型语料始终分开。
 4. 再进行 LM Studio 模型对照和断网重启验收。
 
@@ -207,11 +207,11 @@
 - 该 HW2 项目的 SIMT Stack Depth=8 是作业参数，不代表考试题必然使用深度 8。
 - 03/04 册的【F】表示功能模拟器语义标记，不是考试重点标记。
 - GPU加速实施手册.md 自身标记为教师/助教内部资料，不导入学生考试语料。
-- 教师文档与关键 RTL 教学注释、SIMT 课堂 PPT 页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.5 §8–14；4-lane 专题笔记见 knowledge/simt_branch_reconvergence_4lane.md。CycleSim 复用 FuncSim，不能当作独立 SIMT Stack 验证；嵌套 SSY 下层 nextpc 仍有静态疑点。其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和可见 PR/Issue 评论尚待检查。
+- 教师文档与关键 RTL 教学注释、SIMT 课堂 PPT 页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.6 §8–15；4-lane 专题笔记见 knowledge/simt_branch_reconvergence_4lane.md。CycleSim 复用 FuncSim，不能当作独立 SIMT Stack 验证；嵌套 SSY 下层 nextpc 仍有静态疑点。其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和可见 PR/Issue 评论尚待检查。
 
 当前优先下一步：
 1. 对 SIMT 嵌套 SSY/RTL R2 静态疑点做独立复核，明确需要的严格测试断言；未经授权不运行或修改教师代码。
-2. 继续映射 Warp Scheduling、Scoreboard、Operand Collector、Instruction Replay，并区分 Register File Bank Conflict 与 Shared Memory Bank Conflict。
+2. 继续映射 GPU 总体架构、NoC/L2/DRAM、CUDA Kernel 索引/同步/并行模式与 OpenCL/OpenACC/OpenMP/MPI。
 3. 复核课程教师对 p.97 同址 Shared Bank 文字与 HW1 co 维度建议的解释；在得到澄清前保留来源差异。
 4. 补齐缺失讲义/教师习题后再冻结 10 题样板。
 
