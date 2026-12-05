@@ -131,3 +131,28 @@
 - NutShellGPU 03 册 §§5–8、scoreboard.sv、operand_collector.sv、nsm.sv。
 - 对应笔记：knowledge/warp_scheduler_scoreboard_operand_collector.md v0.1。
 - 课件 4 Collector Units 与 Gitee 8 Collector Units 差异见 TEACHER_NOTES_EXAM_MAP.md §15。
+
+### GPU 总体架构 / NoC / L2 / DRAM 页码与教师规格
+
+- 02周-2026秋.pdf pp.5–6：第 3–6 周 GPU 架构范围，包含总体架构、SIMT 核、NoC、L2、访存系统。
+- 03周.pdf pp.8–9：GPU 总体架构与 GPGPU-Sim 结构图；pp.34–37：SIMT Core、Cache、NoC；pp.94–100：存储类型；pp.102–103：CTA 调度。
+- 周05.pdf pp.24–30：DRAM Core Array、Burst、Banking、GPU off-chip memory subsystem。
+- NutShellGPU 00 册 §§2–4：系统级拓扑、GPC/NSM、NoC、Memory Partition。
+- NutShellGPU 04 册 §§7–9、11–12：地址映射、NoC、L2 slice、FR-FCFS、GDDR5 Bank/Row 时序。
+- 对应知识笔记：knowledge/gpu_overview_noc_l2_dram.md v0.1。
+- 当前课堂 PPT 只对 NoC/L2 给出高层结构示意；flit/VC、L2 参数、MP hash 和 FR-FCFS 来自教师 Gitee 规格，已明确区分。
+
+### CUDA 索引 / 同步 / Tile / Stencil 页码与教师规格
+
+- 04周.pdf pp.24–28：Host/Device、Grid/Block/Thread、1D 索引、Block 内协作。
+- 04周.pdf pp.48–52：多维 Grid、Row-major、PictureKernel、16×16 launch。
+- 04周.pdf pp.82–86：CUDA Memory Spaces、变量 scope/lifetime、Shared Memory。
+- 04周.pdf p.107：__syncthreads() 的 Block barrier 规则。
+- 04周.pdf pp.114–116、120–133：Tiled Matrix Multiplication、任意尺寸、边界处理。
+- 周05.pdf pp.4–6：多维 Block 线性化和 Warp 分组。
+- 周05.pdf pp.44–64：1D/2D Convolution、Ghost Elements、Tiled Convolution。
+- 周05.pdf pp.68–73：Pitch、图像矩阵、Constant Mask。
+- 周05.pdf pp.79–88：Stencil Tiling 数据复用估算。
+- NutShellGPU 01 册 §§1–3、7：线程线性化、通信同步、BAR.SYNC、MEMBAR、Atomic。
+- 对应知识笔记：knowledge/cuda_indexing_sync_tiled_patterns.md v0.1。
+- 04周.pdf p.131 的 barrier 代码缩进仅凭文本提取无法确认，已标为来源疑点；按 p.107 和 01 册全 CTA barrier 规则作答。
