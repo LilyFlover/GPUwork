@@ -1,7 +1,7 @@
-# 教师项目批注与考试相关内容映射（v0.3）
+# 教师项目批注与考试相关内容映射（v0.4）
 
 - 检索日期：2026-12-05（Asia/Shanghai）
-- 状态：教师文档与关键 RTL 教学注释首轮审阅完成；已定位 SIMT 课堂 PPT 页码并建立 4-lane 专题笔记；剩余 RTL、FuncSim/CycleSim、提交差异和公开讨论仍待审阅。
+- 状态：教师文档与关键 RTL 教学注释首轮审阅完成；已定位 SIMT 课堂 PPT 页码并建立 4-lane 专题笔记；已静态检查 FuncSim 与 CycleSim 语义调用关系，嵌套 SSY/RTL R2 疑点仍待独立核查。
 - 目的：把教师项目中的强调、提醒、限制、架构规格与课程大纲连接起来；不把所有工程参数都误当成考试重点。
 - 分类规则：
   - **教师明确考试提示**：原文直接提到期末考试。
@@ -349,3 +349,27 @@ exec_mask = tos.mask & guard_mask & lane_valid
 - t_diverge.cpp 的 test_nested_divergence 在 sync 错误时也将错误被检测到计为通过，不能单独证明嵌套路径成功执行或完整 R1/R2 轨迹正确。
 - 详细推演、代码位置与验证边界见上述专题笔记第 5–8 节。
 
+
+
+## 13. FuncSim/CycleSim 嵌套 SSY 静态追踪
+
+### 13.1 CycleSim 不是独立 SIMT Stack 实现
+
+来源：[cycle_sim.cpp](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_sim/timing/cycle_sim.cpp)。
+
+- CycleSim 的设计注释说明它复用 FuncSim 维护架构状态，在其上叠加时序状态。
+- writeback_tick 提交时调用 func.execute_inst(w, inst, exec_mask)，所以 SIMT Stack/PC 的功能语义仍由 FuncSim 提供。
+- 因此 CycleSim 不能作为与 FuncSim 独立的 SIMT Stack 正确性验证。
+
+### 13.2 t_diverge.cpp 的嵌套 PC 路径疑点
+
+来源：[t_diverge.cpp](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_sim/tests/t_diverge.cpp)、[func_sim.cpp](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_sim/func/func_sim.cpp)。
+
+- 测试外层 SSY 位于 PC 0x18，外层 BRA 位于 0x20，奇数 Lane taken 到 0x68，偶数 Lane fall-through 从 0x28 开始。
+- 两组各 16 Lane，按 popcount tie 规则 taken（奇数）先执行；之后偶数路径在 PC 0x40 执行内层 SSY（join 0x60），在 0x48 执行内层 BRA。
+- 内层 join PC 0x60 执行 BRA 0x78。FuncSim OP_SSY 新建 PC+8 帧，但未显式更新下层偶数路径帧；pop_reconverge 的中间帧分支也不更新该帧 nextpc。
+- 静态追踪显示内层父项 R2 弹出后，下层偶数帧可能仍指向 0x40，从而再次执行内层 SSY，而非继续到 0x78。
+- 这是源码级疑点，不是已运行确认的 Bug；没有构建、运行或修改教师仓库。
+- test_nested_divergence 若 sync 返回错误也可通过，因此现有测试不足以排除该疑点。
+
+更完整的逐步分析见 [4-lane SIMT 专题笔记](knowledge/simt_branch_reconvergence_4lane.md) §8.6–8.7。
