@@ -207,11 +207,11 @@
 - 该 HW2 项目的 SIMT Stack Depth=8 是作业参数，不代表考试题必然使用深度 8。
 - 03/04 册的【F】表示功能模拟器语义标记，不是考试重点标记。
 - GPU加速实施手册.md 自身标记为教师/助教内部资料，不导入学生考试语料。
-- 教师文档与关键 RTL 教学注释首轮审阅完成，详见 TEACHER_NOTES_EXAM_MAP.md §8–10；其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和可见 PR/Issue 评论尚待检查。
+- 教师文档与关键 RTL 教学注释、SIMT 课堂 PPT 页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.3 §8–12；4-lane 专题笔记见 knowledge/simt_branch_reconvergence_4lane.md。其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和可见 PR/Issue 评论尚待检查。
 
 当前优先下一步：
 1. 核查 03 册 R1/R2、C++ FuncSim 与 RTL op_advance 的差异，并厘清嵌套 SSY 后下层 nextpc 的保存。
 2. 对照 t_diverge.cpp 的测试断言，确定现有嵌套测试的证明力边界。
-3. 继续把 SIMT 以外的知识点映射到课堂 PDF 页码和 Gitee 文件章节。
+3. 继续把访存合并、Warp scheduling、Scoreboard、Operand Collector、Shared Bank Conflict 等知识点映射到课堂 PDF 页码和 Gitee 文件章节。
 
 进度以 [PROGRESS.md](PROGRESS.md) 为准；每次用户发起本项目工作时更新。
