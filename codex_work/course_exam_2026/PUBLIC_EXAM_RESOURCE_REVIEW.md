@@ -25,6 +25,7 @@
 
 - 直接来源：https://gitee.com/gpuap/NutShellGPUbackend/blob/main/GuidanceHW2Basic.md
 - 位置：§4.1 参数说明。
+- 已通过教师 Gitee 页面及 raw Markdown 复核；文件页标记 Zhao Di authored，当前文档提交为 `e421ac74464dc7ecdbbe209c887dd1d2b56c0e23`。
 - 教师原文：`RTL_NUM_LANES=4：SIMT 宽度 4，与期末考试 4-lane 手算题同构。`
 - 证据等级：**TEACHER_EXAM_HINT（教师明确考试提示）**。
 - 能够确认：应专项练习 4 个 Lane 的 SIMT 执行手算。
@@ -33,7 +34,7 @@
 对应学习来源：
 - https://gitee.com/gpuap/NutShellGPU/blob/master/NutShellGPU_spec/03_NSM_SIMT核心微结构.md
 - 位置：§4.7，4-lane 嵌套分支/SIMT Stack 示例。
-- 文档路径骨架包含初始 A（mask 1111）、分支路径 B（mask 1110）与 F（mask 0001），之后经过 C/D/E 等路径并在 G 汇合。
+- 已通过教师 Gitee raw Markdown 复核：教材图 3.2/3.3/3.4 的路径为 A/1111 → B/1110 与 F/0001 → 内层 C/1000、D/0110 → E 会合 → G 全会合。
 - 证据边界：这是模拟器规格中的强制测试例，不是期末原题；HW2 的 SIMT Stack Depth=8 也只是作业规格，不能推断考试固定使用深度 8。
 
 推荐把这一提示转成专门的手算练习：每一步列出 PC、Active Mask、待执行路径、SIMT Stack 内容、Push/Pop 和最终 Reconvergence。题目参数必须写明，不把模拟器所有实现细节当作考试固定条件。
