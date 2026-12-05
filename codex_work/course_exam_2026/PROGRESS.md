@@ -1,0 +1,47 @@
+# GPU 期末离线 AI 知识库 — 进度看板
+
+- Task ID：GPU-EXAM-KB-2026
+- Owner：用户
+- 最近更新：2026-12-05（Asia/Shanghai）
+- 进度口径：只记录有文件或测试证据的完成项；不以主观百分比代替验收。
+
+## 当前总览
+
+**状态：资料整理与知识样板阶段；尚未进入本地模型部署。**
+
+| 阶段 | 状态 | 当前证据 / 下一步 |
+|---|---|---|
+| Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
+| Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档首轮已读 |
+| Phase 1A 教师文档批注与考试映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.1；源码注释、PR/Issue 评论和完整 commit diff 尚待审阅 |
+| Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.1；下一份优先做 4-lane SIMT Stack 手算 |
+| Phase 3 十道测试题与独立答案 | 未开始 | 等待教师习题/答案；先完成教师来源核查 |
+| Phase 4 LM Studio 本地模型样板 | 未开始 | Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照；尚未本机验证 |
+| Phase 5 断网重启验收 | 未开始 | 需要模型、Embedding、Runtime、语料索引全部本地化后验收 |
+
+## 本轮完成（2026-12-05）
+
+- 检查教师 Gitee 的 NutShellGPU 和 NutShellGPUbackend 仓库入口及主要教学文档。
+- 确认 HW2 指引有一条直接考试提示：4-lane SIMT 宽度与期末 4-lane 手算题同构。
+- 将该提示与 NutShellGPU 03 册的 4-lane 嵌套分支/SIMT Stack 示例关联。
+- 初步提取线程层次、线性索引、同步边界、Warp 调度、Scoreboard、Operand Collector、Coalescing 和 Shared Bank Conflict。
+- 区分 HW1/HW2 作业要求与期末明确提示；未把作业参数自动标成考试参数。
+- 识别【F】是功能模拟器语义标记，不是考试重点标记。
+- 识别 GPU加速实施手册.md 自身标记为教师/助教内部资料，决定不导入学生考试语料。
+- 记录 NutShellGPU 项目简介“八册”与 README/实际目录“00–10 共 11 册”的不一致。
+
+## 当前下一步（建议执行顺序）
+
+1. **完成 4-lane SIMT 分支/再收敛知识条目**：以教师规格的 4-lane 例子为底稿，逐步列出 active mask、栈操作和路径恢复；明确这是自拟讲解，不是官方题解。
+2. **完成第二轮教师材料审阅**：查看相关 RTL 中的关键注释、提交差异和可见 PR/Issue 讨论，优先围绕 SIMT Stack、Scoreboard、Operand Collector、访存和同步；不碰标记为教师内部的手册内容。
+3. **建立知识点—课堂讲义页码—Gitee 文件/章节三向映射**：确保每条知识既对齐考试大纲，也能追溯教师项目来源。
+4. **补充教师习题与缺失讲义**：尤其 CUDA 第 5 课、CANN、大模型 GPU 编程、总复习和教师题目/标准答案。
+5. **完成 10 题小样板**：教师题优先；答案单独保存，不进入模型语料；不足部分用 GENERATED 自拟题标识。
+6. **再做 LM Studio 模型对照与离线验收**：不提前安装额外的 Gitee 项目构建工具链。
+
+## 更新规则
+
+- 用户每次发起本项目的新任务、上传新材料或要求检查进度时，更新本看板、任务书和 CHATGPT_LATEST.md。
+- 每条新资料记录来源、版本/commit、访问日期、文件路径、页码/章节和 SHA256（能取得时）。
+- 不进行未经要求的后台轮询；上游仓库变化在用户要求检查或开展下一轮审阅时核对。
+- 原始资料、教师答案、学生知识笔记和模型索引分开管理；任何新增资料不得覆盖原始文件。
