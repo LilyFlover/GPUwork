@@ -13,7 +13,7 @@
 |---|---|---|
 | Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
 | Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档与关键 RTL 教学注释首轮已读 |
-| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.5；关键 RTL 注释与 SIMT 课堂页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
+| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.6；关键 RTL 注释与 SIMT 课堂页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
 | Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.2；shared_memory_bank_conflict.md v0.1；simt_branch_reconvergence_4lane.md v0.2；FuncSim/CycleSim 关系已核对，嵌套 SSY/RTL R2 疑点待独立复核 |
 | Phase 3 十道测试题与独立答案 | 未开始 | 等待教师习题/答案；先完成教师来源核查 |
 | Phase 4 LM Studio 本地模型样板 | 未开始 | Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照；尚未本机验证 |
@@ -89,3 +89,11 @@
 - 记录两处来源差异：03周 p.97 的同址 bank conflict 文字与 Gitee 04 册/NVIDIA broadcast 规则不一致；HW1 §4.7 “按 co 维度相邻”与 §4.4 参考 NCHW/OIHW Kernel 的 ox-fastest 映射不完全一致。
 - 新建/更新知识笔记：memory_coalescing.md v0.2、shared_memory_bank_conflict.md v0.1。
 - 尚无直接证据表明 Coalescing 或 Shared Bank Conflict 被教师单独标为期末必考；当前优先级为基于课堂覆盖和大纲的高相关性推断。
+
+### Warp Scheduling / Scoreboard / Operand Collector / Replay（2026-12-05）
+
+- 03周.pdf pp.39–44：取址、译码、I-Buffer、发射与 Round-Robin Priority；pp.49–50 Scoreboard；pp.53–55 Operand Collector/RF Bank。
+- 9-10周.pdf pp.66–75 Warp Scheduling/延迟隐藏；pp.91–104 Two-Loop/Scoreboard；pp.106–117、141–145、163 Three-Loop/Operand Collector；pp.182–190 Instruction Replay。
+- NutShellGPU 03 册 §5–8 已对应核对：Warp 发射资格与 RR、每 Warp 4 项 depvec scoreboard、4 RF banks + 8 Collector Units、RF bank conflict delay 不触发 LSU replay。
+- 记录课堂 p.53 的 4 Collector Units 与 Gitee 规格/RTL 的 8 Collector Units 差异；同时保留 nsm.sv 顶层 RTL 的简化边界。
+- 新建 knowledge/warp_scheduler_scoreboard_operand_collector.md v0.1；尚未发现直接期末必考声明，考试相关性为基于课堂覆盖和大纲的高优先级推断。
