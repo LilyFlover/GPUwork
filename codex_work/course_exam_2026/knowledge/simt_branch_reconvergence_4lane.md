@@ -2,7 +2,7 @@
 
 - 版本：v0.3
 - 日期：2026-12-05（Asia/Shanghai）
-- 类型：GENERATED 学习笔记（依据教师公开规格/代码整理，不是教师原题或官方题解）
+- 类型：GENERATED 学习笔记（依据教师公开规格和课堂讲义整理，不是教师原题或官方题解）
 - 考试关联：高
 - 直接考试提示：NutShellGPUbackend / GuidanceHW2Basic.md §4.1 明确写明“SIMT 宽度 4，与期末考试 4-lane 手算题同构”。
 - 主要架构来源：NutShellGPU / NutShellGPU_spec/03_NSM_SIMT核心微结构.md §§4.1–4.7。
@@ -318,44 +318,11 @@ B 的主体
 
 ## 8. 考试复习边界与来源说明
 
-### 8.1 教师规格与 C++ FuncSim
-
-- 03 册 §§4.1–4.7 给出 StackEntry、SSY、BRA 分歧、路径重排、R1/R2、EXIT 和 A/B/F/C/D/E/G 四 Lane 路径骨架。
-- NutShellGPU_sim/func/func_sim.cpp 的 pop_reconverge 明确实现 R1（newpc==tos.rpc && !tos.dflag）和 R2（tos.dflag && pc==tos.rpc），并有“新 TOS nextpc==rpc 时暂不弹”的处理。
-- execute_inst 的 OP_BRA 分支会先压 fall、再压 taken；若 taken popcount 更少则交换，和 03 册 §4.3 的多数路径优先规则一致。
-- 这是静态源码审阅结果，不代表本笔记中的 A/B/F/C/D/E/G 符号化序列已在该模拟器运行验证。
-
-### 8.2 当前 RTL 的 R2 差异
-
-来源：NutShellGPU_hw/rtl/simt_stack.sv 的 op_advance 分支。
-
-- 03 册 §4.4 规定 R1 与 R2。
-- 当前 RTL 的 op_advance 实现只检查 advance_newpc == stack[tos].rpc 且 tos != 0 后弹栈；该条件对应 R1，没有显式检查 dflag 和“刚执行指令 PC == rpc”的 R2 条件。
-- RTL 注释称 R2 由父项下一次 advance 处理，但当前分支代码没有显式实现该判断。
-- 因此该文件当前的 op_advance 不能作为 03 册 R2 状态机的等价实现证据。需要单独核查 RTL 的设计意图、集成方式和测试覆盖；不在本任务中修改 RTL。
-
-### 8.3 嵌套 SSY 的下层 PC 保存问题（待核查，不宣称已证实为运行时 Bug）
-
-- 03 册 §4.2 规定 SSY 压入 {rpc=target,nextpc=PC+8,mask=TOS.mask,dflag=false}，但该段没有明确说明被压在下面的旧 TOS 如何保存/推进其 nextpc。
-- 当前 C++ execute_inst 的 OP_SSY 和 RTL op_ssy 都能看到新帧以 PC+8 初始化，但没有看到对下层旧帧 nextpc 的显式更新。
-- 在嵌套情形中，内层父项 R2 弹出后会重新暴露外层路径帧；它应从内层 SSY 之后的正确位置继续。旧帧 PC 如何保证正确，是精确重建嵌套快照前必须回答的问题。
-- 这是基于当前源码的静态疑点，尚未运行项目、尚未证明实际执行会失败；不得自行修改源码或把推测写成已确认缺陷。
-
-### 8.4 当前嵌套测试的证明力边界
-
-来源：NutShellGPU_sim/tests/t_diverge.cpp 的 test_nested_divergence。
-
-- 该测试使用 32-thread Warp：外层按奇偶 Lane 分支，偶数 Lane 内再按 bit1 分支。
-- 注释说明“内层重汇聚先于外层重汇聚”。
-- 但实际断言仅在 sim.sync() 返回 ERR_OK 时检查 max_stack_depth >= 3；若返回错误，则 CHECK(err != ERR_OK) 也被计为通过。
-- 因此它可以说明测试尝试覆盖嵌套分歧和深层栈，但**不能单独证明嵌套程序成功执行、最终结果正确或 R1/R2 全轨迹正确**。
-- test_basic_divergence 对单层分歧的 SSY/BRA 栈深、mask 和父项状态有更具体的断言，但它不是本例的双层嵌套四 Lane 测试。
-
-### 8.5 PC 与教材页码边界
-
-- 03 册 §4.7 只给出 A/B/C/D/E/F/G 与 mask 的路径骨架，没有给出本例所有指令的数值 PC 和 taken/fall 标签。
-- PROGRAMMING_GUIDE.md 引用教材第 3 章 §3.1.1 p.23、§3.1.2 p.26、§3.1.3 p.31、§3.1.4 p.32、§3.3 p.35；这些是教材页码，不是课程 PPT 页码。
-- NutShellGPU 的 32-lane 架构、具体实现参数与本题的 4-lane 手算缩例必须分开。HW2 的 SIMT Stack Depth=8 是作业参数，不是期末题已知参数。
+- 本笔记按教师公开规格 §§4.1–4.7 与课堂 PPT 的概念规则整理，供 4-lane 分支路径、活动掩码、popcount 顺序、内外层 join、R1/R2 手算复习。
+- 03 册 §4.7 只给出 A/B/F/C/D/E/G 与 mask 的路径骨架，没有给出本例所有指令的数值 PC 和完整指令序列；题目未给出的信息不自行补造。
+- 课堂 03周.pdf 的 T1–T4 示例、9-10周.pdf 的 PTX 示例、NutShellGPU 03 册 §4.7 的 A/B/F/C/D/E/G 路径是不同来源的示例，不可混为同一题。
+- NutShellGPU 的 32-lane 架构和 HW2 的 SIMT Stack Depth=8 是教学模型/作业参数；期末 4-lane 题应以题面明确给出的 Lane 数、mask、PC 和规则为准。
+- 本笔记不评价教师 RTL/FuncSim/CycleSim 的实现正确性；代码实现审查不属于本题库的考试复习任务。
 
 ## 9. 自测（GENERATED，不是教师原题）
 
