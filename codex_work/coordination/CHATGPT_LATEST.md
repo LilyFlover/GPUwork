@@ -35,9 +35,10 @@
 
 ## Laptop hardware and deployment configuration
 
-- Prior device record: Ryzen 7 5800H + NVIDIA RTX 3060 Laptop GPU (6 GB GDDR6) + approx. 14 GB system RAM.
-- This is a historical hardware record, not a fresh device probe. User should run `nvidia-smi` to confirm the current GPU, total VRAM and driver.
-- Quickstart now uses a conservative 4K Context first load, Auto GPU Offload, then 8K only after checking VRAM/RAM headroom. Prefer an LM Studio CUDA llama.cpp Runtime on Windows NVIDIA; no separate CUDA Toolkit installation is planned for the first test.
+- User supplied actual Windows `nvidia-smi` output on 2026-12-05: NVIDIA GeForce RTX 3060 Laptop, 6144 MiB; Driver 546.30; reported CUDA Version 12.3; 39 MiB / 6144 MiB in use, GPU Util 0%, P8, 10W / 88W, 55°C. Steam and QQ appear as C+G graphics processes; WDDM process-level VRAM values are N/A.
+- GPU visibility and an idle snapshot are confirmed; LM Studio Runtime compatibility and model inference are not yet tested.
+- NVIDIA CUDA release notes list Windows driver 546.12 for CUDA 12.3 Update 1 and 551.61 for CUDA 12.4 GA. Select a Runtime matching the actual driver; if LM Studio reports an insufficient driver, stop and inspect the exact message before updating drivers.
+- Quickstart uses 4K Context first, Auto GPU Offload, then 8K only after checking VRAM/RAM headroom. No separate CUDA Toolkit installation is planned for the first test.
 - If OOM: reduce Context first, then GPU Offload layers; record actual memory before changing models.
 
 ## Model candidates
