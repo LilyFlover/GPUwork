@@ -153,3 +153,16 @@
 - 因此 SIMT 分支分歧、active mask、SIMT Stack 和 reconvergence 应列为最高优先级的手算训练内容。
 - **限制**：HW2 的 SIMT Stack Depth=8 是作业规格，不是期末固定条件；目前没有教师公布的完整考试题干或分值。
 - 更完整的教师批注与推断边界见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
+
+## 六、SIMT 分支与再收敛：课堂页码映射
+
+| 知识点 | 课堂来源（PDF 页码） | 对应教师 Gitee 来源 | 当前优先级 |
+|---|---|---|---|
+| Warp 调度单位、32-thread Warp、Warp 内 SIMD | 周05.pdf pp.4–8 | NutShellGPU 01/03 册 | A |
+| Control Divergence 定义与简单例子 | 周05.pdf pp.9–10 | NutShellGPU 03 册 §4.3 | A |
+| Per-Warp Reconvergence Stack、PC/RPC/Active Mask | 03周.pdf pp.46–47 | NutShellGPU 03 册 §§4.1–4.3 | A |
+| 嵌套控制流与 PTX SIMT Stack 操作 | 9-10周.pdf pp.20–23 | NutShellGPU 03 册 §§4.2–4.7 | A |
+| Reconvergence point 与 IPDOM | 9-10周.pdf pp.24–25 | NutShellGPU simt_stack.sv 教学注记 | A |
+| SIMT Stack 在分支收敛时的隐式同步/线程合并 | 11周2.pdf p.26 | NutShellGPU 03 册 §4 | B |
+
+注意：03周 PPT 的 T1–T4 示例、9-10周 PPT 的 PTX 示例、NutShellGPU 03 册 §4.7 的 A/B/F/C/D/E/G mask 路径是不同来源的示例，不能合并成一题或互相替换。完整映射和实现核查见 TEACHER_NOTES_EXAM_MAP.md §11–12。
