@@ -47,6 +47,10 @@
 - Neither has been downloaded or tested on the user's laptop.
 - First Context Length: 8K; measure actual RAM and latency.
 
+## Local exam assistant prompt
+
+- [LOCAL_EXAM_ASSISTANT_PROMPT_v0.1.md](../course_exam_2026/LOCAL_EXAM_ASSISTANT_PROMPT_v0.1.md) is ready to paste into the local model. It defines LOOKUP / SOLVE modes, teacher-source priority, citation/page rules and uncertainty handling. It has not yet been tested against a running local model.
+
 ## Pending searchable PDF fallback
 
 A Ctrl+F revision PDF containing curated self-written notes, formulas, page index and questions is planned after the knowledge notes/question bank stabilize. Original teacher PDFs remain in Project Sources / user's local materials; they are not copied to GitHub until sharing permissions are confirmed.
