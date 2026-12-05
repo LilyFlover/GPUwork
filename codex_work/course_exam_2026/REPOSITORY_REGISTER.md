@@ -118,3 +118,13 @@ Git 已在用户既有 Windows 工作流中安装；不需要 Gitee 专用桌面
 - 如上游更新，先比较 diff，再更新知识笔记和索引；不要静默覆盖旧版本。
 
 考试前应将选定版本的必要资料保存到本地离线语料。考试期间不得依赖 Gitee 在线访问。
+
+## 7. 教师批注与考试映射
+
+- 详细的教师文档强调、明确考试提示、知识点映射、优先级推断和排除规则见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
+- 直接考试提示：NutShellGPUbackend 的 GuidanceHW2Basic.md §4.1 明确把 4-lane SIMT 规格与期末 4-lane 手算题联系起来。
+- 对应架构材料：NutShellGPU 的 03_NSM_SIMT核心微结构.md §4.7 有 4-lane 嵌套分支/SIMT Stack 示例。
+- 不要把 HW2 的 SIMT Stack Depth=8 误当作期末考试题固定参数。
+- 03/04 册的【F】是功能模拟器实现语义标记，不是考试重点标签。
+- 文件 GPU加速实施手册.md 的文档头标记为教师/助教内部资料，明确要求不进入学生仓库；因此不纳入本考试知识库。
+- 目前仅完成文档首轮审阅；RTL 注释、完整 commit diff 与公开 PR/Issue 评论尚待第二轮。
