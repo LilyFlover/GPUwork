@@ -89,5 +89,5 @@
 - 关键 RTL 教学注释已完成首轮审阅；剩余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和公开 PR/Issue 评论仍待检查。
 
 - 4-lane SIMT 知识笔记：[knowledge/simt_branch_reconvergence_4lane.md](knowledge/simt_branch_reconvergence_4lane.md)。
-- 课堂 PPT 页码和规格/实现差异：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §11–12。
+- 课堂 PPT 页码和规格/实现差异：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §11–13。
 - 当前进度：[PROGRESS.md](PROGRESS.md)。
