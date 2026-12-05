@@ -190,3 +190,33 @@
 | Instruction Replay / Structural Hazards | 9-10周.pdf pp.182–190 | NutShellGPU 03 册 §5、04 册访存 replay 规则、operand_collector.sv 注释 | A |
 
 参数差异：03周.pdf p.53 画出 4 个 Collector Units；NutShellGPU 03 册和 operand_collector.sv 使用 8 个。题目指定模型后再代入，不把其当成通用硬件常数。详见 TEACHER_NOTES_EXAM_MAP.md §15。
+
+## 九、GPU 总体架构 / NoC / L2 / DRAM 映射
+
+| 知识点 | 课堂来源（PDF 页码） | 教师 Gitee 来源 | 优先级 |
+|---|---|---|---|
+| GPU 总体层次：SIMT Cluster/Core、互连、访存与 DRAM | 03周.pdf pp.8–9、34–37 | NutShellGPU 00 册 §2–4 | A |
+| Register/Shared/L1/Constant 存储层次 | 03周.pdf pp.94–100；04周.pdf pp.82–86 | NutShellGPU 00 册 §§3、6；04 册 §§1–6 | A |
+| CTA Work Distributor / CTA 调度 | 03周.pdf pp.102–103 | NutShellGPU 00 册 §4.1 | A |
+| NoC 拓扑、flit、virtual channel、仲裁 | 03周.pdf p.9、p.34（课堂为高层示意） | NutShellGPU 00 册 §4.3；04 册 §8 | A |
+| Memory Partition、L2 slice、地址映射 | 03周.pdf p.9、p.34（高层结构） | NutShellGPU 00 册 §4.4；04 册 §§7、9 | A |
+| DRAM Channel/Bank/Burst 与片外带宽 | 周05.pdf pp.24–30 | NutShellGPU 00 册 §3；04 册 §§11–12 | A |
+| FR-FCFS、Row hit/miss 与 DRAM 时序 | 周05.pdf pp.24–30（概念） | NutShellGPU 04 册 §§11–12 | A |
+
+边界：课堂 PPT 对 NoC/L2 的内部协议展开有限；flit/VC、L2 slice 参数、XOR MP hash、FR-FCFS 是 NutShellGPU 规格补充。NutShellGPU 的 Fermi/Kepler 教学基线参数不可泛化为所有 GPU。详见 TEACHER_NOTES_EXAM_MAP.md §16。
+
+## 十、CUDA 索引、同步与并行计算模式
+
+| 知识点 | 课堂来源（PDF 页码） | 教师 Gitee 来源 | 优先级 |
+|---|---|---|---|
+| Host/Device、Grid/Block/Thread、1D index | 04周.pdf pp.24–28 | NutShellGPU 01 册 §§1–2 | A |
+| 2D Grid、Row-major、Pitch 与边界检查 | 04周.pdf pp.48–52；周05.pdf pp.68–71 | NutShellGPU 01 册 §2 | A |
+| Warp 线程线性化与 Lane 分组 | 周05.pdf pp.4–6 | NutShellGPU 01 册 §2 | A |
+| Register/Shared/Global/Constant scope 与 lifetime | 04周.pdf pp.82–86 | NutShellGPU 01 册 §3 | A |
+| __syncthreads / CTA barrier | 04周.pdf p.107；pp.114–116 | NutShellGPU 01 册 §7.1 | A |
+| Atomic / MEMBAR / 跨 CTA 通信 | 04周.pdf p.27（Atomic/Barrier 提及） | NutShellGPU 01 册 §§2.2、7.2–7.3；04 册 §13 | A |
+| Tiled Matrix Multiplication 与任意尺寸处理 | 04周.pdf pp.88–118、120–133 | NutShellGPU 01 册 §§2–3 | A |
+| Stencil / 1D、2D Convolution / Ghost Elements | 周05.pdf pp.43–64 | NutShellGPU 01 册 §3（地址空间） | A |
+| Tiled Convolution / Halo / Data Reuse | 周05.pdf pp.56–64、79–88 | NutShellGPU 04 册 §§1–3（存储路径） | A |
+
+来源边界：课程 PPT 讲解 CUDA API 与算法模式；NutShellGPU 01 册提供该教学架构的精确线程线性化、BAR.SYNC、MEMBAR 和 Atomic 语义。04周.pdf p.131 的 barrier 缩进文本提取存在歧义，按 p.107 的全 Block barrier 规则处理。详见 TEACHER_NOTES_EXAM_MAP.md §17。
