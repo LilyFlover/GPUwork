@@ -8,7 +8,7 @@
 
 ## 当前总览
 
-**状态：题库样板与本地模型部署准备已完成；2026-12-05 已取得本机 nvidia-smi 输出，确认 RTX 3060 Laptop 6GB 可见、当时仅占用 39 MiB 显存；下一步核对 LM Studio Runtime 与 546.30 驱动兼容性。**
+**状态：题库样板与本地模型部署准备已完成；2026-12-05 已取得本机 nvidia-smi 输出，确认 RTX 3060 Laptop 6GB 可见、当时仅占用 39 MiB 显存；用户已下载 LM Studio Bionic 安装包；下一步确认安装启动并检查 Bionic Settings → Runtime 与 546.30 驱动兼容性。**
 
 | 阶段 | 状态 | 当前证据 / 下一步 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | Phase 1A 教师 Gitee / 课堂页码映射 | 首轮完成并归档 | TEACHER_NOTES_EXAM_MAP.md v0.8；仅用于定位考试相关知识，不继续审查教师代码实现 |
 | Phase 2 知识笔记 | 进行中 | 共 10 份：GPU 架构、SIMT、Coalescing、Shared Bank、Scheduler、CUDA Indexing/Sync、并行模型、Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention |
 | Phase 3 10 道测试题与独立答案 | 样板已建立 | 10 道 GENERATED 题、独立评分答案、三轮评测表；教师原题/标准答案尚未取得 |
-| Phase 4 LM Studio 本地模型样板 | 待本机启动 | nvidia-smi 已确认 RTX 3060 Laptop 6GB、Driver 546.30、CUDA 显示 12.3、空闲占用 39 MiB；待选兼容 Runtime 并下载模型；4K 起步再试 8K |
+| Phase 4 Bionic 本地模型样板 | 安装包已下载，待启动 | nvidia-smi 已确认 RTX 3060 Laptop 6GB、Driver 546.30、CUDA 显示 12.3、空闲占用 39 MiB；Bionic Settings → Runtime 待检查；Local Models → Explore 待下载 Qwen3.5-4B；4K 起步再试 8K |
 | Phase 5 断网重启验收 | 未开始 | 模型、Runtime、Embedding、资料索引准备好后再断网重启 |
 
 ## 本轮完成（2026-12-05）
@@ -30,7 +30,7 @@
 - 建立 questions/SAMPLE_10Q_v0.1.md：10道跨知识域 GENERATED 练习题，覆盖 GPU 架构、SIMT、Scheduler、Coalescing、Shared Bank、CUDA Tiling、并行模型、Triton、Tile/CANN、FlashAttention。
 - 建立 answer_key_private/SAMPLE_10Q_ANSWER_KEY_v0.1.md、evaluation/SAMPLE_10Q_SCORECARD_v0.1.md 和 MODEL_CORPUS_POLICY.md；评分答案和评测结果明确排除模型语料。
 - 在线核对模型目录：Qwen3.5-4B Q4_K_M 约2.71GB；Qwen3-4B-Instruct-2507 Q4_K_M 约2.5GB。尚未在用户笔记本下载或运行。
-- 查阅 LM Studio 官方离线说明与 Chat with Documents/RAG 文档；模型聊天、文档问答和本地服务在所需文件下载后可离线，但运行时/模型/Embedding 必须提前准备。
+- 查阅 LM Studio Bionic 官方本地模型、Local/Cloud 选择和离线能力说明；模型聊天、文档问答和本地服务在所需文件下载后可离线，但运行时/模型/Embedding 必须提前准备。
 
 ## 题库结构
 
@@ -67,7 +67,7 @@
 
 ## 当前下一步（建议执行顺序）
 
-1. 用户先在 Windows PowerShell 运行 nvidia-smi，复核 RTX 3060 型号、显存和当前驱动；随后安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与 CUDA Runtime，以 4K Context 完成首次加载，再视显存余量试 8K。
+1. 用户已提供 nvidia-smi 输出；当前先安装并启动已下载的 Bionic，检查 Settings → Runtime，再从 Local Models → Explore 下载 Qwen3.5-4B Q4_K_M，以 4K Context 首测，再视显存余量试 8K。
 2. 记录模型加载、RAM、首 Token 延迟、生成速度和 Runtime 版本。
 3. 用一份知识笔记和一份课程 PDF 测试内置 Chat with Documents，核对文件名、页码和检索质量；页码不可靠时再开发本地全文索引。
 4. 使用 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测。
@@ -102,7 +102,7 @@
 
 - 根据此前设备记录，将笔记本配置补充为 Ryzen 7 5800H + NVIDIA RTX 3060 Laptop GPU（6 GB GDDR6）+ 约14 GB 系统内存。
 - 此记录尚未通过本轮本机命令复核；当前驱动版本和可用显存仍待 nvidia-smi 输出。
-- LM Studio 首测调整为 4K Context 起步、Auto GPU Offload；基础问答稳定后再测试 8K。若 OOM，优先降低 Context 或 GPU Layers。
+- Bionic 首测调整为 4K Context 起步、Auto GPU Offload（若界面提供可配置项）；基础问答稳定后再测试 8K。若 OOM，优先降低 Context 或 GPU Layers。
 - 不需要单独安装 CUDA Toolkit；先使用 LM Studio 自带/管理的兼容 Runtime。未在笔记本实测前不宣称模型已能全层驻留显存。
 
 - 新建 LOCAL_EXAM_ASSISTANT_PROMPT_v0.1.md：定义查资料/解题两种模式、教师资料优先级、页码引用和不确定性规则；待模型加载后进行实际效果测试。
@@ -115,3 +115,13 @@
 - 结论：GPU 被驱动正常识别，采样时基本空闲。该输出不代表 CUDA Toolkit 已安装，也不证明 LM Studio Runtime 已成功加载。
 - 驱动兼容性提醒：NVIDIA CUDA Release Notes 将 546.12 列为 CUDA 12.3 Update 1 对应 Windows 驱动，将 551.61 列为 CUDA 12.4 GA 对应 Windows 驱动。应根据 LM Studio Runtime 实际要求选择，不提前假设 546.30 能运行任意 CUDA 12 Runtime；若提示驱动不足，先回报提示再决定是否更新驱动。
 - 尚未下载 LM Studio、Runtime 或模型，未进行推理测试。
+
+
+## Bionic 选型更新（2026-12-05）
+
+- 用户说明已下载 LM Studio Bionic 安装包。官方文档确认 Bionic 是与传统 LM Studio 分开的 Windows 应用，支持本地模型；本轮不要求另装传统 LM Studio。
+- 模型下载入口：Settings → Local Models → Explore；下载后在 Library 查看，并在 Session 模型选择器中明确选择 Local。
+- Runtime 入口：Settings → Runtime；检查兼容的 Windows NVIDIA llama.cpp Runtime。当前驱动 546.30；若 Runtime 提示驱动不兼容，先保存报错，不自行升级驱动。
+- Bionic 同时支持 Cloud / Remote 模式。考试系统必须使用 Local；Cloud 依赖网络和账户计费，Remote 依赖其他设备。
+- 首轮文档工作流可测试 Bionic Work Project，但页码引用准确性未验证；若不可靠，再评估传统 LM Studio Chat with Documents 或独立本地页码 RAG。
+- 目前只确认安装包已下载；Bionic 是否安装启动、模型是否下载和推理均未确认。
