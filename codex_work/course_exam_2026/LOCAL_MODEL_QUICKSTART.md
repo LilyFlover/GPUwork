@@ -94,9 +94,15 @@ nvidia-smi -l 1
 - 是否会主动说明适用条件，而不是编造硬件参数；
 - RAM 峰值、模型加载时间、首 Token 延迟、生成速度。
 
-## 5. 首轮文档问答测试
+## 5. 使用课程 System Prompt
 
-模型基础问答通过后：
+基础模型 Smoke Test 通过后，将 [LOCAL_EXAM_ASSISTANT_PROMPT_v0.1.md](LOCAL_EXAM_ASSISTANT_PROMPT_v0.1.md) 的完整内容粘贴到本地聊天的 System Prompt / 系统提示词位置（若当前界面没有独立 System Prompt 栏，可作为第一条固定指令发送，并在三轮评测中保持一致）。
+
+它要求模型优先依据教师资料、区分外部补充、标注文件/页码、条件不足时不猜测。先保存一份本地副本，之后 Bare / Manual-page / Auto-RAG 三轮评测都使用同一版本。
+
+## 6. 首轮文档问答测试
+
+模型基础问答和 System Prompt 设置通过后：
 1. 先把 `knowledge/memory_coalescing.md` 或 `knowledge/cuda_indexing_sync_tiled_patterns.md` 作为文档附加到聊天。
 2. 再尝试附加一份原始课程 PDF，例如 `周05.pdf`。
 3. 询问一个明确页码/知识点问题，例如：“请根据周05.pdf 第32–35页解释 coalesced 与 uncoalesced load，并给出来源页码。”
@@ -104,7 +110,7 @@ nvidia-smi -l 1
 
 LM Studio 官方支持 PDF/DOCX/TXT 文档问答与 RAG，但内置检索是否能稳定返回精确 PDF 页码仍需实测。若页码不可靠，不要强迫模型猜页码；后续再做本地全文索引和页码映射。
 
-## 6. 何时下载对照模型
+## 7. 何时下载对照模型
 
 只有当 Qwen3.5-4B 出现明显内存压力、速度过慢或回答质量不适合本任务时，再下载：
 
@@ -115,7 +121,7 @@ LM Studio 官方支持 PDF/DOCX/TXT 文档问答与 RAG，但内置检索是否�
 
 对照时保持相同 Context、Runtime 尽可能一致、相同测试题和相同评分标准。
 
-## 7. 离线验收前置条件
+## 8. 离线验收前置条件
 
 暂时不要断网。先确保以下项目都已下载并可本地使用：
 - LM Studio 安装包；
@@ -129,7 +135,7 @@ Chat with Documents 说明：https://lmstudio.ai/docs/app/basics/rag
 
 模型聊天、文档 RAG 和 localhost API 在所需文件下载完成后可离线运行；模型搜索、下载和 Runtime 更新需要网络。
 
-## 8. 本轮需要回报的最少信息
+## 9. 本轮需要回报的最少信息
 
 完成第1–4节后，只需告诉我：
 - LM Studio 是否成功启动；
