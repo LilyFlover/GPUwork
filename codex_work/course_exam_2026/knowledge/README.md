@@ -4,22 +4,25 @@
 
 ## 已建立
 
-- [Memory Coalescing / 访存合并](memory_coalescing.md)：第一份样板笔记；对应周05.pdf 第 31–40 页，并与现代 CUDA 官方文档交叉核对。
+- [Memory Coalescing / 访存合并](memory_coalescing.md) v0.2：周05.pdf pp.32–40；NutShellGPU 04 册 §3。
+- [Shared Memory Bank Conflict](shared_memory_bank_conflict.md) v0.1：03周.pdf pp.96–98；NutShellGPU 04 册 §2。
+- [4-lane SIMT 分支与再收敛](simt_branch_reconvergence_4lane.md) v0.2：03周.pdf pp.36–48、9-10周.pdf pp.20–25；NutShellGPU 03 册 §4。
+- [Warp Scheduler / Scoreboard / Operand Collector](warp_scheduler_scoreboard_operand_collector.md) v0.1：03周.pdf pp.39–55、9-10周.pdf 相关章节；NutShellGPU 03 册 §§5–8。
+- [GPU 总体架构、NoC、L2 与 DRAM](gpu_overview_noc_l2_dram.md) v0.1：02周-2026秋.pdf pp.5–6、03周.pdf pp.8–9/34–37/94–103、周05.pdf pp.24–30；NutShellGPU 00/04 册。
+- [CUDA 线程索引、同步与 Tiled Parallel Patterns](cuda_indexing_sync_tiled_patterns.md) v0.1：04周.pdf pp.24–28/48–52/82–86/107/114–133、周05.pdf pp.4–14/44–64/68–73/79–88；NutShellGPU 01/04 册。
 
 ## 后续建议条目
 
-1. CUDA 执行模型：Host/Device、Grid/Block/Thread、Kernel Launch。
-2. GPU 存储层次：Register、Shared、Local、Global、Constant、L1/L2。
-3. Warp/SIMT 执行与 Branch Divergence。
-4. Tiling、Shared Memory 与矩阵乘法。
-5. SM 调度、Scoreboard、Operand Collector 与延迟隐藏。
-6. Triton、TileLang、cuTile 的 Tile 编程抽象。
-7. CANN / Ascend C 编程模型。
-8. GEMM、Softmax、Attention 与 IO-aware Tiling。
+1. OpenCL、OpenACC、OpenMP、MPI 等并行编程模型对比。
+2. CUDA 编程第 5 课（当前缺失讲义，取得后再整理）。
+3. Triton、TileLang、cuTile 的 Tile 编程抽象。
+4. CANN / Ascend C 编程模型。
+5. GEMM、Softmax、Attention 与 IO-aware Tiling。
+6. GPU 大模型训练/推理性能模型与总复习题型。
 
 ## 条目规范
 
-- 区分“课堂讲义口径”“现代官方文档口径”和“研究扩展”。
+- 区分“课堂讲义口径”“NutShellGPU 教师规格口径”“现代官方文档口径”和“研究扩展”。
 - 保留原始文件名和页码；外部来源保留 URL、章节和版本/访问日期。
 - 不把特定 GPU 代际的参数写成所有 GPU 的固定规律。
 - 若来源之间存在简化或差异，明确解释，不静默覆盖。
