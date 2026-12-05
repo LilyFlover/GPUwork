@@ -13,8 +13,8 @@
 |---|---|---|
 | Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
 | Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档与关键 RTL 教学注释首轮已读 |
-| Phase 1A 教师文档与关键 RTL 注释映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.1；其余 RTL、FuncSim/CycleSim 交叉核对、PR/Issue 评论和完整 commit diff 尚待审阅 |
-| Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.1；下一份优先做 4-lane SIMT Stack 手算 |
+| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.3；关键 RTL 注释与 SIMT 课堂页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
+| Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.1；knowledge/simt_branch_reconvergence_4lane.md v0.1；实现一致性仍待核查 |
 | Phase 3 十道测试题与独立答案 | 未开始 | 等待教师习题/答案；先完成教师来源核查 |
 | Phase 4 LM Studio 本地模型样板 | 未开始 | Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照；尚未本机验证 |
 | Phase 5 断网重启验收 | 未开始 | 需要模型、Embedding、Runtime、语料索引全部本地化后验收 |
@@ -38,6 +38,20 @@
 4. **补充教师习题与缺失讲义**：尤其 CUDA 第 5 课、CANN、大模型 GPU 编程、总复习和教师题目/标准答案。
 5. **完成 10 题小样板**：教师题优先；答案单独保存，不进入模型语料；不足部分用 GENERATED 自拟题标识。
 6. **再做 LM Studio 模型对照与离线验收**：不提前安装额外的 Gitee 项目构建工具链。
+
+
+
+## 课堂 PPT 页码映射与 4-lane 专题（2026-12-05）
+
+- 通过 Project Sources 重新读取并定位：
+  - 03周.pdf pp.36–48：SIMT 核与 Per-Warp Reconvergence Stack；pp.46–47 的 T1–T4、PC/RPC/Active Mask 图示。
+  - 9-10周.pdf pp.20–25：SIMT Stack、嵌套 CUDA C/PTX 示例、SIMT Stack operation、reconvergence point 与 IPDOM。
+  - 周05.pdf pp.4–10：Warp 调度单位、Warp 内 SIMD 执行、Control Divergence 定义与示例。
+  - 11周2.pdf p.26：per-warp SIMT Stack 的隐式同步/线程合并作用（研究方向背景）。
+- 这些课堂例子与 Gitee 03 册 §4.7 的 A/B/F/C/D/E/G mask 路径不是同一组例子；不要混为一谈。
+- 新建 knowledge/simt_branch_reconvergence_4lane.md v0.1：完成规格驱动的符号化推演、popcount 顺序、E/G 两级 join、R1/R2 答题模板与自测。
+- 新发现的代码核查项：RTL op_advance 未显式实现 03 册 R2；C++/RTL 嵌套 SSY 的下层 nextpc 更新细节待确认；t_diverge.cpp 的嵌套测试在错误时也可通过。均为静态审阅结果，未运行/未修复。
+- 下一步先把这些规格—实现差异核查清楚，再决定是否设计一个可执行的独立 4-lane 回归用例；未经授权不运行/修改教师仓库代码。
 
 ## 更新规则
 
