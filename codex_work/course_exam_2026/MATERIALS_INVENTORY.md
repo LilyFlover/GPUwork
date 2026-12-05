@@ -156,3 +156,19 @@
 - NutShellGPU 01 册 §§1–3、7：线程线性化、通信同步、BAR.SYNC、MEMBAR、Atomic。
 - 对应知识笔记：knowledge/cuda_indexing_sync_tiled_patterns.md v0.1。
 - 04周.pdf p.131 的文本提取显示关闭输出有效性 if 的右花括号先于 __syncthreads()，屏障位于输出条件之外；与 p.107 和 01 册全 CTA barrier 规则一致。
+
+
+### 周07.pdf：并行编程模型与 Multi-GPU 页码
+
+- pp.4–14：OpenCL Data Parallel Model（NDRange、Work-group、Work-item、SPMD、同步范围）。
+- pp.15–20：OpenCL Device Architecture、Global/Constant/Local/Private Memory、Context。
+- pp.21–33：OpenCL Host API、Command Queue、Buffer、Program/Kernel Build、Host↔Device Transfer、NDRange launch。
+- pp.35–57：OpenACC pragma、copyin/copyout、Parallel/Loop、Gang/Worker、Kernels Construct。
+- pp.60–70：OpenMP shared-memory threading、parallel/parallel for、变量作用域、barrier/critical/single。
+- pp.72–88：Multi-GPU CUDA Host APIs、cudaSetDevice、Unified Memory、Peer Access、cudaMemcpyPeerAsync。
+- pp.89–100：Batch/Cooperative Multi-GPU patterns、OpenMP Host Threads + CUDA Streams、Cooperative Groups Multi-Device Launch。
+- pp.103–117：MPI Process/Rank/Communicator、MPI_Send/Recv/Barrier、Vector Addition。
+- pp.119–130、132–146：3D Stencil Domain Decomposition、Halo/Ghost Exchange、MPI_Sendrecv、MPI+CUDA、CUDA Streams 与 Host staging。
+- p.147：MPI Collective Communication（Barrier、Broadcast、Reduce、Gather、Scatter）。
+- 对应知识笔记：knowledge/parallel_programming_models_opencl_openacc_openmp_mpi.md v0.1。
+- 注意：Multi-GPU 章节的 OpenMP 是主机线程调度多个 CUDA GPU，不是 OpenMP target offload；MPI+CUDA 详细示例显式使用 Host Buffers。
