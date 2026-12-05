@@ -64,6 +64,10 @@ User has provided `nvidia-smi` output and downloaded Bionic. Next: install/launc
 
 - [RTX 3060 Laptop — Local Exam Model Deployment Preparation](outbox/20261205-rtx3060-local-model-deployment-prep.md).
 
+## Latest Bionic handoff
+
+- [LM Studio Bionic Selected for Local Exam Model Prototype](outbox/20261205-bionic-selected-for-local-exam-model.md).
+
 ## Previous handoffs (preserved)
 
 - [Exam-first 10Q Sample and Local Model Kickoff](outbox/20261205-exam-first-10q-local-model-kickoff.md).
