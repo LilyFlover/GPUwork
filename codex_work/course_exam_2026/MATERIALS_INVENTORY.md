@@ -58,10 +58,11 @@
 每道题至少标记以下来源类型之一：
 
 - TEACHER：教师讲义、习题或试卷中的原题。
+- STUDENT_PROJECT：往届学生公开项目/题库；未证实是教师原题。
 - TEXTBOOK：教材习题或基于教材内容改编。
 - OFFICIAL：根据厂商官方文档编写。
 - RESEARCH：根据论文或研究资料编写。
-- GENERATED：为覆盖大纲而自拟的练习题。
+- GENERATED：本项目为覆盖大纲而自拟的练习题。第三方 AI 生成数据必须另记生成者和原始文件，不得标成 TEACHER。
 
 教师原题与自拟题不得混在一起统计。教师答案、独立参考答案和模型作答分开保存。
 
@@ -192,3 +193,11 @@
 - CANN（第11–12周）：华为 Ascend C 官方算子开发指南，Host Tiling / Device Kernel、Tiling 结构体、CopyIn/Compute/CopyOut；对应 knowledge/cann_ascend_c.md v0.1。
 - 大模型（第13–14周）：FlashAttention NeurIPS 2022 论文，IO-aware tiling、online softmax、减少 HBM traffic；对应 knowledge/llm_gpu_programming_flashattention.md v0.1。
 - 取得教师原版讲义后，应以教师讲授范围校准外部补充笔记，不把补充内容伪装成课堂原文。
+
+## 八、公开往届学生题库检索
+
+- 首轮公开检索未找到可核验的完整历年期末原卷或教师标准答案；不代表校内/私人资料不存在。
+- 教师直接考试提示仍为 NutShellGPUbackend / GuidanceHW2Basic.md §4.1 的 4-Lane SIMT 手算题，详见 TEACHER_NOTES_EXAM_MAP.md。
+- 找到 2025 秋季国科大同课程学生项目 GPU-Tutor：https://github.com/Juneh01/GPU-Tutor。项目含 8,140 条处理后 Q&A 记录、基础/拓展问答评测文件和明确标注 Doubao 生成的 695 条数据；全部属于 STUDENT_PROJECT / 生成数据候选，不能冒充教师原题。
+- GPU-Tutor 的 docs 目录主要为 2025 大作业二评测系统、作业 PDF 和项目展示 PPT，不是期末卷。
+- 详细数据计数、文件 SHA、脚本评测方式和导入建议见 [PUBLIC_EXAM_RESOURCE_REVIEW.md](PUBLIC_EXAM_RESOURCE_REVIEW.md)。
