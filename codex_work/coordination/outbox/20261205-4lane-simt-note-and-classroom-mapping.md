@@ -72,3 +72,11 @@ Updated:
 ## Execution boundary
 
 This work read Project PDFs and public Gitee sources and committed study documentation to the private GPUwork GitHub repository. No teacher repository was cloned or built, no tests were run, no software was installed, no H20 access was used, and no source code or original course evidence was modified.
+
+## Addendum — deeper static trace
+
+- CycleSim writeback_tick calls func.execute_inst, so it reuses FuncSim's instruction semantics and is not an independent SIMT Stack validation.
+- In t_diverge.cpp, the outer test branch at PC 0x20 has equal 16/16 odd/even masks. The tie rule leaves taken (odd lanes) on top; the even path later reaches inner SSY at PC 0x40, join PC 0x60.
+- FuncSim OP_SSY creates a new frame with nextpc=0x48 but does not visibly advance the lower even-path frame. After inner R2 at PC 0x60, pop_reconverge also does not update a middle frame's nextpc. Static trace therefore suggests the lower frame may still point to 0x40 and re-execute SSY instead of continuing to 0x78.
+- This is a concrete static concern, not a runtime-confirmed bug. No tests were run and no teacher code was changed.
+- Updated knowledge note to v0.2 and teacher map to v0.4; see TEACHER_NOTES_EXAM_MAP.md §13 and knowledge/simt_branch_reconvergence_4lane.md §8.6–8.7.
