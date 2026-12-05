@@ -35,10 +35,9 @@
 
 ## 当前下一步（建议执行顺序）
 
-1. **SIMT 独立复核**：继续检查嵌套 SSY/RTL R2 静态疑点，设计严格测试断言但不运行、不修改教师代码。
+1. **SIMT 独立复核**：继续检查嵌套 SSY/RTL R2 静态疑点，设计严格测试断言；未经授权不运行、不修改教师代码。
 2. **下一批知识映射**：Warp Scheduling、Scoreboard、Operand Collector、Instruction Replay；区分 Register File Bank Conflict 与 Shared Memory Bank Conflict。
 3. **澄清两处教师材料歧义**：03周 p.97 同址 Shared Bank 文字；HW1 §4.7 co 维度建议与参考 Kernel 映射。
-4. **补齐缺失材料**：CUDA 第 5 课、CANN、大模型 GPU 编程、总复习和教师习题/标准答案。
 4. **补齐缺失材料并制作 10 题样板**：教师题优先，答案独立保存；未取得教师原题时使用 GENERATED 标识。
 5. **最后进行 LM Studio 本地模型对照和断网验收**：Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照。
 
