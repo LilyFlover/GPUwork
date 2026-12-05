@@ -170,13 +170,16 @@ E 只合并 B 路径内部的 C、D，外层 F 中的 L0 尚未执行，因此 E
 1. `@ct.kernel` 标记 Device Tile Kernel 入口；`ct.launch()` 由 Host 侧将 Kernel 排入 GPU 执行；`ct.load()` 从 Global Array 读取 Tile；`ct.store()` 将 Tile 结果写回 Array。
 2. Array 位于 Global Memory、可变、具有物理/stride 布局；Tile 是 Kernel 内不可变的多维值，主要用于片上计算、矩阵运算、归约和形状变换。
 3. Ascend C Host Tiling 根据输入 shape/资源等信息计算 Tile 参数，写入 Tiling 结构体；Device Kernel 读取结构体，按配置执行数据搬入 Local Memory、计算、同步和结果搬出。
-4. 它们都采用 Tile/分块来管理数据和计算，但平台、运行时、内存空间、编译器和同步机制不同。概念可以比较，API 和硬件语义不可直接互换。
+3. TileLang 把 Tile 作为一等数据/计算抽象，官方文档示例用多级 Tiling 管理 Global / Shared / Fragment 等层次，并通过 Tile copy、GEMM 和软件流水组织数据移动与计算。课堂周08.pdf pp.105–106 只提供 TileLang 入口，细节属于官方文档补充。
+4. Ascend C Host Tiling 根据输入 shape/资源等信息计算 Tile 参数，写入 Tiling 结构体；Device Kernel 读取结构体，按配置执行数据搬入 Local Memory、计算、同步和结果搬出。
+5. 它们都采用 Tile/分块来管理数据和计算，但平台、运行时、内存空间、编译器和同步机制不同。概念可以比较，API 和硬件语义不可直接互换。
 
 **评分点**
 - 2分：cuTile 装饰器/launch/load/store 职责。
 - 2分：Array 与 Tile 区别。
-- 3分：Ascend C Host Tiling / Device Kernel 分工与结构体。
-- 3分：跨平台比较并说明不可直接等同。
+- 2分：TileLang Tile、多级内存、GEMM/流水的概念。
+- 2分：Ascend C Host Tiling / Device Kernel 分工与结构体。
+- 2分：跨平台比较并说明不可直接等同。
 
 ## Q10 — LLM GPU 编程与 FlashAttention（10分）
 
