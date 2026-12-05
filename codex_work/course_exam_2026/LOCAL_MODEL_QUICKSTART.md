@@ -142,3 +142,22 @@ Bionic 的 Work Project 面向研究、写作和复杂文档工作，可作为�
 - Runtime 页面列出的 llama.cpp 版本/可选项（截图或文字均可）。
 
 先不要下载多个模型，也不要升级驱动。确认 Runtime 后再下载 Qwen3.5-4B Q4_K_M。
+
+
+## 11. Bionic 网络故障排查（根据 2026-12-05 截图新增）
+
+用户截图显示：
+- Runtime：0 installed engines；CUDA llama.cpp (Windows) v2.86.0（632.06 MB）可下载；另有 Vulkan 和 CPU 选项。RTX 3060 首选 CUDA，不需要同时下载 Vulkan/CPU。
+- Explore：显示 Network connection failed、Loading download options，以及 Hugging Face search failed。当前显示的 Qwen3.8 27B 是 Staff Pick，不是本项目目标模型；不要下载 27B。
+
+官方说明：模型搜索会请求 huggingface.co；模型下载和 Runtime 下载也都需要网络。已下载模型的本地推理、文档 RAG 和本地服务器可离线运行。参考：https://lmstudio.ai/docs/app/offline
+
+诊断顺序：
+1. 先在同一台电脑的 Chrome/Edge 打开 https://huggingface.co 和 https://lmstudio.ai，确认浏览器是否都能正常加载。
+2. 若浏览器也打不开，先检查当前网络、DNS、VPN/代理和防火墙；不要在 Bionic 内反复重试。
+3. 若浏览器能打开而 Bionic 仍失败，重点检查 Bionic 是否使用了当前代理。若用户仍使用 Clash Verge Rev，确认 Clash 正在运行、System Proxy 已启用，且规则没有将 huggingface.co / Hugging Face 下载 CDN / lmstudio.ai 错误地直连或拦截。
+4. 记录 Bionic 版本号，以及 Clash Verge Rev 当前 HTTP 代理端口；先不要写入永久环境变量。必要时可用一次性 PowerShell 环境变量启动 Bionic，让应用继承代理；具体命令需按实际端口确认后再给出。
+5. 不要设置 NODE_TLS_REJECT_UNAUTHORIZED=0，不要关闭 HTTPS 证书验证；不要随意添加第三方证书或修改系统证书库。
+6. 网络通后，先下载 CUDA llama.cpp (Windows) v2.86.0；再从 Explore 搜索 Qwen3.5-4B 并选择 GGUF Q4_K_M。若 Bionic 的模型搜索仍失败，可评估浏览器下载官方/可信 GGUF 后本地导入，但先验证文件来源、完整性和 Bionic 支持的导入方式。
+
+当前未运行任何本机网络诊断，也未下载 Runtime 或模型；截图只证明 Bionic 当前请求失败，不足以区分全局断网、代理未被应用继承、DNS/防火墙拦截或 TLS 证书问题。
