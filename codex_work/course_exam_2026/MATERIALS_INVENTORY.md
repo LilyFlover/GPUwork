@@ -172,3 +172,23 @@
 - p.147：MPI Collective Communication（Barrier、Broadcast、Reduce、Gather、Scatter）。
 - 对应知识笔记：knowledge/parallel_programming_models_opencl_openacc_openmp_mpi.md v0.1。
 - 注意：Multi-GPU 章节的 OpenMP 是主机线程调度多个 CUDA GPU，不是 OpenMP target offload；MPI+CUDA 详细示例显式使用 Host Buffers。
+
+
+### 周08.pdf：Tile 编程与大模型 GPU 编程内容（已复核）
+
+- pp.1–5：课程第七课《大模型的GPU编程》目录与 Triton Tutorials 总览。
+- pp.12–21：Fused Softmax；课程强调单次读取/融合、2 的幂 Block、Padding 与 Mask。
+- pp.23–33：Triton Matrix Multiplication、M/N/K Block、Program Instance、Grouped Ordering 与 L2 locality。
+- pp.35–42：Low-Memory Dropout、Layer Normalization。
+- pp.44–51：Fused Attention，引用 FlashAttention / FlashAttention-2。
+- pp.58–68：Group GEMM、Persistent Matmul、TMA-based example；p.62 的 CC≥9.0 是该示例限制。
+- pp.70–100：Triton Language API、MLIR Dialects、TMA/Barrier/WGMMA 等操作与 Debugging。
+- pp.104–106：TileLang 入口/简介；教师讲义展开有限。
+- pp.107–116：cuTile Python、Tile/Array、`@ct.kernel`、`ct.launch()`、`ct.load/store()`、Tile IR。
+- 对应知识笔记：knowledge/triton_tilelang_cutile.md v0.1；knowledge/llm_gpu_programming_flashattention.md v0.1。
+
+### 缺失周次的官方补充（明确不是教师讲义）
+
+- CANN（第11–12周）：华为 Ascend C 官方算子开发指南，Host Tiling / Device Kernel、Tiling 结构体、CopyIn/Compute/CopyOut；对应 knowledge/cann_ascend_c.md v0.1。
+- 大模型（第13–14周）：FlashAttention NeurIPS 2022 论文，IO-aware tiling、online softmax、减少 HBM traffic；对应 knowledge/llm_gpu_programming_flashattention.md v0.1。
+- 取得教师原版讲义后，应以教师讲授范围校准外部补充笔记，不把补充内容伪装成课堂原文。
