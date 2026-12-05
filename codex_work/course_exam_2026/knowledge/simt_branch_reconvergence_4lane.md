@@ -1,12 +1,12 @@
 # 4-lane SIMT 分支分歧与再收敛：规格推演笔记
 
-- 版本：v0.1
+- 版本：v0.2
 - 日期：2026-12-05（Asia/Shanghai）
 - 类型：GENERATED 学习笔记（依据教师公开规格/代码整理，不是教师原题或官方题解）
 - 考试关联：高
 - 直接考试提示：NutShellGPUbackend / GuidanceHW2Basic.md §4.1 明确写明“SIMT 宽度 4，与期末考试 4-lane 手算题同构”。
 - 主要架构来源：NutShellGPU / NutShellGPU_spec/03_NSM_SIMT核心微结构.md §§4.1–4.7。
-- 对照来源：NutShellGPU_hw/rtl/simt_stack.sv；NutShellGPU_sim/func/func_sim.cpp；NutShellGPU_sim/tests/t_diverge.cpp；NutShellGPUbackend/NutShellGPU/PROGRAMMING_GUIDE.md。
+- 对照来源：NutShellGPU_hw/rtl/simt_stack.sv；NutShellGPU_sim/func/func_sim.cpp；NutShellGPU_sim/tests/t_diverge.cpp；NutShellGPU_sim/timing/cycle_sim.cpp；NutShellGPUbackend/NutShellGPU/PROGRAMMING_GUIDE.md。
 - 重要边界：本笔记先按 03 册规格的状态机作概念推演；规格与当前 RTL/C++ 代码之间存在需要继续核实的细节，见第 8 节。不得把本文符号化快照说成已运行通过的测试结果。
 
 ## 1. 先读懂 4-lane mask
@@ -372,3 +372,37 @@ B 的主体
 - [C++ FuncSim 实现](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_sim/func/func_sim.cpp)
 - [t_diverge.cpp 测试](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_sim/tests/t_diverge.cpp)
 - [PROGRAMMING_GUIDE.md](https://gitee.com/gpuap/NutShellGPUbackend/blob/main/NutShellGPU/PROGRAMMING_GUIDE.md)
+
+
+### 8.6 CycleSim 与 FuncSim 的关系
+
+来源：NutShellGPU_sim/timing/cycle_sim.cpp。
+
+- CycleSim 注释说明它复用 FuncSim 维护架构状态，并在其上叠加流水线/缓存/记分牌等时序状态。
+- writeback_tick 到达提交时调用 func.execute_inst(w, inst, exec_mask)，因此控制流和 SIMT Stack 的功能语义仍由 FuncSim 执行。
+- 这意味着 CycleSim 不是另一套独立的 SIMT Stack 参考实现；若 FuncSim 的嵌套 SSY/PC 恢复存在问题，CycleSim 会沿用同一功能语义，不能把两者结果当作独立交叉验证。
+
+### 8.7 t_diverge.cpp 中可具体追踪的嵌套 SSY PC 疑点
+
+来源：NutShellGPU_sim/tests/t_diverge.cpp 的 test_nested_divergence，以及 func_sim.cpp 的 OP_SSY、OP_BRA、pop_reconverge。
+
+测试程序给出的关键 PC：
+
+- 外层 SSY Louter：0x18，join 为 0x78。
+- 外层 @P0 BRA Lodd：0x20，P0 为奇数 Lane；taken 目标 0x68，fall-through 从 0x28 开始。
+- 奇数路径从 0x68 执行到 0x70，再 BRA 0x78。
+- 偶数路径从 0x28 进入内层逻辑；内层 SSY Linner 在 0x40，join 为 0x60；内层 BRA 在 0x48。
+- 内层 join 处 0x60 执行 BRA Louter（目标 0x78）。
+
+按 FuncSim OP_BRA 的规则，外层 taken/fall 两组各 16 Lane，popcount 相等，taken 路径保持 TOS，因此奇数路径先执行；随后偶数路径进入内层 SSY。
+
+静态代码追踪发现：
+
+1. 偶数路径的活动帧在 PC=0x40 执行 OP_SSY。
+2. OP_SSY 将新帧初始化为 nextpc=0x48 并压栈；未显式把下层偶数路径帧推进到内层区域结束后的继续位置。
+3. 内层分歧完成后，内层父帧在 PC=0x60 执行 BRA 0x78；FuncSim 的 R2 条件会弹出内层父帧。
+4. pop_reconverge 对中间层新 TOS 不更新 nextpc；当前下层偶数路径帧的 nextpc 仍可能是 0x40。
+5. 若无其他未观察到的更新机制，下一次取指会再次执行 0x40 的 SSY，而不是从 0x78 继续。这是一个具体、可复核的静态疑点。
+
+**证据边界：**以上是根据当前公开源码逐语句推演的静态结果，没有运行仓库测试，不能写成已经观察到的死循环、栈溢出或测试失败。现有 test_nested_divergence 在 sync 返回错误时也会把错误检测计为通过，因而无法排除该疑点。需要独立代码审查或在获授权的环境中增加严格断言后才能定论。
+
