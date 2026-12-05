@@ -95,3 +95,6 @@
 - Memory Coalescing：[knowledge/memory_coalescing.md](knowledge/memory_coalescing.md) v0.2。
 - Shared Memory Bank Conflict：[knowledge/shared_memory_bank_conflict.md](knowledge/shared_memory_bank_conflict.md) v0.1。
 - 教师来源差异与课堂页码映射：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §14。
+
+- Warp Scheduling / Scoreboard / Operand Collector：[knowledge/warp_scheduler_scoreboard_operand_collector.md](knowledge/warp_scheduler_scoreboard_operand_collector.md) v0.1。
+- 教师源码、课堂页码和参数差异：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §15。
