@@ -87,3 +87,7 @@
 - 教师 Gitee 文档中明确提到期末 4-lane SIMT 手算题；详细来源与考试相关性判断见 [TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md)。
 - 当前执行状态、未完成项和下一步见 [PROGRESS.md](PROGRESS.md)。
 - Gitee 源码注释、提交差异和公开 PR/Issue 评论仍待第二轮审阅。
+
+- 4-lane SIMT 知识笔记：[knowledge/simt_branch_reconvergence_4lane.md](knowledge/simt_branch_reconvergence_4lane.md)。
+- 课堂 PPT 页码和规格/实现差异：[TEACHER_NOTES_EXAM_MAP.md](TEACHER_NOTES_EXAM_MAP.md) §11–12。
+- 当前进度：[PROGRESS.md](PROGRESS.md)。
