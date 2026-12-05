@@ -59,6 +59,10 @@ A Ctrl+F revision PDF containing curated self-written notes, formulas, page inde
 
 User first runs `nvidia-smi` in Windows PowerShell to confirm GPU/VRAM/driver, then installs LM Studio, downloads Qwen3.5-4B Q4_K_M and the compatible Runtime, starts at 4K Context and Auto GPU Offload, and reports loading success, VRAM/RAM and speed. If stable, test 8K. Next test local document RAG with one knowledge note and one course PDF. Only implement custom page-indexed RAG if built-in document chat cannot provide reliable citations.
 
+## Latest hardware-specific handoff
+
+- [RTX 3060 Laptop — Local Exam Model Deployment Preparation](outbox/20261205-rtx3060-local-model-deployment-prep.md).
+
 ## Previous handoffs (preserved)
 
 - [Exam-first 10Q Sample and Local Model Kickoff](outbox/20261205-exam-first-10q-local-model-kickoff.md).
