@@ -111,3 +111,12 @@
 - 周05.pdf pp.4–10：Warp as Scheduling Units、Warp 内 SIMD、Control Divergence 定义和例子。
 - 11周2.pdf p.26：per-warp SIMT Stack 在分支收敛时的作用，作为研究方向背景。
 - 4-lane 手算题的直接教师提示仍来自 NutShellGPUbackend GuidanceHW2Basic.md §4.1；Gitee 03 册 §4.7 给出 A/B/F/C/D/E/G mask 路径。课堂 PPT 的其他示例不可误标为该考试原题。
+
+### Memory Coalescing / Shared Bank Conflict 页码与教师来源
+
+- 周05.pdf PDF pp.32–40：Burst Section、Coalesced/Un-coalesced Loads、Lane 索引、二维数组布局、矩阵乘法访问和输入 Tile。
+- 03周.pdf PDF pp.96–98：Shared Memory Bank；pp.53–55：Register File Bank / Operand Collector。
+- NutShellGPU 04 册 §2：Shared Bank mapping/conflict/broadcast/replay；§3：32B sector / 128B line coalescing。
+- NutShellGPU HW1 Guidance §4.4/§4.7：NCHW/OIHW 卷积参考映射与 coalescing/tiling 调优提示。
+- 对应知识笔记：knowledge/memory_coalescing.md v0.2；knowledge/shared_memory_bank_conflict.md v0.1。
+- 两处需要澄清的源内差异见 TEACHER_NOTES_EXAM_MAP.md §14。
