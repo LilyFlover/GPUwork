@@ -43,9 +43,11 @@
 
 ## Model candidates
 
-- First test: Qwen3.5-4B Q4_K_M, LM Studio Community GGUF, approx. 2.71 GB, running as a Bionic Local model.
-- Comparison: Qwen3-4B-Instruct-2507 Q4_K_M, approx. 2.5 GB.
-- Neither has been downloaded or tested on the user's laptop.
+- Deployment baseline: Qwen3.5-4B Q4_K_M, approx. 2.7–2.8 GB.
+- Quality challenger: Qwen3.5-9B Q4_K_M, approx. 5.8–6.2 GB; exceeds or nearly fills 6GB VRAM and requires CPU/GPU hybrid loading, with 14GB RAM pressure to be measured.
+- Qwen official general benchmarks show 9B ahead of 4B on MMLU-Pro (82.5 vs 79.1), C-Eval (88.2 vs 85.1), GPQA Diamond (81.7 vs 76.2), HMMT Feb 25 (83.2 vs 74.0); not a prediction of course-exam accuracy.
+- Qwen3-4B-Instruct-2507 Q4_K_M is demoted to a later lightweight fallback.
+- No candidate has been downloaded or tested on the user's laptop.
 - First Context Length: 4K for initial load; test 8K only after confirming RAM/VRAM headroom.
 
 ## Local exam assistant prompt
@@ -58,7 +60,7 @@ A Ctrl+F revision PDF containing curated self-written notes, formulas, page inde
 
 ## Next action
 
-User has provided `nvidia-smi` output and downloaded Bionic. Next: install/launch Bionic, inspect Settings → Runtime, download Qwen3.5-4B Q4_K_M through Settings → Local Models → Explore, select Local (not Cloud/Remote), start at 4K Context and Auto GPU Offload if available. If Runtime reports driver incompatibility, capture the exact message before any driver update. Next test local document RAG with one knowledge note and one course PDF. Test Bionic Work Project for local document work; only add classic LM Studio Chat with Documents or custom page-indexed RAG if Bionic cannot provide reliable citations.
+User has downloaded Bionic and supplied screenshots: Runtime currently has 0 installed engines, with CUDA llama.cpp Windows v2.86.0 (632.06 MB) available; Explore shows Network connection failed / Hugging Face search failed, while the user confirms Chrome can open Hugging Face and LM Studio. First fix/route Bionic network access, then install CUDA Runtime. Use Qwen3.5-4B Q4_K_M as the baseline. After it loads and completes smoke tests, consider Qwen3.5-9B Q4_K_M as a quality challenger with 4K context and partial CPU/GPU offload; compare on the same 10 questions. Keep 4B if 9B memory/speed costs outweigh gains. Do not use Qwen3.8 27B or Qwen4-35B-A3B on this laptop.
 
 ## Latest hardware-specific handoff
 
