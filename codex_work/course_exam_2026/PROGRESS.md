@@ -8,7 +8,7 @@
 
 ## 当前总览
 
-**状态：题库样板与本地模型部署准备已完成；下一步转入 Windows 本机 LM Studio 安装和 RAG 实测。**
+**状态：题库样板与本地模型部署准备已完成；已将此前 RTX 3060 Laptop 6GB 硬件记录纳入部署方案，下一步先在 Windows 复核 GPU/驱动，再安装 LM Studio。**
 
 | 阶段 | 状态 | 当前证据 / 下一步 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | Phase 1A 教师 Gitee / 课堂页码映射 | 首轮完成并归档 | TEACHER_NOTES_EXAM_MAP.md v0.8；仅用于定位考试相关知识，不继续审查教师代码实现 |
 | Phase 2 知识笔记 | 进行中 | 共 10 份：GPU 架构、SIMT、Coalescing、Shared Bank、Scheduler、CUDA Indexing/Sync、并行模型、Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention |
 | Phase 3 10 道测试题与独立答案 | 样板已建立 | 10 道 GENERATED 题、独立评分答案、三轮评测表；教师原题/标准答案尚未取得 |
-| Phase 4 LM Studio 本地模型样板 | 待本机启动 | Qwen3.5-4B Q4_K_M 首测；Qwen3-4B-Instruct-2507 Q4_K_M 对照；尚未下载/实测 |
+| Phase 4 LM Studio 本地模型样板 | 待本机启动 | 参考硬件 RTX 3060 Laptop 6GB + Ryzen 7 5800H + 约14GB RAM；先 nvidia-smi 复核；Qwen3.5-4B Q4_K_M 首测，4K 起步再试 8K；尚未下载/实测 |
 | Phase 5 断网重启验收 | 未开始 | 模型、Runtime、Embedding、资料索引准备好后再断网重启 |
 
 ## 本轮完成（2026-12-05）
@@ -67,7 +67,7 @@
 
 ## 当前下一步（建议执行顺序）
 
-1. 用户在 Windows 笔记本安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与 Runtime，先以 8K Context 验证基础对话。
+1. 用户先在 Windows PowerShell 运行 nvidia-smi，复核 RTX 3060 型号、显存和当前驱动；随后安装 LM Studio，下载 Qwen3.5-4B Q4_K_M 与 CUDA Runtime，以 4K Context 完成首次加载，再视显存余量试 8K。
 2. 记录模型加载、RAM、首 Token 延迟、生成速度和 Runtime 版本。
 3. 用一份知识笔记和一份课程 PDF 测试内置 Chat with Documents，核对文件名、页码和检索质量；页码不可靠时再开发本地全文索引。
 4. 使用 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测。
@@ -96,3 +96,11 @@
 - 新资料记录来源、版本/commit、访问日期、文件路径、页码/章节和 SHA256（能取得时）。
 - 原始资料、教师答案、学生知识笔记和模型索引分开管理；任何新增资料不得覆盖原始文件。
 - 不进行未经要求的后台轮询。
+
+
+## 硬件部署方案更新（2026-12-05）
+
+- 根据此前设备记录，将笔记本配置补充为 Ryzen 7 5800H + NVIDIA RTX 3060 Laptop GPU（6 GB GDDR6）+ 约14 GB 系统内存。
+- 此记录尚未通过本轮本机命令复核；当前驱动版本和可用显存仍待 nvidia-smi 输出。
+- LM Studio 首测调整为 4K Context 起步、Auto GPU Offload；基础问答稳定后再测试 8K。若 OOM，优先降低 Context 或 GPU Layers。
+- 不需要单独安装 CUDA Toolkit；先使用 LM Studio 自带/管理的兼容 Runtime。未在笔记本实测前不宣称模型已能全层驻留显存。
