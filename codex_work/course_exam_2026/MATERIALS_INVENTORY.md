@@ -64,3 +64,21 @@
 - GENERATED：为覆盖大纲而自拟的练习题。
 
 教师原题与自拟题不得混在一起统计。教师答案、独立参考答案和模型作答分开保存。
+
+## 五、教师 Gitee 项目（外部代码/文档资料）
+
+| 仓库 | 主要内容 | 建议纳入 | 不建议默认纳入 |
+|---|---|---|---|
+| https://gitee.com/gpuap/nutshellgpu | 自研教学 GPU 架构、C++ 功能/周期模拟器、SystemVerilog RTL、Python 工具链、00–10 架构规格书 | README、CHANGELOG、架构规格书、SAXPY/矩阵乘/LeNet 示例、关键 RTL 和工具链接口 | build 产物、缓存、与大纲无关的所有测试数据 |
+| https://gitee.com/gpuap/NutShellGPUbackend | OpenROAD RTL→GDS 流程、课程指导文档、flow 脚本、EDA 工具源码/参考树、Sky130 | GuidanceHW2Basic、Proposal、实验指南、OpenROAD 方法学、GPU 加速手册、关键 flow 和 NSM 相关 RTL | OpenROAD/Yosys/Magic/Netgen/ORFS 全量源码、Sky130 PDK 大型二进制、重复网表/GDS/日志 |
+
+详细用途、版本、依赖和去重规则见 [REPOSITORY_REGISTER.md](REPOSITORY_REGISTER.md)。
+
+## 六、资料更新与离线索引
+
+- 后续可继续加入新的讲义、习题、教材摘录、论文、网页导出和代码仓库。
+- 每个外部仓库记录 URL、分支、commit SHA、访问日期和文件 SHA256。
+- 上游更新先比较版本差异，再更新知识笔记与索引；保留旧版来源记录。
+- 原始资料和人工知识笔记可持续修改；RAG 向量索引可增量更新或重建。
+- 新增资料不要求重新训练基础 LLM。模型更新策略见 [MODEL_UPDATE_POLICY.md](MODEL_UPDATE_POLICY.md)。
+- 课程答案继续与模型语料分离。
