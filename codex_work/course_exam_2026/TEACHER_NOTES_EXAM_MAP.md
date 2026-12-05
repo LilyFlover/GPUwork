@@ -1,7 +1,7 @@
-# 教师项目批注与考试相关内容映射（v0.2）
+# 教师项目批注与考试相关内容映射（v0.3）
 
 - 检索日期：2026-12-05（Asia/Shanghai）
-- 状态：教师文档与关键 RTL 教学注释首轮审阅完成；其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和 Gitee PR/Issue 评论尚未完成。
+- 状态：教师文档与关键 RTL 教学注释首轮审阅完成；已定位 SIMT 课堂 PPT 页码并建立 4-lane 专题笔记；剩余 RTL、FuncSim/CycleSim、提交差异和公开讨论仍待审阅。
 - 目的：把教师项目中的强调、提醒、限制、架构规格与课程大纲连接起来；不把所有工程参数都误当成考试重点。
 - 分类规则：
   - **教师明确考试提示**：原文直接提到期末考试。
@@ -327,3 +327,25 @@ exec_mask = tos.mask & guard_mask & lane_valid
 - 与课堂 PPT 精确页码的三向映射。
 
 后续不能把源码教学简化当作完整架构规格；所有模型特定值继续加 NutShellGPU 标签。
+
+## 11. 课堂 PPT 页码映射（PDF 页码，非教材页码）
+
+本轮通过 Project Sources 重新读取了课程 PDF，确认以下页码与 SIMT 分支/再收敛直接相关：
+
+- **03周.pdf，PDF pp.36–48**：SIMT 核架构与前端；pp.46–47 说明 Per-Warp Reconvergence Stack、每个 Warp 独立栈、mask、PC/RPC/Active Mask，并用 T1–T4 展示栈状态；p.48 转入后续内容。考试相关性：高，适合作为 SIMT Stack 与 mask 的课堂基础。
+- **9-10周.pdf，PDF pp.20–25**：SIMT Execution Mask；p.20 解释 SIMT Stack 对嵌套控制流的价值；pp.21–23 展示嵌套 CUDA C、PTX assembly 与 SIMT Stack operation 示例；pp.24–25 说明 reconvergence point 和 immediate post-dominator。考试相关性：很高，是理解 R1/R2、SSY/IPDOM 的课堂主线。
+- **周05.pdf，PDF pp.4–10**：Warp as Scheduling Units、32-thread Warp、线程块线性化、Warp 内 SIMD 执行、Control Divergence 定义及示例。考试相关性：高，作为分支分歧前置概念。
+- **11周2.pdf，PDF p.26**：Research Directions on Branch Divergence 中 per-warp SIMT Stack 在分支收敛时的隐式同步和线程合并作用。考试相关性：中，偏研究方向背景，不应取代基础手算。
+
+**来源边界：**课堂 PPT 的 T1–T4 / PTX 示例与 NutShellGPU 03 册 §4.7 的 A/B/F/C/D/E/G 四 Lane mask 路径是两组不同的示例。教师明确提到期末 4-lane 手算题的直接线索仍是 NutShellGPUbackend GuidanceHW2Basic.md §4.1；不能声称 PPT 中的图就是该考试原题。
+
+## 12. 4-lane 专题笔记与实现核查项
+
+- 已建立 [knowledge/simt_branch_reconvergence_4lane.md](knowledge/simt_branch_reconvergence_4lane.md) v0.1，按 03 册 §4.1–4.7 进行符号化推演，并明确不是教师原题/官方题解。
+- 规格路径给出的 popcount 次序：外层 1110（3 Lane）先于 0001（1 Lane）；内层 0110（2 Lane）先于 1000（1 Lane）。
+- 两个汇合点范围不同：E 只合并 B 路径中的 3 个 Lane（1110）；G 才合并外层 B/F（1111）。
+- 规格 §4.4 有 R1/R2；FuncSim pop_reconverge 可见两条规则；当前 RTL simt_stack.sv 的 op_advance 未显式实现规格中的 R2 条件。
+- 另有嵌套 SSY 下层 nextpc 保存细节待核查；当前 C++/RTL SSY 代码均未看到显式更新旧 TOS。此为静态疑点，未运行，不能宣称已证实为运行时 Bug。
+- t_diverge.cpp 的 test_nested_divergence 在 sync 错误时也将错误被检测到计为通过，不能单独证明嵌套路径成功执行或完整 R1/R2 轨迹正确。
+- 详细推演、代码位置与验证边界见上述专题笔记第 5–8 节。
+
