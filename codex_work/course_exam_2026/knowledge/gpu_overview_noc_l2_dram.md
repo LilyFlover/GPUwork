@@ -207,7 +207,7 @@ NutShellGPU 04 册 §12 给出：
 | tBURST | 1.6 ns | 32B atom 占数据总线时间 |
 
 - Row hit：通常只需 tCAS + tBURST。
-- Row miss：需要 precharge/activate 等额外开销；规格的简化表把 DRAM row miss 记为 tRP + tRCD + tCAS。
+- Row miss：需要 precharge/activate 等额外开销；04 册 §12 的命令级描述为在 row-hit 路径上增加 tRP + tRCD。00 册 §5 的 CycleSim 名义延迟表将 row hit 记为 400 cycles、row miss 记为 400 + tRP + tRCD ≈ 424 cycles（不含排队）。
 - 所有 Bank 共用 Channel 数据总线；不同 Bank 的 burst 不能同时占用同一条数据总线。
 
 ## 7. 存储层次与一致性边界
