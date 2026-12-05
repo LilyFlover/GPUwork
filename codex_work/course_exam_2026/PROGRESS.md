@@ -32,12 +32,11 @@
 
 ## 当前下一步（建议执行顺序）
 
-1. **制作 4-lane SIMT 分支/再收敛知识条目**：以教师规格的 4-lane 例子为底稿，逐步列出 active mask、栈操作和路径恢复；明确这是自拟讲解，不是官方题解。
-2. **完成第二轮交叉核对**：审阅剩余 RTL 与 C++ FuncSim/CycleSim，检查关键机制是否一致；再看公开提交差异和 PR/Issue 讨论，不碰标记为教师内部的手册内容。
-3. **建立知识点—课堂讲义页码—Gitee 文件/章节三向映射**：确保每条知识既对齐考试大纲，也能追溯教师项目来源。
-4. **补充教师习题与缺失讲义**：尤其 CUDA 第 5 课、CANN、大模型 GPU 编程、总复习和教师题目/标准答案。
-5. **完成 10 题小样板**：教师题优先；答案单独保存，不进入模型语料；不足部分用 GENERATED 自拟题标识。
-6. **再做 LM Studio 模型对照与离线验收**：不提前安装额外的 Gitee 项目构建工具链。
+1. **核查嵌套 SIMT Stack 实现细节**：对照 03 册 R1/R2、C++ FuncSim 与 RTL op_advance，厘清内层 SSY 弹出后下层 nextpc 如何恢复；目前仅有静态疑点，不能宣称运行时失败。
+2. **审查现有测试的证明力**：重点检查 t_diverge.cpp 的 nested divergence 测试为何允许 sync 返回错误仍算通过；不运行、不修改教师仓库代码。
+3. **继续课堂页码映射**：将访存合并、Warp scheduling、Scoreboard、Operand Collector、Coalescing、Shared Bank Conflict 等高优先级知识点逐一对应课堂 PDF 与 Gitee 章节。
+4. **补齐缺失材料并制作 10 题样板**：教师题优先，答案独立保存；未取得教师原题时使用 GENERATED 标识。
+5. **最后进行 LM Studio 本地模型对照和断网验收**：Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照。
 
 
 
