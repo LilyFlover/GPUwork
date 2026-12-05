@@ -125,3 +125,14 @@
 - Bionic 同时支持 Cloud / Remote 模式。考试系统必须使用 Local；Cloud 依赖网络和账户计费，Remote 依赖其他设备。
 - 首轮文档工作流可测试 Bionic Work Project，但页码引用准确性未验证；若不可靠，再评估传统 LM Studio Chat with Documents 或独立本地页码 RAG。
 - 目前只确认安装包已下载；Bionic 是否安装启动、模型是否下载和推理均未确认。
+
+
+## Bionic 界面实测回报（2026-12-05）
+
+用户提供两张实际界面截图：
+- Settings → Runtime：Installed packs 显示 0 engines / 0 frameworks；Runtime selections 显示 No compatible runtimes；Additional engines 列出 Vulkan llama.cpp (Windows) v2.86.0（21.76 MB）、CUDA llama.cpp (Windows) v2.86.0（632.06 MB）、CPU llama.cpp (Windows) v2.86.0（8.45 MB）。当前 RTX 3060 Laptop 应优先尝试 CUDA llama.cpp，但尚未下载/安装。
+- Local Models → Explore：打开内置 Qwen3.8 27B staff pick 时显示 Network connection failed、Loading download options；底部提示 Hugging Face search failed, showing matching staff picks only。说明 Bionic 当前模型目录/下载选项请求存在网络连接失败；不能据此认定 Windows 全局断网，也不能认定模型文件无法通过其他网络路径下载。
+- 下一步先诊断 Bionic 到 Hugging Face / LM Studio 服务的访问与代理路径；不要升级 NVIDIA 驱动、安装 CUDA Toolkit、关闭 TLS 证书验证或重复尝试多个模型。
+- 官方离线说明明确：模型搜索、模型下载和 Runtime 下载均需网络；已下载模型的本地推理及本地文档处理可离线。参考：https://lmstudio.ai/docs/app/offline
+- 官方 Bionic 下载流程：Settings → Local Models → Explore 搜索/下载，下载后在 Library 确认，并在 Session 中选择 Local。参考：https://lmstudio.ai/docs/bionic/models/download-local-models
+- 当前证据只来自用户截图；尚未运行本机网络诊断、下载 Runtime 或模型。
