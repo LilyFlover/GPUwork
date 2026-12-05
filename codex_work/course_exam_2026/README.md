@@ -1,6 +1,6 @@
 # GPU 期末考试离线 AI 与速查知识库（2026 秋）
 
-**状态：初始化完成；知识整理、题库构建和本地模型验收尚未完成。**
+**状态：初始化完成；第一份知识样板已建立；题库构建和本地模型验收尚未完成。**
 
 本目录是《GPU 架构与编程》期末复习的独立工作流。它不属于 GPUwork 的 MNIST CUDA CNN 性能实验，不改变该项目的代码、模型、数据、实验记录或默认配置。
 
@@ -58,6 +58,7 @@
 - 现有材料的详细清单见 [MATERIALS_INVENTORY.md](MATERIALS_INVENTORY.md)。
 - 大纲与知识点映射见 [SYLLABUS_MATRIX.md](SYLLABUS_MATRIX.md)。
 - 外部教材和官方资料见 [SOURCE_REGISTER.md](SOURCE_REGISTER.md)。
+- 第一份知识样板见 [knowledge/README.md](knowledge/README.md)。
 
 ## 工作原则
 
