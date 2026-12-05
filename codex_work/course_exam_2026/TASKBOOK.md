@@ -167,3 +167,34 @@
 4. 再进行 LM Studio 模型对照和断网重启验收。
 
 本任务书是当前执行范围的事实来源。聊天中的新要求若改变范围，更新任务书并通过 GitHub latest 指针交接。
+
+## 9. 新增资料类型：教师 Gitee 仓库与未来材料
+
+已确认两个教师仓库：
+
+- NutShellGPU：https://gitee.com/gpuap/nutshellgpu
+- NutShellGPUbackend：https://gitee.com/gpuap/NutShellGPUbackend
+
+具体用途、依赖、优先导入路径与去重规则见 REPOSITORY_REGISTER.md。后续允许继续增加课程讲义、教师习题、教材章节、官方文档、论文、Gitee/Git 仓库、代码和用户自制笔记。新增来源不改变课程大纲作为主范围的原则。
+
+### 更新本地模型的规则
+
+当前不是训练一个新的基础模型，而是使用预训练 LLM + 本地 RAG。新资料加入后，更新资料解析与 Embedding 索引、知识笔记和回归测试即可；不需要重新训练 Qwen。可调整提示词、分块和检索参数，也可换模型版本。微调/LoRA 技术上可行，但本阶段不推荐。
+
+详见 MODEL_UPDATE_POLICY.md。考试答案始终独立保存，不进入模型语料。
+
+### 安装边界
+
+- 只阅读或索引 Gitee 仓库：不需要安装项目构建依赖；Git 已在用户 Windows 工作流中安装，无需 Gitee 专用客户端。
+- 运行 NutShellGPU：Python 3.10+、C++17 编译器；CMake 3.16+ 可选；NumPy 用于 LeNet 示例。普通功能/周期模拟不需要 NVIDIA GPU。
+- 运行 NutShellGPUbackend：Docker + 项目匹配的 OpenLane 镜像。用户此前已为 HW2 配置 WSL2/Docker/OpenLane/EDA 工具，不重复安装；如需重跑，先核对镜像 tag 与上游版本。
+- 当前考试知识库阶段不运行两个仓库的构建/物理设计流程，不安装 NutCC 的可选 LLVM Clang 18.1.x 依赖。
+
+## 10. 可持续更新与离线冻结
+
+- 原始资料、仓库来源、人工知识笔记和生成的 RAG 索引分层保存。
+- 新资料加入后记录来源、版本、日期和 SHA256，再增量索引。
+- 更换 Embedding 模型或切分策略时重建向量索引。
+- 新资料更新后运行固定回归题，检查来源命中、回答准确性和页码/代码行号。
+- 考试前冻结一份可离线运行的资料快照、模型文件、Embedding 模型、Runtime、索引和配置。
+- 考试期间不访问 Gitee、Hugging Face、云端 API 或在线向量数据库。
