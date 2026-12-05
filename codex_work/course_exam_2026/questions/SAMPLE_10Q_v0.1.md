@@ -129,7 +129,7 @@
 回答：
 
 1. Grid 的 x、y 方向分别需要多少个 CTA？总 CTA 数是多少？
-2. 对于 `blockIdx=(1,2)`、`threadIdx=(4,5)`，计算 Row、Col，并判断该线程是否负责有效输出。
+2. 对于 `blockIdx=(x=1,y=2)`、`threadIdx=(x=4,y=5)`，计算 Row、Col，并判断该线程是否负责有效输出。
 3. K 方向需要循环几轮？最后一轮有多少个有效 K 元素？
 4. 对于越界的 A/B Tile 元素，应如何处理？
 5. 为什么不能让所有输出越界线程在第一个 `__syncthreads()` 之前直接 `return`？
