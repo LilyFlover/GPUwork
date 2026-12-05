@@ -5,7 +5,7 @@
 - 硬件参考（来自此前用户提供/确认的设备记录，部署前须现场复核）：AMD Ryzen 7 5800H；NVIDIA GeForce RTX 3060 Laptop GPU，6 GB GDDR6；系统可用内存约 14 GB。旧记录中的驱动版本可能已变化。
 - 状态：准备完成，等待用户在本机执行；本文件不声称已安装或实测。
 
-## 0. 本机硬件复核
+## 硬件复核
 
 在 Windows PowerShell 中运行：
 
@@ -137,7 +137,7 @@ Chat with Documents 说明：https://lmstudio.ai/docs/app/basics/rag
 
 ## 9. 本轮需要回报的最少信息
 
-完成第1–4节后，只需告诉我：
+完成硬件复核、安装、模型下载、加载和 A/B/C Smoke Test 后，只需告诉我：
 - LM Studio 是否成功启动；
 - Qwen3.5-4B Q4_K_M 是否成功加载；
 - 测试 A/B/C 是否有明显错误；
