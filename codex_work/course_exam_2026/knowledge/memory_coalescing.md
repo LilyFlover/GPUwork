@@ -1,8 +1,8 @@
 # Memory Coalescing（访存合并）
 
-- 版本：v0.1
+- 版本：v0.2
 - 状态：第一份课程知识样板；尚未与教师习题/标准答案核对
-- 课堂来源：周05.pdf，第 31–40 页（第四课：CUDA 编程（二））
+- 课堂来源：周05.pdf，PDF pp.32–40（第四课：CUDA 编程（二））
 - 外部核对：NVIDIA CUDA C++ Programming Guide，2.3 Writing SIMT Kernels；CUDA C++ Best Practices Guide
 
 ## 1. 核心概念
@@ -30,7 +30,7 @@ Memory Coalescing 指同一个 Warp 执行一条全局内存读写指令时，�
 - 第 37–39 页：矩阵乘法访问示例。给定讲义中的线程映射，B 的访问是合并的，而 A 的访问没有合并。
 - 第 40 页：通过线程协作加载输入 Tile，为后续 Tiled Matrix Multiplication 做准备。
 
-这套 Burst Section 模型是课堂用来建立直觉的抽象。做课堂题时，若题目明确给出 Burst Section 大小和地址布局，应按题目条件计算。
+这套 Burst Section 模型是课堂用来建立直觉的抽象。做课堂题时，若题目明确给出 Burst Section 大小和地址布局，应按题目条件计算。PDF 页码为 32–40；第 31 页是本节标题/过渡。
 
 ## 3. 现代 CUDA 文档中的 Segment 模型
 
@@ -41,7 +41,7 @@ NVIDIA 当前 CUDA Programming Guide 的 SIMT Kernel 章节用 32-byte memory se
 - 若访问跨越更多 segment，事务数量会增加。
 - 若每个 Lane 的地址都落在不同 segment，最坏情况下可能需要 32 个 segment 事务。
 
-这只是一个明确给定 Warp 宽度、访问宽度和 32-byte segment 的简化计算模型。实际硬件的请求合并、缓存路径和事务行为还受架构代际、指令类型、对齐和访问模式影响。
+这只是一个明确给定 Warp 宽度、访问宽度和 32-byte segment 的简化计算模型。NVIDIA 官方 Best Practices Guide 对 compute capability 6.0 及以上描述为按服务所有 Lane 所需的 32-byte transactions 计数；对部分 compute capability 5.2 且启用 L1 caching 的情形则采用 128-byte aligned segments。实际硬件的请求合并、缓存路径和事务行为还受架构代际、指令类型、对齐和访问模式影响。
 
 ### 简化计算公式
 
@@ -70,7 +70,7 @@ N_{\mathrm{seg}} =
 \right|
 \]
 
-其中 \(W\) 为题目给定的 Warp 宽度。该公式统计地址集合覆盖的 segment 数；实际题目还需遵循题目给定的事务规则和对齐条件。
+其中 \(W\) 为题目给定的 Warp 宽度。该公式适用于每 Lane 的访问都完整落在一个 segment 内的简化情况；若访问宽度较大或跨边界，应把每 Lane 的字节区间拆成所有触及的 segment 后再去重。实际题目还需遵循题目给定的事务规则和对齐条件。
 
 ## 4. 典型访问模式
 
@@ -156,3 +156,63 @@ N_{\mathrm{seg}} =
   - 重点查阅 Device Memory Spaces、Memory Access、Global Memory Coalescing 相关章节。
 
 检索日期：2026-12-05。
+
+## 11. 教师 Gitee 项目中的访存合并说明
+
+### 11.1 HW1 指导中的优化强调（作业要求，不是直接考试提示）
+
+来源：[GuidanceHW1Basic.md §4.7](https://gitee.com/gpuap/nutshellgpu/blob/master/GuidanceHW1Basic.md)。
+
+教师把“合并访存”列为 CNN Kernel 调优选项，说明目标是让 Warp 内线程访问连续地址；原文附注“按 co 维度相邻”。同一指导还要求：
+
+- 先采用一线程计算一个输出元素的朴素版本，再逐步调优。
+- 一次只改一个优化点，改完测量并确认确实变快后再叠加下一项。
+- 共享内存、循环展开、常量内存、减少分支、合并访存、向量访存和 block size 调优分开评估。
+
+这属于 HW1 的优化建议，不能直接记作“老师明确说期末必考”。
+
+### 11.2 HW1 参考卷积映射与“按 co 维度相邻”措辞的潜在不一致
+
+来源：[GuidanceHW1Basic.md §4.4](https://gitee.com/gpuap/nutshellgpu/blob/master/GuidanceHW1Basic.md) 与 [examples/tiny_lenet/kernels.cu](https://gitee.com/gpuap/nutshellgpu/blob/master/examples/tiny_lenet/kernels.cu)。
+
+参考卷积 Kernel 将线程号解码为：
+
+~~~cpp
+ox = t % H;
+oy = (t / H) % H;
+co = (t / (H * H)) % CO;
+n  = t / (CO * H * H);
+~~~
+
+所以线性线程号相邻时，最先变化的是 ox，而不是 co。按指导给出的 NCHW 输入/输出、OIHW 权重索引：
+
+- 固定 n/co/oy 时，相邻 ox 使输出地址连续。
+- 固定 ci/ky/kx 时，相邻 ox 也使输入 ix 连续。
+- 对固定 co 的多个 Lane，权重访问通常是同一个权重地址；若让相邻 Lane 改变 co，OIHW 权重地址的步长为 CI×K×K，输出地址也跨越 H×H。
+
+因此，若“按 co 维度相邻”中的 co 指输出通道，它与该指导的 NCHW/OIHW 参考 Kernel 映射并不直接一致。当前将其记录为**潜在措辞/映射歧义**，不擅自把参考代码改成 co-fastest，也不宣称教师一定写错。分析具体题目时，必须分别列出 input、weight、output 三组 Lane 地址。
+
+## 12. 课堂 Burst Section、NutShellGPU Sector 与现代 CUDA 事务口径
+
+三种口径应分开记：
+
+| 来源/模型 | 组织单位 | 题目中如何使用 |
+|---|---|---|
+| 周05.pdf pp.32–35 | DRAM Burst Section；讲义举 16B 地址空间/4B burst 的基础例子，并说明实际可为 128B 或更大 | 依题目给出的 burst section 大小，数地址落入多少 section |
+| NutShellGPU 04 册 §3 | 32B sector；每 128B line 含 4 个 sector；按 (space, sector) 分组，再标注 line=sector>>2 | 这是该教学架构的具体模拟器模型；区分 sector 请求与 line/tag 请求 |
+| NVIDIA Best Practices Guide（CC 6.0+） | 按服务 Warp 所有访问所需的 32B transactions 计数 | 现代 NVIDIA 题目应遵循指定 compute capability 和访问条件 |
+
+NutShellGPU 04 册称 32 Lane 都落在同一 128B line 是最好情况：一个 line request、最多 4 个 sector；最坏可形成 32 个 line requests。**一个 128B line request 不等于一个 32B transaction。**同一 line 内的 sector 仍是独立的有效数据请求单位，Tag Unit 的每拍 line 分组规则是该模型的内部实现细节。
+
+## 13. 题目与教师规格的适用边界
+
+- NutShellGPU 04 册 §3.1 的规范化算法先按 Lane 展开地址，再把每个访问覆盖的 32B sectors 拆分、按 (space, sector) 分组；不能只看起始地址而忽略跨 sector 的大宽度/非对齐访问。
+- NutShellGPU 04 册的 32B sector、128B line、line tag 和 32 Lane 规则是该教学架构模型，不是所有 GPU 代际通用的事务定义。
+- 本章没有发现教师直接写明“期末考试一定考 Memory Coalescing”的句子。考试相关性判断为高，依据是课程第四课专门讲授该主题、课程大纲包含 GPU 存储系统，以及 HW1 调优指导强调它；这是复习优先级推断，不是已确认考题。
+
+## 14. 参考来源补充
+
+- [NutShellGPU 04 册 §3：Global/Local coalescing 规则](https://gitee.com/gpuap/nutshellgpu/blob/master/NutShellGPU_spec/04_存储系统微结构.md)
+- [HW1 指导 §4.4、§4.7](https://gitee.com/gpuap/nutshellgpu/blob/master/GuidanceHW1Basic.md)
+- [NVIDIA CUDA Best Practices Guide 10.2.1：Coalesced Access to Global Memory](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/)
+- [NVIDIA CUDA Programming Guide 2.3.4.2：Shared Memory Access Patterns](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html)
