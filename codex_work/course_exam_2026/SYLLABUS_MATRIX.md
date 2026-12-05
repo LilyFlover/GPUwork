@@ -103,7 +103,7 @@
 - TileLang 的编程抽象、编译流程和后端。
 - cuTile/CUDA Tile 的 Tile Kernel 编程模型及硬件特性。
 
-主要材料：周08.pdf。具体 API 和版本需以对应官方文档为准。
+主要材料：周08.pdf。具体 API 和版本需以对应官方文档为准。对应笔记：[triton_tilelang_cutile.md](knowledge/triton_tilelang_cutile.md)。
 
 ### I. 国产 GPU/NPU 与 CANN
 
@@ -113,7 +113,7 @@
 - Tiling、数据搬运、同步、编译运行、调试和性能调优。
 - 与 CUDA/SIMT/Tile 编程的异同。
 
-课程讲义尚未取得；先以昇腾官方文档补充，取得教师讲义后再校准考试范围。
+课程讲义尚未取得；先以昇腾官方文档补充，取得教师讲义后再校准考试范围。对应笔记：[cann_ascend_c.md](knowledge/cann_ascend_c.md)。
 
 ### J. 大模型 GPU 编程
 
@@ -123,7 +123,7 @@
 - Tensor Core、TMA 等硬件特性与编程抽象。
 - FlashAttention 作为 IO-aware Tiling 的代表性案例。
 
-目前周08.pdf 覆盖部分 Triton 示例；第 13–14 周 NVIDIA 原版大模型讲义尚未取得。扩展资料要标记为“补充”，不能冒充课堂重点。
+目前周08.pdf 覆盖部分 Triton Fused Attention 示例；第 13–14 周 NVIDIA 原版大模型讲义尚未取得。FlashAttention 论文作为外部补充，不能冒充课堂重点。对应笔记：[llm_gpu_programming_flashattention.md](knowledge/llm_gpu_programming_flashattention.md)。
 
 ## 三、材料缺口
 
