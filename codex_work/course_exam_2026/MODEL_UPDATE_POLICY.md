@@ -46,12 +46,12 @@
 
 ## 5. 离线要求
 
-- 模型权重、Embedding 模型、LM Studio Runtime、文档解析依赖和完整向量索引应在考试前准备好。
+- 模型权重、Embedding 模型、Bionic 所需 llama.cpp Runtime、文档解析依赖和完整向量索引应在考试前准备好。
 - 新资料加入后，须在本地完成解析和索引更新。
 - 断网重启后再次验证检索与回答。
-- 考试时不访问 Gitee、Hugging Face、在线 API 或云端向量数据库。
+- 考试时只选择 Bionic 的 Local 模型；不使用 Cloud（需要互联网及账户计费配置）或 Remote（依赖另一台设备）。不访问 Gitee、Hugging Face、在线 API 或云端向量数据库。
 
-LM Studio 官方说明：模型文件下载到本机后，聊天、文档问答/RAG 和本地服务器均可离线工作；搜索/下载模型及 Runtime 更新需要网络。参考：https://lmstudio.ai/docs/app/offline
+Bionic 官方说明：本地模型下载后可在设备上推理；Cloud 模型需要互联网、账户登录和可用 credits。参考：https://lmstudio.ai/docs/bionic/models
 
 ## 6. 本地模型首测配置（2026-12-05）
 
@@ -66,23 +66,27 @@ LM Studio 官方说明：模型文件下载到本机后，聊天、文档问答/
 - Qwen3.5 GGUF：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
 - Qwen3-4B Instruct 2507：https://lmstudio.ai/models/qwen/qwen3-4b-2507
 - 此前设备记录为 RTX 3060 Laptop GPU / 6 GB GDDR6、Ryzen 7 5800H、约 14 GB 系统内存；部署时先用 nvidia-smi 复核当前 GPU、显存和驱动。
+- 用户已下载 LM Studio Bionic 安装包。Bionic 是与传统 LM Studio 分开的应用，支持本地模型；本轮优先使用 Bionic，不必同时安装传统 LM Studio。
+- Bionic 模型入口：Settings → Local Models → Explore；下载后在 Library 检查，并在 Session 模型选择器中选择 Local。
+- Bionic Runtime 入口：Settings → Runtime；根据 Bionic 实际提供的 Windows NVIDIA llama.cpp Runtime 检查驱动兼容性。用户当前 Driver 546.30，nvidia-smi 报告 CUDA 12.3；若提示驱动不兼容，先保存报错，不自行升级驱动。
 - 首次加载先用 4K Context，基础问答稳定后再试 8K；不直接使用模型卡最大上下文。
-- Windows NVIDIA 环境优先测试 LM Studio 提供的 CUDA llama.cpp Runtime；先用 Auto GPU Offload，再按显存余量调整 GPU Layers。若 OOM，先降低 Context 或减少 GPU Offload，不要把权重文件大小误当成总显存需求。
+- 若 Bionic 提供 GPU Offload 设置，先 Auto，再按显存余量调整。若 OOM，先降低 Context 或减少 GPU Offload，不要把权重文件大小误当成总显存需求。
+- 若 Bionic 对低层加载参数或页码检索控制不足，再考虑并行安装传统 LM Studio；两款应用可以并存，但不是当前首要步骤。
 - 6 GB 显存需同时容纳模型权重、CUDA context、计算缓冲区和 KV Cache；约 14 GB 系统 RAM 还需容纳 Windows、Runtime、CPU offload 与文档索引。是否能全层 GPU offload 以实测为准。
 - Q4_K_M 文件大小不等于运行时总内存占用；必须实测加载峰值、稳定对话时内存和长上下文内存。
 
 ### 首测步骤
 
-1. Windows 安装 LM Studio。
-2. 下载 Qwen3.5-4B Q4_K_M 和 LM Runtime；暂不下载 Qwen3 对照模型，除非首测需要比较。
-3. 以 4K Context 做首次基础中文问答与数学/代码解释测试；稳定且有显存余量后再测试 8K，记录模型名、Runtime、加载时间、RAM/VRAM、首 Token 和生成速度。
-4. 使用一份可搜索文本和一份课程 PDF 测试 LM Studio Chat with Documents。
-5. 验证文档问答是否返回可靠文件名和 PDF 页码；若页码不可靠，才开发自有本地页码索引。
-6. 再下载 Qwen3-4B-Instruct-2507 Q4_K_M 做同题对照。
+1. 启动用户已下载的 LM Studio Bionic。
+2. 在 Settings → Runtime 检查可用 llama.cpp Runtime；在 Settings → Local Models → Explore 下载 Qwen3.5-4B Q4_K_M；暂不下载 Qwen3 对照模型。
+3. 在新 Session 选择 Local 模型，以 4K Context 做首次基础中文问答与数学/代码解释测试；稳定且有显存余量后再测试 8K，记录模型名、Runtime、加载时间、RAM/VRAM、首 Token 和生成速度。
+4. 使用一份知识笔记和一份课程 PDF 测试 Bionic Work Project 的本地文档工作流。
+5. 验证文档问答是否返回可靠文件名和 PDF 页码；若页码不可靠，再评估传统 LM Studio Chat with Documents 或自有本地页码索引。
+6. 只有当首测资源或回答质量不理想时，再下载 Qwen3-4B-Instruct-2507 Q4_K_M 做同题对照。
 
 ### 离线前必须下载
 
-- LM Studio 安装包及所需 Runtime。
+- Bionic 安装包及所需 llama.cpp Runtime。
 - 最终选定的 LLM 权重。
 - 本地 Embedding 模型（如果实际 RAG 流程使用）。
 - OCR / PDF 解析所需依赖（仅当资料存在扫描页并且确定要离线 OCR 时）。
