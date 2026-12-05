@@ -114,3 +114,5 @@
 - 三轮评测表：[evaluation/SAMPLE_10Q_SCORECARD_v0.1.md](evaluation/SAMPLE_10Q_SCORECARD_v0.1.md)。
 - 语料排除规则：[MODEL_CORPUS_POLICY.md](MODEL_CORPUS_POLICY.md)。
 - 本机部署步骤：[LOCAL_MODEL_QUICKSTART.md](LOCAL_MODEL_QUICKSTART.md)。
+
+- Ctrl+F PDF 速查册：待知识笔记和题库稳定后生成；原始课程 PDF 保留为独立原文兜底。
