@@ -1,4 +1,4 @@
-# 教师项目批注与考试相关内容映射（v0.4）
+# 教师项目批注与考试相关内容映射（v0.5）
 
 - 检索日期：2026-12-05（Asia/Shanghai）
 - 状态：教师文档与关键 RTL 教学注释首轮审阅完成；已定位 SIMT 课堂 PPT 页码并建立 4-lane 专题笔记；已静态检查 FuncSim 与 CycleSim 语义调用关系，嵌套 SSY/RTL R2 疑点仍待独立核查。
@@ -373,3 +373,39 @@ exec_mask = tos.mask & guard_mask & lane_valid
 - test_nested_divergence 若 sync 返回错误也可通过，因此现有测试不足以排除该疑点。
 
 更完整的逐步分析见 [4-lane SIMT 专题笔记](knowledge/simt_branch_reconvergence_4lane.md) §8.6–8.7。
+
+
+## 14. Global Coalescing 与 Shared Bank Conflict 的教师材料对照
+
+### 14.1 课堂页码
+
+- **周05.pdf PDF pp.32–40**：DRAM Burst Section（p.32）、Coalesced Loads（p.33）、Un-coalesced Loads（p.34）、判断连续访问的索引形式（p.35）、二维 C 数组线性布局（p.36）、矩阵乘法 B 合并访问/A 不合并访问（pp.38–39）、输入 Tile（p.40）。
+- **03周.pdf PDF pp.96–98**：Shared Memory 的 scratchpad 作用、Bank 概念、无冲突/二路冲突示意。
+- **03周.pdf PDF pp.53–55**：Operand Collector 和 Register File Bank Conflict；这与 Shared Memory Bank Conflict 是不同资源问题。
+
+### 14.2 Gitee 教师规格
+
+- NutShellGPU 04 册 §2：32 banks × 32 bit；bank = (shared byte address / 4) mod 32；同一 Bank 的不同地址请求冲突，同一地址读广播/多播；冲突子集 replay。
+- NutShellGPU 04 册 §3：按 32B sector 规范化 global/local 访问，再映射到 128B line；line=sector>>2；该模型把所有 Lane 位于同一 128B line 视为最好情况（1 line request、最多 4 sectors），最坏 32 line requests。
+- HW1 Guidance §4.7：把 Shared Memory Tiling 和 Coalesced Access 列为调优选项；要求逐项修改、逐次测量。这是作业指导，不是直接期末提示。
+
+### 14.3 发现的两处需要保留的文字/映射歧义
+
+1. **Shared 同址访问：**03周.pdf p.97 的文字称多个 Thread 访问同一 Bank 的同一地址会造成 bank conflict；NutShellGPU 04 册 §2.2 和当前 NVIDIA CUDA Programming Guide 2.3.4.2 则说明同址读取采用 broadcast，bank conflict 指同一 Bank 的不同地址。保留原文并标记冲突，不擅自改写教师 PPT。
+2. **HW1 的 co 维度建议：**HW1 §4.7 写“按 co 维度相邻”；但 §4.4 及 tiny_lenet 参考 Kernel 的线性线程映射是 ox=t%H（ox 最快变化），配合 NCHW/OIHW，固定 co 时相邻 ox 可让 input/output 地址连续。若 co 指输出通道，则与参考映射不完全一致。应按具体 input/weight/output 地址分别推导，等待澄清，不自行改写。
+
+### 14.4 现代 CUDA 口径
+
+NVIDIA CUDA Best Practices Guide 10.2.1 指出：compute capability 6.0 及以上，Warp 访问合并按所需 32-byte transactions 计数；对某些 compute capability 5.2 且启用 L1 caching 的情形采用 128-byte aligned segments。Shared Memory 2.3.4.2 说明同址读取广播、不同地址同 Bank 才产生冲突。
+
+这些官方规则用于对照和理解；做题仍应优先遵循题面明确指定的硬件模型/代际。
+
+### 14.5 考试相关性分级
+
+- Memory Coalescing：高（课程专门讲授，HW1 调优指导有明确强调）；尚未找到教师明确写“期末必考”的直接句子。
+- Shared Memory Bank Conflict：高（03周课堂讲义和 NutShellGPU 04 册均有专节）；需特别记住 p.97 的同址措辞存在来源冲突。
+- Register File Bank Conflict：高（03周 Operand Collector 讲义、9-10周 One/Two/Three-Loop 相关内容）；不得与 Shared Memory Bank Conflict 混为一谈。
+
+知识笔记：
+- [memory_coalescing.md](knowledge/memory_coalescing.md) v0.2
+- [shared_memory_bank_conflict.md](knowledge/shared_memory_bank_conflict.md) v0.1
