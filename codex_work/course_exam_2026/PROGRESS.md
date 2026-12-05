@@ -29,7 +29,7 @@
 - 新建 LLM GPU Programming / FlashAttention 知识笔记 v0.1：结合周08.pdf pp.44–51 与 NeurIPS 2022 论文；明确标记第13–14周教师原版讲义尚缺。
 - 建立 questions/SAMPLE_10Q_v0.1.md：10道跨知识域 GENERATED 练习题，覆盖 GPU 架构、SIMT、Scheduler、Coalescing、Shared Bank、CUDA Tiling、并行模型、Triton、Tile/CANN、FlashAttention。
 - 建立 answer_key_private/SAMPLE_10Q_ANSWER_KEY_v0.1.md、evaluation/SAMPLE_10Q_SCORECARD_v0.1.md 和 MODEL_CORPUS_POLICY.md；评分答案和评测结果明确排除模型语料。
-- 在线核对模型目录：Qwen3.5-4B Q4_K_M 约2.71GB；Qwen3-4B-Instruct-2507 Q4_K_M 约2.5GB。尚未在用户笔记本下载或运行。
+- 在线核对模型目录：Qwen3.5-4B Q4_K_M 约2.7–2.8GB；Qwen3.5-9B Q4_K_M 约5.8–6.2GB；Qwen3-4B-Instruct-2507 Q4_K_M 约2.5GB。Qwen 官方通用基准显示 9B 高于 4B，但不代表课程题成绩。决定采用 4B 部署基线 + 9B 质量挑战者的分阶段 A/B，不先下载多个模型。所有候选尚未在笔记本下载或运行。
 - 查阅 LM Studio Bionic 官方本地模型、Local/Cloud 选择和离线能力说明；模型聊天、文档问答和本地服务在所需文件下载后可离线，但运行时/模型/Embedding 必须提前准备。
 
 ## 题库结构
@@ -146,3 +146,12 @@
 - Bionic 对外部 GGUF 的手动导入入口尚未从官方 Bionic 文档确认；下载后先查看 Settings → Local Models → Library，不要擅自移动文件。
 - 模型文件下载与 Runtime 安装是两个独立步骤；仍需安装 CUDA llama.cpp (Windows) v2.86.0（或兼容版本）才能用 Bionic 推理。
 - 当前状态：已提供直链；用户尚未确认开始/完成下载；模型未导入、Runtime 未安装、推理未测试。
+
+
+## 模型规格重新评估（2026-12-05）
+
+- 决策：不直接把 4B 定为最终模型，也不因追求更大参数量直接跳到 27B/35B。采用 Qwen3.5-4B Q4_K_M 作为部署基线，Qwen3.5-9B Q4_K_M 作为质量挑战者。
+- Qwen 官方模型卡的通用基准中，9B 高于 4B：MMLU-Pro 82.5 vs 79.1；C-Eval 88.2 vs 85.1；GPQA Diamond 81.7 vs 76.2；HMMT Feb 25 83.2 vs 74.0。此数据是模型方报告的通用基准，不可当成本课程期末准确率。
+- 9B Q4_K_M GGUF 约 5.8–6.2GB，接近/超过 RTX 3060 Laptop 6GB VRAM；需 CPU/GPU 混合加载，14GB RAM 可能有压力。是否能稳定运行取决于实际 offload、Context、KV cache、运行时与系统占用。
+- Qwen4-35B-A3B 虽每 token 激活约 3.8B 参数，但模型规模约 35B 主参数 + 20.5B PLE 参数，远超本机内存预算；不作为本地候选。
+- 评测要求：同一批 10 题、同一资料、相同 System Prompt / Context / 评分标准，比较正确性、推导、来源页码、幻觉、延迟、生成速度、峰值 RAM/VRAM。若 9B 的实际收益不够抵消资源代价，保留 4B 并优先优化 RAG。
