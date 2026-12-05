@@ -219,4 +219,4 @@
 | Stencil / 1D、2D Convolution / Ghost Elements | 周05.pdf pp.43–64 | NutShellGPU 01 册 §3（地址空间） | A |
 | Tiled Convolution / Halo / Data Reuse | 周05.pdf pp.56–64、79–88 | NutShellGPU 04 册 §§1–3（存储路径） | A |
 
-来源边界：课程 PPT 讲解 CUDA API 与算法模式；NutShellGPU 01 册提供该教学架构的精确线程线性化、BAR.SYNC、MEMBAR 和 Atomic 语义。04周.pdf p.131 的 barrier 缩进文本提取存在歧义，按 p.107 的全 Block barrier 规则处理。详见 TEACHER_NOTES_EXAM_MAP.md §17。
+来源边界：课程 PPT 讲解 CUDA API 与算法模式；NutShellGPU 01 册提供该教学架构的精确线程线性化、BAR.SYNC、MEMBAR 和 Atomic 语义。04周.pdf p.131 的文本提取显示右花括号先于 __syncthreads()，屏障位于输出有效性 if 之外，与 p.107 全 Block barrier 规则一致。详见 TEACHER_NOTES_EXAM_MAP.md §17。
