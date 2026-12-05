@@ -1,7 +1,7 @@
-# 教师项目批注与考试相关内容映射（v0.6）
+# 教师项目批注与考试相关内容映射（v0.7）
 
 - 检索日期：2026-12-05（Asia/Shanghai）
-- 状态：教师文档与关键 RTL 教学注释首轮审阅完成；已定位 SIMT 课堂 PPT 页码并建立 4-lane 专题笔记；已静态检查 FuncSim 与 CycleSim 语义调用关系，嵌套 SSY/RTL R2 疑点仍待独立核查。
+- 状态：教师文档与关键 RTL 教学注释首轮审阅完成；已定位 SIMT 课堂 PPT 页码并建立 4-lane 专题笔记；已静态检查 FuncSim 与 CycleSim 语义调用关系，嵌套 SSY/RTL R2 疑点仍待独立核查；已补充 GPU 总体架构/NoC/L2/DRAM 与 CUDA 索引/同步/Tile 课堂页码映射。
 - 目的：把教师项目中的强调、提醒、限制、架构规格与课程大纲连接起来；不把所有工程参数都误当成考试重点。
 - 分类规则：
   - **教师明确考试提示**：原文直接提到期末考试。
@@ -446,3 +446,71 @@ NVIDIA CUDA Best Practices Guide 10.2.1 指出：compute capability 6.0 及以�
 未发现教师在两个 Gitee 仓库中直接写明上述每项“期末必考”；当前高优先级是依据课堂覆盖、大纲知识域与教师规格的考试相关性推断。
 
 知识笔记：[warp_scheduler_scoreboard_operand_collector.md](knowledge/warp_scheduler_scoreboard_operand_collector.md) v0.1。
+
+
+## 16. GPU 总体架构、NoC、L2 与 DRAM
+
+### 16.1 课程范围与课堂页码
+
+- 02周-2026秋.pdf pp.5–6：第 3–6 周 GPU 架构范围明确包括总体架构、SIMT 核、NoC、L2、访存系统。
+- 03周.pdf pp.8–9：从 CUDA 到 GPU 的总体结构；p.9 GPGPU-Sim 示意包含 SIMT Cluster/Core、Interconnection Network、访存单元和片外 DRAM。
+- 03周.pdf pp.34–37：SIMT Core 前端、缓存子系统、SMem/L1 D$/Texture/Constant Cache、片上网络与细粒度多线程。
+- 03周.pdf pp.94–100：Register File、Shared Memory、L1 Cache、Constant Cache。
+- 03周.pdf pp.102–103：CTA 调度。
+- 周05.pdf pp.24–30：DRAM Core Array、Burst、Banking 与 GPU off-chip memory subsystem；p.30 的 RTX6000/GDDR6 多通道示例不是 NutShellGPU 参数。
+
+### 16.2 NutShellGPU 教师架构规格
+
+来源：00 册 §§2–4.4、04 册 §§7–9、11–12。
+
+- 00 册把 NutShellGPU 定位为教科书基线，整体对标 Fermi/Kepler 时代公开资料，不包含图形管线；不可把规格值泛化成现代 NVIDIA GPU 的统一参数。
+- 系统层级：Host/PCIe → Command Processor/CTA Distributor → 4 GPC/16 NSM → NoC crossbar → 6 MP → GDDR5 channels。
+- 每 MP：2 个 128 KiB L2 slices、FB scheduler（FR-FCFS）、ROP atomic unit、一个 GDDR5 channel interface。
+- L2：8-way、128B line、4×32B sector、128 sets、LRU、64 MSHR/slice；全片 1.5 MiB。
+- NoC：16 NSM + 6 MP crossbar ports、8B flit、REQ/RSP 两条 virtual channels、router 1 cycle、link 1 cycle/flit、Round-Robin 仲裁；功能模拟器可退化成直接调用 MP 的函数模型。
+- DRAM：6 个 GDDR5 channels，每通道 32-bit/8 banks/1 GiB；32B burst atom；合计 120 GB/s。
+- FB scheduler：FR-FCFS，先服务可用 row hit，再服务最老读请求；写队列按阈值排空。
+- 00 册 1 GHz 时序表：L1D hit 30 cycles、L2 hit（含 NoC 往返）180 cycles、DRAM row hit 400 cycles、row miss 400+tRP+tRCD≈424 cycles；均为模型名义值、不含排队，不是实际 GPU 实测延迟。
+
+### 16.3 课堂覆盖与 Gitee 补充边界
+
+当前课堂 PPT 给出 GPU/NoC/DRAM 高层结构和 DRAM banking/burst 直觉；NoC flit/virtual channel、L2 slice 组相联参数、MP hash 和 FR-FCFS 细节主要来自教师 Gitee 规格。答题时需标注来源层级，不要说成课堂 PPT 已逐条讲授。
+
+知识笔记：[gpu_overview_noc_l2_dram.md](knowledge/gpu_overview_noc_l2_dram.md) v0.1。
+
+## 17. CUDA 线程索引、同步与 Tiled Parallel Patterns
+
+### 17.1 课堂 PDF 页码
+
+- **04周.pdf pp.24–28**：Host/Device、Grid/Block/Thread、1D 全局线程索引、Block 内合作。
+- **04周.pdf pp.48–52**：多维 Grid、二维图像、Row-major、PictureKernel、16×16 Block launch。
+- **04周.pdf pp.82–86**：CUDA Memory Spaces、变量 scope/lifetime、Shared Memory。
+- **04周.pdf p.107**：__syncthreads() 的 Block 屏障规则。
+- **04周.pdf pp.114–116**：Tiled Matrix Multiplication Kernel。
+- **04周.pdf pp.120–133**：任意尺寸矩阵、Tile 边界条件与矩形矩阵扩展。
+- **周05.pdf pp.4–6**：多维 Block 的 Row-major 线性化与 Warp 分组；不要依赖 Warp 内或 Warp 间执行顺序。
+- **周05.pdf pp.44–64**：1D/2D Convolution、Ghost Elements、1D Tiled Convolution。
+- **周05.pdf pp.68–73**：Pitch、图像矩阵和 Constant Mask。
+- **周05.pdf pp.79–88**：Tiled Convolution 数据复用估算。
+
+### 17.2 NutShellGPU 编程模型规格
+
+来源：01 册 §§1–3、7；04 册 §13。
+
+- 01 册 §2 给出 x-fastest 3D 线性化公式、Warp ID/Lane 计算和静态 Warp 成员。
+- 01 册 §2.2：同 CTA 通过 Shared + BAR.SYNC；跨 CTA 通过 Global + Atomic/MEMBAR；基线不提供 grid-level barrier。
+- 01 册 §7：BAR.SYNC 必须由 CTA 所有有效线程无条件到达；MEMBAR 只约束内存顺序、不等待其他线程；Atomic 提供单操作原子性。
+- 04 册 §13：弱序、vmem/smem 计数与 CTA/GL/SYS fence 的实现边界。
+
+### 17.3 两处必须保留的课堂/规格边界
+
+1. 周05.pdf pp.5–6 说明多维 Block 按 Row-major 线性化并切分 Warp，同时提醒不要依赖 Warp 执行顺序；NutShellGPU 固定 32 lanes 是其教学模型条件。
+2. 04周.pdf p.131 的文本提取把 __syncthreads() 显示在输出有效性 if 附近，无法仅凭文本确认实际缩进。这与 p.107 的“同一 Block 所有线程必须到达”规则存在潜在冲突；知识笔记保留该疑点，不把有歧义的代码提取当成安全模板。
+
+知识笔记：
+- [cuda_indexing_sync_tiled_patterns.md](knowledge/cuda_indexing_sync_tiled_patterns.md) v0.1。
+- [gpu_overview_noc_l2_dram.md](knowledge/gpu_overview_noc_l2_dram.md) v0.1。
+
+### 17.4 考试相关性判断
+
+GPU 总体架构/NoC/L2/DRAM 与 CUDA 索引/同步/Tile 均为课程大纲和课堂直接覆盖的高相关知识域；尚未发现教师明确写明这些具体细节“期末必考”。当前唯一明确提到期末 4-lane 手算题的教师直接提示仍是 NutShellGPUbackend GuidanceHW2Basic.md §4.1。
