@@ -5,7 +5,7 @@
 - Owner：用户
 - Orchestrator / 资料研究：ChatGPT
 - Engineering / 可复现工具：Codex（仅在用户要求后执行）
-- 状态：资料盘点与范围初始化完成；已建立 6 份知识笔记（Memory Coalescing v0.2、Shared Bank v0.1、4-lane SIMT v0.2、Scheduler/Scoreboard/Collector v0.1、GPU Overview/NoC/L2/DRAM v0.1、CUDA Indexing/Sync/Tile v0.1）；教师文档/关键 RTL/课堂页码映射 v0.7 首轮完成；嵌套 SSY/RTL R2 独立复核、并行编程模型映射、题库和本地模型尚未完成
+- 状态：资料盘点与范围初始化完成；已建立 7 份知识笔记（Memory Coalescing v0.2、Shared Bank v0.1、4-lane SIMT v0.2、Scheduler/Scoreboard/Collector v0.1、GPU Overview/NoC/L2/DRAM v0.1、CUDA Indexing/Sync/Tile v0.1、OpenCL/OpenACC/OpenMP/MPI/Multi-GPU v0.1）；教师文档/关键 RTL/课堂页码映射 v0.8 首轮完成；嵌套 SSY/RTL R2 独立复核、教师习题整理、题库和本地模型尚未完成
 
 ## 1. 目标
 
@@ -92,7 +92,7 @@
 
 ### Phase 2 — 知识库与速查资料
 
-状态：**进行中**（已建立 6 份知识笔记：knowledge/memory_coalescing.md v0.2；shared_memory_bank_conflict.md v0.1；simt_branch_reconvergence_4lane.md v0.2；warp_scheduler_scoreboard_operand_collector.md v0.1；gpu_overview_noc_l2_dram.md v0.1；cuda_indexing_sync_tiled_patterns.md v0.1）。
+状态：**进行中**（已建立 7 份知识笔记：knowledge/memory_coalescing.md v0.2；shared_memory_bank_conflict.md v0.1；simt_branch_reconvergence_4lane.md v0.2；warp_scheduler_scoreboard_operand_collector.md v0.1；gpu_overview_noc_l2_dram.md v0.1；cuda_indexing_sync_tiled_patterns.md v0.1）。
 
 - 按课程知识域整理短笔记，不照搬讲义。
 - 关键概念包括定义、机制、适用条件、公式/伪代码、典型误区。
@@ -162,7 +162,7 @@
 ## 8. 当前下一步
 
 1. 用户有缺失讲义或习题时，直接补充上传；不必等待全部资料齐全。
-2. ChatGPT 已建立六份知识笔记并完成 GPU 总体架构/NoC/L2/DRAM、CUDA 索引/同步/Tile 的首轮课堂页码与教师规格映射；下一步转向 OpenCL/OpenACC/OpenMP/MPI 等并行编程模型，同时保留 SIMT 实现问题独立复核。
+2. ChatGPT 已建立七份知识笔记并完成 GPU 总体架构/NoC/L2/DRAM、CUDA 索引/同步/Tile、OpenCL/OpenACC/OpenMP/MPI/Multi-GPU 的首轮课堂页码映射；下一步集中独立复核 SIMT 实现问题、澄清来源差异并制作 10 题样板。
 3. 在确认题目来源后再冻结 10 题样板；教师答案与模型语料始终分开。
 4. 再进行 LM Studio 模型对照和断网重启验收。
 
@@ -207,12 +207,12 @@
 - 该 HW2 项目的 SIMT Stack Depth=8 是作业参数，不代表考试题必然使用深度 8。
 - 03/04 册的【F】表示功能模拟器语义标记，不是考试重点标记。
 - GPU加速实施手册.md 自身标记为教师/助教内部资料，不导入学生考试语料。
-- 教师文档与关键 RTL 教学注释、SIMT 课堂 PPT 页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.7 §8–17；六份知识笔记见 knowledge/README.md。CycleSim 复用 FuncSim，不能当作独立 SIMT Stack 验证；嵌套 SSY 下层 nextpc 仍有静态疑点。其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和可见 PR/Issue 评论尚待检查。
+- 教师文档与关键 RTL 教学注释、SIMT 课堂 PPT 页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.8 §8–18；七份知识笔记见 knowledge/README.md。CycleSim 复用 FuncSim，不能当作独立 SIMT Stack 验证；嵌套 SSY 下层 nextpc 仍有静态疑点。其余 RTL、FuncSim/CycleSim 交叉核对、完整提交差异和可见 PR/Issue 评论尚待检查。
 
 当前优先下一步：
 1. 对 SIMT 嵌套 SSY/RTL R2 静态疑点做独立复核，明确需要的严格测试断言；未经授权不运行或修改教师代码。
-2. 映射 OpenCL、OpenACC、OpenMP、MPI 等并行编程模型，严格按现有讲义和大纲内容整理；不臆造缺失的 CUDA 第 5 课。
-3. 复核并继续标注两处来源差异：03周 p.97 同址 Shared Bank 文字、HW1 §4.7 co 维度建议；04周 p.131 已核对，屏障位于输出有效性 if 之外。
-4. 补齐缺失讲义/教师习题后再冻结 10 题样板。
+2. 复核并继续标注两处来源差异：03周 p.97 同址 Shared Bank 文字、HW1 §4.7 co 维度建议；04周 p.131 已核对，屏障位于输出有效性 if 之外。
+3. 补齐缺失讲义（CUDA 第 5 课）、教师习题/标准答案和总复习材料。
+4. 依据现有教师原题先制作 10 题样板；未取得教师原题时使用 GENERATED 标识，答案独立保存。
 
 进度以 [PROGRESS.md](PROGRESS.md) 为准；每次用户发起本项目工作时更新。
