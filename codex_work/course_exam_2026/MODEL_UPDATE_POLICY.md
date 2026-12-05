@@ -52,3 +52,39 @@
 - 考试时不访问 Gitee、Hugging Face、在线 API 或云端向量数据库。
 
 LM Studio 官方说明：模型文件下载到本机后，聊天、文档问答/RAG 和本地服务器均可离线工作；搜索/下载模型及 Runtime 更新需要网络。参考：https://lmstudio.ai/docs/app/offline
+
+## 6. 本地模型首测配置（2026-12-05）
+
+在线资料确认以下候选已在 LM Studio / LM Studio Community GGUF 目录中出现，但尚未在用户笔记本实测：
+
+| 角色 | 模型 | 量化 | 权重文件大小 | 备注 |
+|---|---|---|---:|---|
+| 首测 | Qwen3.5-4B | Q4_K_M | 约 2.71 GB | LM Studio Community GGUF；4B；页面列有 Reasoning / Vision 能力；本阶段只做文本测试 |
+| 对照 | Qwen3-4B-Instruct-2507 | Q4_K_M | 约 2.5 GB | 纯文本指令模型，作为轻量对照 |
+
+- LM Studio 模型目录：https://lmstudio.ai/models/qwen/qwen3.5-4b
+- Qwen3.5 GGUF：https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
+- Qwen3-4B Instruct 2507：https://lmstudio.ai/models/qwen/qwen3-4b-2507
+- 初次运行建议把 Context Length 设为 8K 起步，不直接使用模型卡宣称的最大上下文；14 GB 系统内存还需要容纳 Windows、Runtime、KV Cache 和文档索引。
+- 初次运行由 LM Studio 自动选择可用后端；先确认能加载并稳定对话，再调整 GPU offload / CPU threads。当前不知道笔记本独显型号，因此不预设 GPU 加速可用。
+- Q4_K_M 文件大小不等于运行时总内存占用；必须实测加载峰值、稳定对话时内存和长上下文内存。
+
+### 首测步骤
+
+1. Windows 安装 LM Studio。
+2. 下载 Qwen3.5-4B Q4_K_M 和 LM Runtime；暂不下载 Qwen3 对照模型，除非首测需要比较。
+3. 以 8K Context 做基础中文问答与数学/代码解释测试，记录模型名、Runtime、加载时间、RAM、首 Token 和生成速度。
+4. 使用一份可搜索文本和一份课程 PDF 测试 LM Studio Chat with Documents。
+5. 验证文档问答是否返回可靠文件名和 PDF 页码；若页码不可靠，才开发自有本地页码索引。
+6. 再下载 Qwen3-4B-Instruct-2507 Q4_K_M 做同题对照。
+
+### 离线前必须下载
+
+- LM Studio 安装包及所需 Runtime。
+- 最终选定的 LLM 权重。
+- 本地 Embedding 模型（如果实际 RAG 流程使用）。
+- OCR / PDF 解析所需依赖（仅当资料存在扫描页并且确定要离线 OCR 时）。
+- 全部课程 PDF、知识笔记和索引。
+- 最终模型配置与提示词。
+
+离线验收必须断网并重启；不能只测试“聊天窗口能打开”。
