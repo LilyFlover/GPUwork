@@ -101,3 +101,40 @@ Bionic 官方说明：本地模型下载后可在设备上推理；Cloud 模型�
 - 最终模型配置与提示词。
 
 离线验收必须断网并重启；不能只测试“聊天窗口能打开”。
+
+
+## 7. 多厂商模型候选：不限定 Qwen（2026-12-05）
+
+本节 supersedes the earlier assumption that Qwen3.5-4B / Qwen3.5-9B are the only primary comparison. Qwen remains one candidate, not the predetermined winner.
+
+### Shortlist for RTX 3060 Laptop 6GB VRAM / about 14GB system RAM
+
+| Family / model | Proposed quantization | Approx. GGUF size | Why test it | Main constraint |
+|---|---|---:|---|---|
+| Alibaba Qwen3.5-4B | Q4_K_M | 2.7–2.8 GB | Strong Chinese/multilingual general use and coding; relatively modest memory footprint; convenient baseline | Must prove course-specific reasoning and citation quality |
+| Google Gemma 4 E4B-it | Q4_K_M | 5.2–5.4 GB (converter-dependent) | Strong independent small-model coding/overall benchmark; multilingual and multimodal; useful non-Qwen challenger | E4B is not 4B total weights: GGUF reports 8B parameters; memory estimate around 7.9GB, so expect CPU/GPU hybrid loading and monitor 14GB RAM |
+| Microsoft Phi-4-mini-instruct | Q4_K_M | approx. 2.5 GB (quantizer-dependent) | 3.8B model explicitly designed for memory/compute-constrained use and strong math/logic reasoning; MIT license; Chinese is among supported languages | Older model/training knowledge cutoff (June 2024); verify Chinese technical explanations and CUDA code performance on our own test set |
+
+Sources:
+- Qwen3.5-4B GGUF: https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF
+- Gemma 4 E4B-it official model card: https://github.com/google-gemma/docs/blob/main/docs/models/gemma-4/model-card.md
+- Gemma 4 E4B-it GGUF: https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF
+- Microsoft Phi-4-mini-instruct model card: https://huggingface.co/microsoft/Phi-4-mini-instruct
+- Independent OpenWeights Bench model results: https://openweightsbench.com/best/category/coding and https://openweightsbench.com/models/qwen-qwen3-5-4b
+
+### What the available benchmarks do and do not say
+
+- OpenWeights Bench (270-item battery across 13 categories) reports Gemma 4 E4B-it overall 95.5 and coding 89.9, while Qwen3.5-4B reports overall 90.9 and coding 82.1. The benchmark's rank intervals overlap broadly; this is a shortlist signal, not proof that Gemma will win our exam tasks.
+- The benchmark's published memory estimates are approximately 7.9GB for Gemma 4 E4B-it and 3.2GB for Qwen3.5-4B. These are not measurements on the user's RTX 3060 laptop; do not treat its speed numbers as directly transferable.
+- Microsoft describes Phi-4-mini-instruct as a 3.8B model for memory-constrained deployments and reasoning, especially math and logic; its model card lists 24 languages including Chinese and notes the publicly available training-data cutoff of June 2024.
+- Vendor benchmarks and independent generic benchmarks cannot substitute for the project's own fixed 10-question test.
+
+### Evaluation decision
+
+1. Do not download the 9B Qwen challenger yet. First compare across model families at sizes that are plausible for this laptop.
+2. After the Bionic Runtime is installed and its model-loading path is known, test Qwen3.5-4B and Phi-4-mini-instruct first; add Gemma 4 E4B-it if memory headroom permits.
+3. Use the same 10 question stems, same course corpus, same system prompt, same retrieval chunks, 4K context initially, and comparable generation limits. Keep the answer key private.
+4. Score: final answer correctness, derivation, units/assumptions, course-source/page accuracy, hallucinations, load time, first-token latency, tokens/s, peak RAM/VRAM, OOM or paging.
+5. Prefer the model with the best exam score under reliable offline runtime and acceptable speed, not the biggest model or the highest generic leaderboard score.
+6. Check each GGUF's chat template and Bionic/llama.cpp architecture compatibility before download. A model card or GGUF file existing does not prove compatibility with the installed Bionic runtime.
+7. No model has yet been downloaded or run on the laptop. All performance claims remain hypotheses until measured.
