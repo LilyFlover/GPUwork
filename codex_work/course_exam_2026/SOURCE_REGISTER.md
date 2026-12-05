@@ -187,3 +187,29 @@
 - LM Studio 官方说明：下载到本机的模型可离线聊天；本地文档问答/RAG 和 localhost API 可离线工作。模型搜索、下载、Runtime 下载/更新需要网络。
 - 运行时与模型都必须在断网前下载；文档索引和 Embedding 若使用本地组件，也要在断网前验证已准备完成。
 - 内置 RAG 是否能稳定返回精确 PDF 页码尚待本机测试；不能默认认为引用页码准确。
+
+## 十一、往届学生项目与公开问答题库（2026-12-05）
+
+### 18. GPU-Tutor（2025 秋季国科大同课程学生项目）
+
+- 仓库：https://github.com/Juneh01/GPU-Tutor
+- 定位：2025 秋季国科大《GPU架构与编程》学生项目，采用 Qwen3-0.6B + SFT/DPO + 多索引 RAG。
+- README 报告 rag_qna 约 8,000 chunks；`data/processed_dataset_converted.json` 有 8,140 条 Q&A 记录。
+- 评测候选：`data/test_dataset_base.json` 105 条、`data/test_dataset_bonus.json` 191 条；另有 `test_ground_truth_base.json` 100 条、`test_ground_truth_bonus.json` 95 条。它们是项目自建评测集，不是教师原题；两组同名 base/bonus 文件的题干集合互不重合。
+- 生成数据：`data/doubao_generated.json` 695 条；13 个 `data/qna/doubao_bonus_*.json` 文件合计 695 条，与前者逐条完全相同，不可重复计数。
+- `docs/` 中主要是 2025 课程大作业二评测系统、作业 PDF 和项目展示 PPT，不是期末试卷。
+- 用途：可作为 `STUDENT_PROJECT` 候选题库/问答语料；按当前 2026 秋季大纲过滤并人工核验后再导入。不要将其标为 TEACHER，不建议首轮全量导入 8,140 条。
+- 许可证注意：仓库 README 标注 Apache-2.0；数据中可能包含第三方文档衍生内容，代码许可证不自动解决所有数据再分发权问题。首轮仅登记链接与文件身份。
+
+### 19. 其他往届课程实践仓库
+
+- 2024 CUDA 大作业一：https://github.com/Soappyooo/pointnet_cuda_eval。
+- 2024 Triton 大作业二：https://github.com/Soappyooo/pointnet_triton_train。
+- 两者均是课程项目实现/优化经验，不是期末试卷。可作为实践背景补充，不纳入真题统计。
+
+### 来源标签扩展
+
+- 新增 `STUDENT_PROJECT`：往届学生公开项目、学生整理的题库或问答数据。没有教师原题证据时，即使仓库名称含课程名，也不得标为 `TEACHER`。
+- `GENERATED` 仍只用于我们自己编写的练习题；明确标注由第三方模型生成的数据应在来源说明中写明生成者/文件名，不能冒充教师题。
+
+详细检索判断、样本计数、Git blob SHA 和未纳入来源见 [PUBLIC_EXAM_RESOURCE_REVIEW.md](PUBLIC_EXAM_RESOURCE_REVIEW.md)。
