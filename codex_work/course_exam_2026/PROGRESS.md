@@ -115,4 +115,4 @@
 - 04周.pdf pp.24–28、48–52、82–86、107、114–116、120–133：Host/Device、索引、Row-major、存储范围、__syncthreads、Tiled MatMul 和任意尺寸边界。
 - 周05.pdf pp.4–6、44–64、68–73、79–88：Warp 线性化、Convolution/Ghost、Tiled Convolution、Pitch/Constant Mask 和数据复用估算。
 - NutShellGPU 01 册 §§1–3、7 补充精确 3D 线程线性化、BAR.SYNC、MEMBAR 与 Atomic 语义。
-- 新建 knowledge/cuda_indexing_sync_tiled_patterns.md v0.1；记录 04周 p.131 barrier 缩进文本提取疑点，遵守 p.107 全 Block barrier 规则。
+- 新建 knowledge/cuda_indexing_sync_tiled_patterns.md v0.1；复核 04周 p.131：文本提取显示右花括号先于 __syncthreads()，屏障位于输出条件之外；与 p.107 全 Block barrier 规则一致。
