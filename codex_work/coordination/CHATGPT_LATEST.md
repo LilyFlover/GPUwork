@@ -43,10 +43,10 @@
 
 ## Model candidates
 
-- Deployment baseline: Qwen3.5-4B Q4_K_M, approx. 2.7–2.8 GB.
-- Quality challenger: Qwen3.5-9B Q4_K_M, approx. 5.8–6.2 GB; exceeds or nearly fills 6GB VRAM and requires CPU/GPU hybrid loading, with 14GB RAM pressure to be measured.
-- Qwen official general benchmarks show 9B ahead of 4B on MMLU-Pro (82.5 vs 79.1), C-Eval (88.2 vs 85.1), GPQA Diamond (81.7 vs 76.2), HMMT Feb 25 (83.2 vs 74.0); not a prediction of course-exam accuracy.
-- Qwen3-4B-Instruct-2507 Q4_K_M is demoted to a later lightweight fallback.
+- Cross-vendor shortlist: Qwen3.5-4B Q4_K_M (~2.7–2.8 GB), Microsoft Phi-4-mini-instruct Q4_K_M (~2.5 GB), and Google Gemma 4 E4B-it Q4_K_M (~5.2–5.4 GB; 8B total parameters, hybrid loading likely). Qwen is not the predetermined winner.
+- Gemma 4 E4B-it leads the 4–9B category in one independent OpenWeights Bench coding/overall snapshot (coding 89.9, overall 95.5); Qwen3.5-4B reports coding 82.1, overall 90.9. Their rank intervals overlap broadly; this is generic benchmark evidence, not exam accuracy. Gemma estimated memory ~7.9 GB vs Qwen ~3.2 GB, not measured on user's laptop.
+- Phi-4-mini is a 3.8B Microsoft model positioned for memory-constrained math/logic reasoning; model card lists 24 languages including Chinese, but its publicly available training data cutoff is June 2024.
+- Qwen3.5-9B is paused until cross-vendor small-model comparison is complete.
 - No candidate has been downloaded or tested on the user's laptop.
 - First Context Length: 4K for initial load; test 8K only after confirming RAM/VRAM headroom.
 
@@ -60,7 +60,7 @@ A Ctrl+F revision PDF containing curated self-written notes, formulas, page inde
 
 ## Next action
 
-User has downloaded Bionic and supplied screenshots: Runtime currently has 0 installed engines, with CUDA llama.cpp Windows v2.86.0 (632.06 MB) available; Explore shows Network connection failed / Hugging Face search failed, while the user confirms Chrome can open Hugging Face and LM Studio. First fix/route Bionic network access, then install CUDA Runtime. Use Qwen3.5-4B Q4_K_M as the baseline. After it loads and completes smoke tests, consider Qwen3.5-9B Q4_K_M as a quality challenger with 4K context and partial CPU/GPU offload; compare on the same 10 questions. Keep 4B if 9B memory/speed costs outweigh gains. Do not use Qwen3.8 27B or Qwen4-35B-A3B on this laptop.
+User has downloaded Bionic and supplied screenshots: Runtime currently has 0 installed engines, with CUDA llama.cpp Windows v2.86.0 (632.06 MB) available; Explore shows Network connection failed / Hugging Face search failed, while the user confirms Chrome can open Hugging Face and LM Studio. First fix/route Bionic network access, then install CUDA Runtime. Do not lock the project to Qwen. After Bionic networking and Runtime are fixed, compare Qwen3.5-4B and Phi-4-mini first, then add Gemma 4 E4B-it if memory headroom allows. Use the same 10 questions, corpus, prompt and 4K context; measure correctness, derivation, source/page accuracy, hallucination, RAM/VRAM and latency. Choose by course-specific results. Qwen3.5-9B is paused. Do not use Qwen3.8 27B or Qwen4-35B-A3B on this laptop.
 
 ## Latest hardware-specific handoff
 
