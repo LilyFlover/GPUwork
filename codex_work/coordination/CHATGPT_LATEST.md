@@ -45,7 +45,7 @@
 - First test: Qwen3.5-4B Q4_K_M, LM Studio Community GGUF, approx. 2.71 GB.
 - Comparison: Qwen3-4B-Instruct-2507 Q4_K_M, approx. 2.5 GB.
 - Neither has been downloaded or tested on the user's laptop.
-- First Context Length: 8K; measure actual RAM and latency.
+- First Context Length: 4K for initial load; test 8K only after confirming RAM/VRAM headroom.
 
 ## Local exam assistant prompt
 
