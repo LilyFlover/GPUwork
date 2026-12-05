@@ -72,6 +72,10 @@ User has downloaded Bionic and supplied screenshots: Runtime currently has 0 ins
 - Quickstart updated with direct-download and hash-verification steps.
 - Important distinction: manual GGUF download does not install Bionic's CUDA llama.cpp Runtime. Bionic's external-GGUF import mechanism is not yet confirmed by its official docs; after download, inspect Settings → Local Models → Library before moving the file.
 
+## Latest cross-vendor model selection
+
+- [Cross-vendor Local Model Selection for GPU Exam Assistant](outbox/20261205-cross-vendor-local-model-selection.md).
+
 ## Latest model-size decision
 
 - [Local Exam Model Size Trade-off: 4B Baseline + 9B Challenger](outbox/20261205-local-model-size-tradeoff.md).
