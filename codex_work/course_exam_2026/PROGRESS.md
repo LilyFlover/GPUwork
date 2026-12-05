@@ -13,14 +13,17 @@
 |---|---|---|
 | Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
 | Phase 1 外部资料登记 | 持续补充 | SOURCE_REGISTER.md、REPOSITORY_REGISTER.md；Gitee 教师文档与关键 RTL 教学注释首轮已读 |
-| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.6；关键 RTL 注释及 SIMT/Memory/Scoreboard/Operand Collector 课堂页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
-| Phase 2 知识笔记 | 进行中 | knowledge/memory_coalescing.md v0.2；shared_memory_bank_conflict.md v0.1；simt_branch_reconvergence_4lane.md v0.2；warp_scheduler_scoreboard_operand_collector.md v0.1；FuncSim/CycleSim 关系已核对，嵌套 SSY/RTL R2 疑点待独立复核 |
+| Phase 1A 教师文档、关键 RTL 注释与课堂页码映射 | 首轮完成 | TEACHER_NOTES_EXAM_MAP.md v0.7；SIMT、Memory、Scheduler、NoC/L2/DRAM、CUDA 索引/同步页码已映射，剩余 RTL/模拟器/PR 评论待核查 |
+| Phase 2 知识笔记 | 进行中 | 已有 6 份知识笔记：Memory Coalescing v0.2、Shared Bank v0.1、4-lane SIMT v0.2、Scheduler/Scoreboard/Collector v0.1、GPU Overview/NoC/L2/DRAM v0.1、CUDA Indexing/Sync/Tile v0.1；嵌套 SSY/RTL R2 疑点待独立复核 |
 | Phase 3 十道测试题与独立答案 | 未开始 | 等待教师习题/答案；先完成教师来源核查 |
 | Phase 4 LM Studio 本地模型样板 | 未开始 | Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照；尚未本机验证 |
 | Phase 5 断网重启验收 | 未开始 | 需要模型、Embedding、Runtime、语料索引全部本地化后验收 |
 
 ## 本轮完成（2026-12-05）
 
+- 新建 GPU 总体架构/NoC/L2/DRAM 知识笔记 v0.1：对应 02周大纲、03周总体架构/缓存页、周05 DRAM 页及 NutShellGPU 00/04 册；明确区分课堂概览与 Gitee 规格细节。
+- 新建 CUDA 索引/同步/Tiled Patterns 知识笔记 v0.1：对应 04周 Grid/Block/Thread、Row-major、Shared/Barrier、Tiled MatMul、任意尺寸边界处理，以及周05 Warp 线性化、Stencil/Convolution、Pitch 和数据复用。
+- 教师映射文档升级到 TEACHER_NOTES_EXAM_MAP.md v0.7，新增 §16–17；同步更新 SYLLABUS_MATRIX、MATERIALS_INVENTORY、knowledge/README。
 - Warp Scheduling / Scoreboard / Operand Collector / Replay 知识笔记 v0.1 已建立，覆盖 03周与 9-10周的课堂页码及 NutShellGPU 03 册 §§5–8。
 - 访存合并知识笔记升级到 v0.2：补入 NutShellGPU 04 册 §3、HW1 §4.4/§4.7、NVIDIA 现代事务口径和 co 维度映射歧义。
 - 新建 Shared Memory Bank Conflict 笔记 v0.1：补入 03周 PDF pp.96–98、NutShellGPU 04 册 §2 和官方 broadcast 规则；记录课堂 p.97 同址文字冲突。
@@ -38,8 +41,8 @@
 ## 当前下一步（建议执行顺序）
 
 1. **SIMT 独立复核**：继续检查嵌套 SSY/RTL R2 静态疑点，设计严格测试断言；未经授权不运行、不修改教师代码。
-2. **下一批知识映射**：GPU 总体架构、NoC/L2/DRAM、CUDA Kernel 索引/同步/并行模式，以及 OpenCL/OpenACC/OpenMP/MPI。
-3. **澄清两处教师材料歧义**：03周 p.97 同址 Shared Bank 文字；HW1 §4.7 co 维度建议与参考 Kernel 映射。
+2. **最后一批并行编程模型映射**：OpenCL、OpenACC、OpenMP、MPI，按课程大纲和已取得讲义整理，不补写未取得的 CUDA 第 5 课内容。
+3. **澄清来源差异**：03周 p.97 同址 Shared Bank 文字、HW1 §4.7 co 维度建议、04周 p.131 barrier 缩进文本提取；无法确认时继续标为歧义。
 4. **补齐缺失材料并制作 10 题样板**：教师题优先，答案独立保存；未取得教师原题时使用 GENERATED 标识。
 5. **最后进行 LM Studio 本地模型对照和断网验收**：Qwen3.5-4B 4-bit 首测，Qwen3-4B 对照。
 
@@ -99,3 +102,17 @@
 - NutShellGPU 03 册 §5–8 已对应核对：Warp 发射资格与 RR、每 Warp 4 项 depvec scoreboard、4 RF banks + 8 Collector Units、RF bank conflict delay 不触发 LSU replay。
 - 记录课堂 p.53 的 4 Collector Units 与 Gitee 规格/RTL 的 8 Collector Units 差异；同时保留 nsm.sv 顶层 RTL 的简化边界。
 - 新建 knowledge/warp_scheduler_scoreboard_operand_collector.md v0.1；尚未发现直接期末必考声明，考试相关性为基于课堂覆盖和大纲的高优先级推断。
+
+### GPU 总体架构 / NoC / L2 / DRAM（2026-12-05）
+
+- 02周-2026秋.pdf pp.5–6 明确第 3–6 周包含 GPU 总体架构、SIMT 核、NoC、L2 与访存系统。
+- 03周.pdf pp.8–9、34–37、94–103 对应总体架构、SIMT Core/Cache/NoC、存储类型和 CTA 调度；周05.pdf pp.24–30 对应 DRAM Core Array、Burst、Banking 和 off-chip subsystem。
+- NutShellGPU 00 册 §§2–4.4、04 册 §§7–9、11–12 补充了该教学模型的 NoC crossbar/VC、MP/L2 slices、地址 hash、FR-FCFS 和 GDDR5 时序。
+- 新建 knowledge/gpu_overview_noc_l2_dram.md v0.1。明确 NutShellGPU 为 Fermi/Kepler 时代教科书基线；课堂 PPT 没有逐项展开 NoC packet/VC 与 L2 内部参数。
+
+### CUDA 索引 / 同步 / Tiled Patterns（2026-12-05）
+
+- 04周.pdf pp.24–28、48–52、82–86、107、114–116、120–133：Host/Device、索引、Row-major、存储范围、__syncthreads、Tiled MatMul 和任意尺寸边界。
+- 周05.pdf pp.4–6、44–64、68–73、79–88：Warp 线性化、Convolution/Ghost、Tiled Convolution、Pitch/Constant Mask 和数据复用估算。
+- NutShellGPU 01 册 §§1–3、7 补充精确 3D 线程线性化、BAR.SYNC、MEMBAR 与 Atomic 语义。
+- 新建 knowledge/cuda_indexing_sync_tiled_patterns.md v0.1；记录 04周 p.131 barrier 缩进文本提取疑点，遵守 p.107 全 Block barrier 规则。
