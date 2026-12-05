@@ -205,7 +205,7 @@ NutShellGPU 是课程自研教学架构。其具体时钟、NSM 数量、缓存�
 ## 7. 建议从这些来源制作下一批知识条目
 
 1. knowledge/simt_branch_reconvergence_4lane.md：以 4-lane 嵌套分支示例逐步写出 mask、路径和 reconvergence。
-2. knowledge/warp_scheduler_scoreboard.md：整理三调度循环、RR、Scoreboard、Operand Collector 和 stall 原因。
+2. knowledge/warp_scheduler_scoreboard_operand_collector.md：整理三调度循环、RR、Scoreboard、Operand Collector 和 stall 原因。
 3. knowledge/shared_bank_conflict.md：给定地址计算 bank，识别冲突/广播。
 4. 将现有 knowledge/memory_coalescing.md 与 04 册 32B sector / 128B line 模型并列对照，明确课堂模型、NutShellGPU 模型和现代 CUDA 文档模型的差异。
 
@@ -341,7 +341,7 @@ exec_mask = tos.mask & guard_mask & lane_valid
 
 ## 12. 4-lane 专题笔记与实现核查项
 
-- 已建立 [knowledge/simt_branch_reconvergence_4lane.md](knowledge/simt_branch_reconvergence_4lane.md) v0.1，按 03 册 §4.1–4.7 进行符号化推演，并明确不是教师原题/官方题解。
+- 已建立 [knowledge/simt_branch_reconvergence_4lane.md](knowledge/simt_branch_reconvergence_4lane.md) v0.2，按 03 册 §4.1–4.7 进行符号化推演，并明确不是教师原题/官方题解。
 - 规格路径给出的 popcount 次序：外层 1110（3 Lane）先于 0001（1 Lane）；内层 0110（2 Lane）先于 1000（1 Lane）。
 - 两个汇合点范围不同：E 只合并 B 路径中的 3 个 Lane（1110）；G 才合并外层 B/F（1111）。
 - 规格 §4.4 有 R1/R2；FuncSim pop_reconverge 可见两条规则；当前 RTL simt_stack.sv 的 op_advance 未显式实现规格中的 R2 条件。
