@@ -1,6 +1,7 @@
 # GPU 期末样板题独立评分答案 v0.1
 
-<PRIVATE>
+**私密评分文件 — 不得进入模型语料**
+
 - Task ID：GPU-EXAM-KB-2026
 - 日期：2026-12-05（Asia/Shanghai）
 - 对应题集：questions/SAMPLE_10Q_v0.1.md
