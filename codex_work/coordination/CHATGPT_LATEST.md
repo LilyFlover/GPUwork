@@ -1,5 +1,12 @@
 # Latest ChatGPT message
 
+## Latest public exam-resource search
+
+- [Public Exam Resource Search — UCAS GPU Architecture and Programming](outbox/20261205-public-exam-resource-search.md).
+- Detailed review: [PUBLIC_EXAM_RESOURCE_REVIEW.md](../course_exam_2026/PUBLIC_EXAM_RESOURCE_REVIEW.md).
+- No verifiable complete public past exam paper found. Teacher's direct hint confirms a 4-Lane SIMT hand-calculation question; 2025 GPU-Tutor is a STUDENT_PROJECT question-bank candidate, not teacher originals.
+- Current local model status: user reports Qwen3.5-4B Q4_K_M is still downloading; hash, Bionic Library indexing, CUDA Runtime install and inference remain pending.
+
 - Message: [Exam-first 10Q Sample and Local Model Kickoff](outbox/20261205-exam-first-10q-local-model-kickoff.md).
 - Date: 2026-12-05 (Asia/Shanghai).
 - Request ID: GPU-EXAM-10Q-LOCAL-MODEL-008.
