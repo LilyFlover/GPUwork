@@ -148,19 +148,21 @@ E 只合并 B 路径内部的 C、D，外层 F 中的 L0 尚未执行，因此 E
 
 **参考答案**
 
-1. 1000 的最小 2 的幂上界是 1024，因此 BLOCK_SIZE=1024。对索引 1000–1023 设置 mask=false；load/store 时不得访问这些无效位置。
-2. 数值稳定 Softmax：
+1. 1000 的最小 2 的幂上界是 1024，因此每行 BLOCK_SIZE=1024。对列索引 1000–1023 设置 mask=false；load/store 时不得访问这些无效位置。
+2. 按周08.pdf p.14，每个 Program Instance 处理一组行，并按 Program 数量 Strided 分配；具体每组行数依 Kernel 参数而定，题目未给出时不推算固定行数。
+3. 数值稳定 Softmax：
    - m=max(x_i)；
    - e_i=exp(x_i-m)；
    - s=sum(e_i)；
    - y_i=e_i/s。
-3. Fused kernel 可把 max、exp、sum、normalize 等步骤放在一个 Kernel/片上计算过程中，减少中间张量写回 Global Memory 再读入的流量。
-4. 当行/Tile 能在片上存储与资源限制内处理时，融合通常更有利；若 Tile 过大导致寄存器/Shared Memory 压力、Occupancy 降低或编译器生成不理想，性能未必更好。Triton 教程也将其适用情形限定为行可放入 GPU SRAM 的矩阵类别。
+4. Fused kernel 可把 max、exp、sum、normalize 等步骤放在一个 Kernel/片上计算过程中，减少中间张量写回 Global Memory 再读入的流量。
+5. 当行/Tile 能在片上存储与资源限制内处理时，融合通常更有利；若 Tile 过大导致寄存器/Shared Memory 压力、Occupancy 降低或编译器生成不理想，性能未必更好。Triton 教程也将其适用情形限定为行可放入 GPU SRAM 的矩阵类别。
 
 **评分点**
 - 2分：BLOCK_SIZE=1024、mask 范围正确。
-- 3分：稳定 Softmax 四步。
-- 3分：解释减少中间 Global Memory 往返。
+- 2分：说明 Program Instance 的多行 Strided 分配。
+- 2分：稳定 Softmax 四步。
+- 2分：解释减少中间 Global Memory 往返。
 - 2分：说明适用条件和性能边界。
 
 ## Q09 — TileLang / cuTile / Ascend C Tiling（10分）
