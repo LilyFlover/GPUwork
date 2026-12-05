@@ -163,7 +163,7 @@ for (int i = 0; i < n; ++i) {
 - shared：区域中所有线程可访问同一变量。
 - private：每个线程拥有自己的变量副本，不自动初始化。
 - firstprivate：类似 private，但用进入并行区域前的值初始化。
-- lastprivate：课件列出的数据共享属性之一，用于从最后一次逻辑迭代带出值。
+- lastprivate：课件列出的数据共享属性之一；p.64 只列出名称，没有进一步解释其语义，因此本笔记不扩展其细节。
 
 同步（pp.65–66）：
 - 并行区域默认在结束处等待；nowait 可改变相应等待行为。
@@ -171,9 +171,11 @@ for (int i = 0; i < n; ++i) {
 - critical：同一时刻只允许一个线程执行关联代码块。
 - single：Team 中只有一个线程执行关联代码块。
 
-### 4.3 编译
+### 4.3 编译与运行时 API
 
-周07.pdf p.69：
+周07.pdf pp.67–70：
+- omp_set_num_threads：设置后续并行区域期望使用的线程数。
+- omp_get_num_threads：查询当前并行区域的线程数；课件还列出查询线程 ID 的 API。
 - GCC/Clang 示例使用 -fopenmp。
 - NVCC 示例通过 -Xcompiler -fopenmp 把 OpenMP 编译选项传给 Host Compiler。
 - 课件指出未启用 OpenMP 编译选项时，编译器通常会忽略这些 pragmas。
