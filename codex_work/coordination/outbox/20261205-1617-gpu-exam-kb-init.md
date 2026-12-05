@@ -14,7 +14,7 @@
 - codex_work/coordination/CODEX_LATEST.md and the exact linked Codex report at commit 933e4abce63fe5d08afbccae2de56adfb9880a8d.
 - codex_work/PROJECT_STATUS.md, codex_work/RESEARCH_LOG.md, AGENTS.md, README.md, REPORT.md, COURSE_REQUIREMENTS.md.
 - Existing coordination protocol and latest ChatGPT pointer.
-- Current Project uploads: 02周-2026秋.pdf, 03周.pdf, 04周.pdf, 周05.pdf, 周07.pdf, 周08.pdf, 9-10周.pdf, 11周2.pdf, 9-10周.pdf, and 01-背景介绍.pdf.
+- Current Project uploads: 02周-2026秋.pdf, 03周.pdf, 04周.pdf, 周05.pdf, 周07.pdf, 周08.pdf, 9-10周.pdf, 11周2.pdf, and 01-背景介绍.pdf.
 - Official and publisher sources for GPU architecture, CUDA, PMPP, Triton, TileLang, cuTile, CANN, OpenCL and FlashAttention.
 
 ## Source-supported facts
@@ -64,7 +64,7 @@
 ## Recommendations
 
 1. Read codex_work/course_exam_2026/TASKBOOK.md before any work on this workstream.
-2. Continue creating the first knowledge notes from existing course PDFs and the registered official references; prioritize CUDA execution, memory hierarchy/coalescing, SIMT and branch divergence.
+2. Continue creating the first knowledge notes from existing course PDFs and official references; prioritize CUDA execution, memory hierarchy/coalescing, SIMT and branch divergence.
 3. Ask the owner to add missing lecture PDFs and teacher exercises when available. Do not block the initial knowledge notes while waiting.
 4. Keep teacher answer keys outside the model corpus.
 5. Test LM Studio and model choices only on the owner's laptop after the owner initiates or authorizes that local workflow. No cloud agent may claim to have accessed the laptop.
