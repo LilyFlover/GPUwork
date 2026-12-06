@@ -17,3 +17,10 @@
 4. 若模型仍未列出，或 Runtime 安装失败，分别记录 Library、Runtime 的状态或完整报错。传统 LM Studio 可复用该 GGUF，并有文档明确支持手动导入。
 
 首测通过后，用一份知识笔记和一份课程 PDF 核对回答页码，然后执行现有 10 题三轮评测与断网重启验收。
+
+## 用户实机回报（同日）
+
+- Library 显示 `Showing 1 model`，条目为 Qwen3.5 4B、GGUF、Q4_K_M、2.71 GB，模型目录保持 `E:\0_Venus\local_models`。
+- Runtime 显示已安装 5 engines / 3 frameworks，GGUF 选中 CUDA llama.cpp (Windows) 2.86.0。
+- 已确认 Library 索引和 Runtime 选择。截图未显示 SHA256、模型加载、设备分配或生成结果，继续做 Local 首测。
+- 首测用样板题 Q04 访存合并，Context 如可配置则设为 4096。测完基础问答后，再核对课程 PDF 的文件名与页码，并做断网重启验收。
