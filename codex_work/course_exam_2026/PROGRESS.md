@@ -2,13 +2,13 @@
 
 - Task ID：GPU-EXAM-KB-2026
 - Owner：用户
-- 最近更新：2026-12-05（Asia/Shanghai）
+- 最近更新：2026-12-06（Asia/Shanghai）
 - 当前目标：完成课程复习知识库、独立题库和可断网使用的本地 AI。
 - 进度口径：只记录有文件或测试证据的完成项；未在用户笔记本运行的内容不标记为实测。
 
 ## 当前总览
 
-**状态：课程知识库与 10 题 GENERATED 样板已建立；公开历年考试资料首轮检索完成（未找到可核验完整原卷），确认教师明确提示 4-Lane SIMT 手算题，并找到 2025 学生项目 GPU-Tutor 作为非官方题库候选。用户正在浏览器下载 Qwen3.5-4B Q4_K_M；哈希、Bionic Library 识别和 CUDA Runtime 安装尚待完成。**
+**状态：课程知识库与 10 题 GENERATED 样板已建立；公开历年考试资料首轮检索完成（未找到可核验完整原卷），确认教师明确提示 4-Lane SIMT 手算题，并找到 2025 学生项目 GPU-Tutor 作为非官方题库候选。Qwen3.5-4B Q4_K_M 已见于本机目录，Bionic Library 显示 0 models；哈希、目录导入、Runtime 和推理待验。**
 
 | 阶段 | 状态 | 当前证据 / 下一步 |
 |---|---|---|
@@ -18,10 +18,15 @@
 | Phase 2 知识笔记 | 进行中 | 共 10 份：GPU 架构、SIMT、Coalescing、Shared Bank、Scheduler、CUDA Indexing/Sync、并行模型、Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention |
 | Phase 3 10 道测试题与独立答案 | 样板已建立 | 10 道 GENERATED 题、独立评分答案、三轮评测表；教师原题/标准答案尚未取得 |
 | Phase 3A 公开考试资料检索 | 首轮完成 | 未找到可核验完整历年原卷；确认教师 4-Lane SIMT 手算提示；登记 GPU-Tutor 2025 学生项目题库，标记 STUDENT_PROJECT，待筛选 |
-| Phase 4 Bionic 本地模型样板 | 进行中：模型文件待下载 | nvidia-smi 已确认 RTX 3060 Laptop 6GB、Driver 546.30、CUDA 显示 12.3、空闲占用 39 MiB；Runtime 显示 0 installed engines；CUDA llama.cpp v2.86.0 可下载但未安装；Explore 显示 Network connection failed。Chrome 可打开 HF/LM Studio，下一步通过浏览器固定 revision 下载 Qwen3.5-4B，校验 SHA256，再检查 Library。 |
+| Phase 4 Bionic 本地模型样板 | 进行中：已下载，待识别 | RTX 3060 Laptop 6GB、Driver 546.30 已确认。模型位于模型根目录，Library 显示 0 models。按两层目录结构试导入；兼容的 llama.cpp Runtime 待安装或复核。 |
 | Phase 5 断网重启验收 | 未开始 | 模型、Runtime、Embedding、资料索引准备好后再断网重启 |
 
-## 本轮完成（2026-12-05）
+## 本机模型文件与 Bionic Library（2026-12-06）
+
+- Windows 截图显示 `E:\0_Venus\local_models\Qwen3.5-4B-Q4_K_M.gguf` 已存在，大小显示为 2,644,057 KB。Bionic 的 Models directory 指向同一根目录，Library 显示 0 models。
+- 优先按 LM Studio 手动导入目录结构排查。哈希、Library 复查、Runtime 安装和首次推理以本机结果为准。详见 [交接](../coordination/outbox/20261206-bionic-local-gguf-discovery.md)。
+
+## 上轮完成（2026-12-05）
 
 - 明确并纠正项目方向：本项目以期末考试复习、题库和本地离线 AI 为唯一主目标；不继续追查或修复教师 GPU RTL/模拟器代码。
 - SIMT 知识笔记升级为 v0.3，保留教师公开规格与课堂 PPT 支持的 4-lane 手算内容，移除代码实现审查内容。
@@ -68,7 +73,7 @@
 
 ## 当前下一步（建议执行顺序）
 
-1. 用户正在通过浏览器下载固定 revision 的 Qwen3.5-4B Q4_K_M；完成后校验 SHA256，再检查 Bionic Library 是否识别模型。
+1. 校验已下载 GGUF 的 SHA256，按 LM Studio 的发布者/模型目录结构放置并复查 Bionic Library。
 2. 单独安装 Bionic CUDA llama.cpp Runtime；若驱动兼容报错，保留完整信息，不盲目升级驱动。
 3. 模型和 Runtime 就绪后以 4K Context 首测，记录模型加载、RAM、首 Token 延迟、生成速度和 Runtime 版本。
 4. 用一份知识笔记和一份课程 PDF 测试内置 Chat with Documents，核对文件名、页码和检索质量；页码不可靠时再开发本地全文索引。
