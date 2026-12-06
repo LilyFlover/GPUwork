@@ -8,7 +8,7 @@
 
 ## 当前总览
 
-**状态：课程知识库与 10 题 GENERATED 样板已建立；公开历年考试资料首轮检索完成（未找到可核验完整原卷），确认教师明确提示 4-Lane SIMT 手算题，并找到 2025 学生项目 GPU-Tutor 作为非官方题库候选。Qwen3.5-4B Q4_K_M 已见于本机目录，Bionic Library 显示 0 models；哈希、目录导入、Runtime 和推理待验。**
+**状态：课程知识库与 10 题 GENERATED 样板已建立；公开历年考试资料首轮检索完成（未找到可核验完整原卷），确认教师明确提示 4-Lane SIMT 手算题，并找到 2025 学生项目 GPU-Tutor 作为非官方题库候选。Bionic Library 已识别 Qwen3.5-4B Q4_K_M，GGUF 已选 CUDA llama.cpp (Windows) 2.86.0；SHA256 输出、模型加载、首次推理及离线运行尚待实机证据。**
 
 | 阶段 | 状态 | 当前证据 / 下一步 |
 |---|---|---|
@@ -18,13 +18,13 @@
 | Phase 2 知识笔记 | 进行中 | 共 10 份：GPU 架构、SIMT、Coalescing、Shared Bank、Scheduler、CUDA Indexing/Sync、并行模型、Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention |
 | Phase 3 10 道测试题与独立答案 | 样板已建立 | 10 道 GENERATED 题、独立评分答案、三轮评测表；教师原题/标准答案尚未取得 |
 | Phase 3A 公开考试资料检索 | 首轮完成 | 未找到可核验完整历年原卷；确认教师 4-Lane SIMT 手算提示；登记 GPU-Tutor 2025 学生项目题库，标记 STUDENT_PROJECT，待筛选 |
-| Phase 4 Bionic 本地模型样板 | 进行中：已下载，待识别 | RTX 3060 Laptop 6GB、Driver 546.30 已确认。模型位于模型根目录，Library 显示 0 models。按两层目录结构试导入；兼容的 llama.cpp Runtime 待安装或复核。 |
+| Phase 4 Bionic 本地模型样板 | 进行中：模型已识别，引擎已选择 | Library 识别 1 个模型，Runtime 选中 CUDA llama.cpp 2.86.0；下一步 Local 首测。 |
 | Phase 5 断网重启验收 | 未开始 | 模型、Runtime、Embedding、资料索引准备好后再断网重启 |
 
 ## 本机模型文件与 Bionic Library（2026-12-06）
 
 - Windows 截图显示 `E:\0_Venus\local_models\Qwen3.5-4B-Q4_K_M.gguf` 已存在，大小显示为 2,644,057 KB。Bionic 的 Models directory 指向同一根目录，Library 显示 0 models。
-- 优先按 LM Studio 手动导入目录结构排查。哈希、Library 复查、Runtime 安装和首次推理以本机结果为准。详见 [交接](../coordination/outbox/20261206-bionic-local-gguf-discovery.md)。
+- 随后用户截图显示 Library 已识别 1 个模型，条目为 Qwen3.5 4B / GGUF / Q4_K_M / 2.71 GB；Runtime 显示 5 engines、3 frameworks，GGUF 选中 CUDA llama.cpp (Windows) 2.86.0。实际加载和推理待测。详见 [交接](../coordination/outbox/20261206-bionic-local-gguf-discovery.md)。
 
 ## 上轮完成（2026-12-05）
 
@@ -73,13 +73,11 @@
 
 ## 当前下一步（建议执行顺序）
 
-1. 校验已下载 GGUF 的 SHA256，按 LM Studio 的发布者/模型目录结构放置并复查 Bionic Library。
-2. 单独安装 Bionic CUDA llama.cpp Runtime；若驱动兼容报错，保留完整信息，不盲目升级驱动。
-3. 模型和 Runtime 就绪后以 4K Context 首测，记录模型加载、RAM、首 Token 延迟、生成速度和 Runtime 版本。
-4. 用一份知识笔记和一份课程 PDF 测试内置 Chat with Documents，核对文件名、页码和检索质量；页码不可靠时再开发本地全文索引。
-5. 使用 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测。
-6. 如首测资源或效果不理想，再下载 Qwen3-4B-Instruct-2507 Q4_K_M 做对照。
-7. 继续收集缺失教师讲义与教师习题；不阻塞首轮部署。
+1. 进入 Bionic 新会话，使用 Local → Qwen3.5 4B，若可配置则使用 4K Context。先试 Q04 无资料版，记录模型加载、RAM、首 Token 延迟、生成速度和 Runtime 版本；如加载失败，记录完整报错。
+2. 用一份知识笔记和一份课程 PDF 测试内置 Chat with Documents，核对文件名、页码和检索质量；页码不可靠时再开发本地全文索引。
+3. 使用 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测。
+4. 如首测资源或效果不理想，再下载 Qwen3-4B-Instruct-2507 Q4_K_M 做对照。
+5. 继续收集缺失教师讲义与教师习题；不阻塞首轮部署。
 
 ## 语料与评测隔离
 
