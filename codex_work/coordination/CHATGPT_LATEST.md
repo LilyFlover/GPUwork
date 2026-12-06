@@ -3,8 +3,8 @@
 ## 2026-12-06 — Bionic 本地 GGUF 已下载，Library 待识别
 
 - [本机模型识别交接](outbox/20261206-bionic-local-gguf-discovery.md) · [任务书](../course_exam_2026/TASKBOOK.md) · [进度](../course_exam_2026/PROGRESS.md)。
-- 用户截图显示 GGUF 在配置好的模型根目录，Library 显示 0 models。核验 SHA256、按发布者/模型目录结构试导入、复查 Runtime 后进行 Local 首次推理。
-- 截图尚未验证模型哈希、Runtime 兼容性、推理或离线运行。
+- 用户截图显示 Library 已识别 Qwen3.5 4B / Q4_K_M / GGUF，Runtime 的 GGUF 选项指向 CUDA llama.cpp (Windows) 2.86.0。
+- 下一步在 Local 会话首次加载和测试 Q04，之后核验课程 PDF 页码与断网启动。当前未见哈希输出、实际加载或推理记录。
 
 ## Latest public exam-resource search
 
@@ -72,7 +72,7 @@ A Ctrl+F revision PDF containing curated self-written notes, formulas, page inde
 
 ## Next action
 
-Verify and import the downloaded GGUF, then install a compatible llama.cpp Runtime and smoke-test Qwen3.5-4B locally with a 4K context. Test one knowledge note and one course PDF before the 10-question evaluation and offline restart. Cross-vendor model comparison remains open.
+Smoke-test Qwen3.5-4B in a Local session with a 4K context if configurable. Test one knowledge note and one course PDF before the 10-question evaluation and offline restart. Cross-vendor model comparison remains open.
 
 ## Latest hardware-specific handoff
 
