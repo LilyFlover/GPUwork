@@ -5,7 +5,7 @@
 - Owner：用户
 - Orchestrator / 资料研究：ChatGPT
 - Engineering / 可复现工具：Codex（仅在用户要求后执行）
-- 状态：资料初版、10 份知识笔记、10 道 GENERATED 样板及三轮评测表已建立；教师原题/标准答案仍缺。Bionic 已打开，GGUF 已见于本机目录，Library 显示 0 models；哈希、导入、Runtime 和推理待验。
+- 状态：资料初版、10 份知识笔记、10 道 GENERATED 样板及三轮评测表已建立；教师原题/标准答案仍缺。Bionic Library 已识别 Qwen3.5-4B Q4_K_M，GGUF 已选 CUDA llama.cpp 2.86.0，首次加载及推理待测。
 
 ## 1. 目标
 
@@ -128,7 +128,7 @@
 
 ### Phase 4 — 本地 AI 小样板
 
-状态：**部署前准备完成，等待本机安装与实测**。
+状态：**模型已识别，CUDA Runtime 已选择，等待首次本机加载和推理**。
 
 - 在 Windows 笔记本上先使用 LM Studio Bionic 的 Local 模型功能；若页码检索或低层参数控制不足，再评估传统 LM Studio 或自建本地 RAG。
 - 跨厂商首轮候选：Qwen3.5-4B Q4_K_M（约2.7–2.8GB）、Microsoft Phi-4-mini-instruct Q4_K_M（约2.5GB）；若内存允许再测 Google Gemma 4 E4B-it Q4_K_M（约5.2–5.4GB，8B总参数，预计混合加载）。Qwen3.5-9B 暂缓。所有模型均尚未在本机实测。
@@ -174,7 +174,7 @@
 
 ## 8. 当前下一步
 
-1. **本机部署：**校验已下载 GGUF、按发布者/模型目录结构导入并复查 Library；在 Settings → Runtime 检查或安装兼容的 llama.cpp Runtime。首轮 Context 设为 4K。
+1. **本机部署：**Bionic Library 已识别 GGUF，Runtime 已选 CUDA llama.cpp 2.86.0。新会话选择 Local → Qwen3.5 4B，首轮 Context 设为 4K（若可配置）。
 2. **基础推理验收：**跨厂商测试 Qwen3.5-4B 与 Phi-4-mini；若内存允许加入 Gemma 4 E4B-it。验证中文解释、数学计算、CUDA 代码阅读和资料引用，记录 RAM、加载时间、首 Token 与生成速度。
 3. **文档检索验收：**用一份知识笔记和一份课程 PDF 先测试 Bionic Work Project 的本地文档工作流；若页码引用不足，再评估传统 LM Studio Chat with Documents；重点核对文件名、页码与答案依据。若页码不可靠，再开发本地全文索引/RAG，不提前过度开发。
 4. **三轮 10 题评测：**Bare、Manual-page、Auto-RAG 使用同一题干和相同模型参数，按 evaluation/SAMPLE_10Q_SCORECARD_v0.1.md 记录。
@@ -227,8 +227,8 @@
 
 当前优先下一步：
 
-1. 本机已有 `E:\0_Venus\local_models\Qwen3.5-4B-Q4_K_M.gguf`，Bionic Library 指向对应模型根目录，显示 0 models。先校验固定 revision 的 SHA256，按发布者/模型目录结构试导入并复查 Library。详见 [2026-12-06 交接](../coordination/outbox/20261206-bionic-local-gguf-discovery.md)。
-2. 安装兼容的 Windows llama.cpp Runtime。先试 CUDA，若驱动兼容报错，保存信息并评估 Vulkan；首轮 Local 模式使用 4K Context。
+1. Bionic Library 已识别 Qwen3.5 4B / GGUF / Q4_K_M / 2.71 GB，Runtime 选中 CUDA llama.cpp (Windows) 2.86.0。详见 [本机交接](../coordination/outbox/20261206-bionic-local-gguf-discovery.md)。
+2. 在 Bionic 的 Local 会话首次加载并回答样板 Q04。如遇加载故障，保留完整错误；CUDA 驱动兼容故障可考虑 Vulkan。
 3. 基础推理通过后，用一份知识笔记和一份课程 PDF 核对页码引用；随后进行 10 题 Bare / Manual-page / Auto-RAG 三轮评测及断网重启验收。独立答案用于人工评分。
 4. 增量收集缺失教师讲义、习题和总复习资料。
 
