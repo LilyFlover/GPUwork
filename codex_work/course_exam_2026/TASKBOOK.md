@@ -5,7 +5,7 @@
 - Owner：用户
 - Orchestrator / 资料研究：ChatGPT
 - Engineering / 可复现工具：Codex（仅在用户要求后执行）
-- 状态：资料盘点与范围初始化完成；已建立 10 份知识笔记（原 7 份 + Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention 3 份）；已建立 GENERATED 10 题样板、独立评分答案和三轮评测表；教师原题/标准答案仍缺；用户已下载 LM Studio Bionic 安装包；是否已安装启动、模型是否下载和实测均待确认
+- 状态：资料初版、10 份知识笔记、10 道 GENERATED 样板及三轮评测表已建立；教师原题/标准答案仍缺。Bionic 已打开，GGUF 已见于本机目录，Library 显示 0 models；哈希、导入、Runtime 和推理待验。
 
 ## 1. 目标
 
@@ -174,7 +174,7 @@
 
 ## 8. 当前下一步
 
-1. **本机部署：**用户已下载 Bionic 安装包，下一步确认安装启动；在 Settings → Local Models → Explore 下载 Qwen3.5-4B Q4_K_M，并在 Settings → Runtime 检查兼容的 llama.cpp Runtime；首轮 Context 设为 4K，基础问答稳定且显存有余量后再试 8K；不直接使用模型卡最大上下文。
+1. **本机部署：**校验已下载 GGUF、按发布者/模型目录结构导入并复查 Library；在 Settings → Runtime 检查或安装兼容的 llama.cpp Runtime。首轮 Context 设为 4K。
 2. **基础推理验收：**跨厂商测试 Qwen3.5-4B 与 Phi-4-mini；若内存允许加入 Gemma 4 E4B-it。验证中文解释、数学计算、CUDA 代码阅读和资料引用，记录 RAM、加载时间、首 Token 与生成速度。
 3. **文档检索验收：**用一份知识笔记和一份课程 PDF 先测试 Bionic Work Project 的本地文档工作流；若页码引用不足，再评估传统 LM Studio Chat with Documents；重点核对文件名、页码与答案依据。若页码不可靠，再开发本地全文索引/RAG，不提前过度开发。
 4. **三轮 10 题评测：**Bare、Manual-page、Auto-RAG 使用同一题干和相同模型参数，按 evaluation/SAMPLE_10Q_SCORECARD_v0.1.md 记录。
@@ -226,14 +226,11 @@
 - 教师公开资料与课堂页码映射首轮完成，详见 TEACHER_NOTES_EXAM_MAP.md v0.8 §8–18；十份考试知识笔记见 knowledge/README.md。教师 Gitee 代码审查历史记录不属于当前考试交付，不再安排 RTL/FuncSim/CycleSim 追查或修复。
 
 当前优先下一步：
-1. 用户已安装并打开 Bionic；Runtime 显示尚无已安装 engine，Explore 显示 Hugging Face 网络请求失败。用户确认 Chrome 能打开 Hugging Face 与 LM Studio。
-2. 按用户决定，先用 Chrome 从固定 revision 直链下载 Qwen3.5-4B-Q4_K_M.gguf（2.71GB），保存到 E:\\AI\\Models，并校验 SHA256。
-3. 下载后查看 Bionic Settings → Local Models → Library 是否已索引该 GGUF；Bionic 官方文档未明确保证外部 GGUF 自动导入，若未出现，先回报截图，不要擅自搬动大文件。
-4. 单独安装 Settings → Runtime 中的 CUDA llama.cpp Windows v2.86.0（632.06MB）；若下载失败，再排查 Bionic 网络/代理路径。
-3. 首轮使用 4K Context；若 Runtime 对 Driver 546.30 报兼容性错误，保存完整报错，不自行升级驱动。
-4. 基础推理通过后，用 Bionic Work Project 测试一份知识笔记和一份课程 PDF 的本地文档工作流；若页码引用不可靠，再评估传统 LM Studio Chat with Documents 或自建页码索引。
-5. 使用已建立的 10 道 GENERATED 样板题完成 Bare / Manual-page / Auto-RAG 三轮评测；答案文件始终独立。
-6. 取得缺失教师讲义、教师习题和第15周总复习资料后增量更新，不阻塞本机模型首测。
+
+1. 本机已有 `E:\0_Venus\local_models\Qwen3.5-4B-Q4_K_M.gguf`，Bionic Library 指向对应模型根目录，显示 0 models。先校验固定 revision 的 SHA256，按发布者/模型目录结构试导入并复查 Library。详见 [2026-12-06 交接](../coordination/outbox/20261206-bionic-local-gguf-discovery.md)。
+2. 安装兼容的 Windows llama.cpp Runtime。先试 CUDA，若驱动兼容报错，保存信息并评估 Vulkan；首轮 Local 模式使用 4K Context。
+3. 基础推理通过后，用一份知识笔记和一份课程 PDF 核对页码引用；随后进行 10 题 Bare / Manual-page / Auto-RAG 三轮评测及断网重启验收。独立答案用于人工评分。
+4. 增量收集缺失教师讲义、习题和总复习资料。
 
 进度以 [PROGRESS.md](PROGRESS.md) 为准；每次用户发起本项目工作时更新。
 
@@ -246,7 +243,7 @@
 
 ## 13. 本地模型候选与启动顺序
 
-- 首测：LM Studio Bionic Local + Qwen3.5-4B Q4_K_M（LM Studio Community GGUF，2.71GB，固定 revision e52a809；文件尚未确认下载）。
+- 首测：LM Studio Bionic Local + Qwen3.5-4B Q4_K_M（LM Studio Community GGUF，2.71GB，固定 revision e52a809；已见于本机，哈希待验）。
 - 对照：Qwen3-4B-Instruct-2507 Q4_K_M（约 2.5 GB）。
 - 模型文件大小不等于运行时内存；先从 4K Context 开始，基础问答稳定后再测试 8K，并实测 RAM/VRAM/延迟。
 - Bionic 模型搜索/下载与 Runtime 下载需要网络；考试时只使用 Local 模型，不能选择 Cloud / Remote。模型、Runtime 和资料准备齐全后，再验证断网运行。
