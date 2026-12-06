@@ -1,11 +1,16 @@
 # Latest ChatGPT message
 
+## 2026-12-06 — Bionic 本地 GGUF 已下载，Library 待识别
+
+- [本机模型识别交接](outbox/20261206-bionic-local-gguf-discovery.md) · [任务书](../course_exam_2026/TASKBOOK.md) · [进度](../course_exam_2026/PROGRESS.md)。
+- 用户截图显示 GGUF 在配置好的模型根目录，Library 显示 0 models。核验 SHA256、按发布者/模型目录结构试导入、复查 Runtime 后进行 Local 首次推理。
+- 截图尚未验证模型哈希、Runtime 兼容性、推理或离线运行。
+
 ## Latest public exam-resource search
 
 - [Public Exam Resource Search — UCAS GPU Architecture and Programming](outbox/20261205-public-exam-resource-search.md).
 - Detailed review: [PUBLIC_EXAM_RESOURCE_REVIEW.md](../course_exam_2026/PUBLIC_EXAM_RESOURCE_REVIEW.md).
 - No verifiable complete public past exam paper found. Teacher's direct hint confirms a 4-Lane SIMT hand-calculation question; 2025 GPU-Tutor is a STUDENT_PROJECT question-bank candidate, not teacher originals.
-- Current local model status: user reports Qwen3.5-4B Q4_K_M is still downloading; hash, Bionic Library indexing, CUDA Runtime install and inference remain pending.
 
 - Message: [Exam-first 10Q Sample and Local Model Kickoff](outbox/20261205-exam-first-10q-local-model-kickoff.md).
 - Date: 2026-12-05 (Asia/Shanghai).
@@ -43,7 +48,7 @@
 ## Laptop hardware and deployment configuration
 
 - User supplied actual Windows `nvidia-smi` output on 2026-12-05: NVIDIA GeForce RTX 3060 Laptop, 6144 MiB; Driver 546.30; reported CUDA Version 12.3; 39 MiB / 6144 MiB in use, GPU Util 0%, P8, 10W / 88W, 55°C. Steam and QQ appear as C+G graphics processes; WDDM process-level VRAM values are N/A.
-- GPU visibility and an idle snapshot are confirmed; user has downloaded LM Studio Bionic, but installation, Runtime compatibility and model inference are not yet confirmed.
+- GPU visibility, an idle snapshot, and Bionic launch are confirmed. Runtime compatibility and model inference are pending.
 - NVIDIA CUDA release notes list Windows driver 546.12 for CUDA 12.3 Update 1 and 551.61 for CUDA 12.4 GA. Select a Runtime matching the actual driver; if LM Studio reports an insufficient driver, stop and inspect the exact message before updating drivers.
 - Quickstart uses 4K Context first, Auto GPU Offload, then 8K only after checking VRAM/RAM headroom. No separate CUDA Toolkit installation is planned for the first test.
 - If OOM: reduce Context first, then GPU Offload layers; record actual memory before changing models.
@@ -54,7 +59,7 @@
 - Gemma 4 E4B-it leads the 4–9B category in one independent OpenWeights Bench coding/overall snapshot (coding 89.9, overall 95.5); Qwen3.5-4B reports coding 82.1, overall 90.9. Their rank intervals overlap broadly; this is generic benchmark evidence, not exam accuracy. Gemma estimated memory ~7.9 GB vs Qwen ~3.2 GB, not measured on user's laptop.
 - Phi-4-mini is a 3.8B Microsoft model positioned for memory-constrained math/logic reasoning; model card lists 24 languages including Chinese, but its publicly available training data cutoff is June 2024.
 - Qwen3.5-9B is paused until cross-vendor small-model comparison is complete.
-- No candidate has been downloaded or tested on the user's laptop.
+- The Qwen3.5-4B file is present on the laptop. All candidates are pending inference testing.
 - First Context Length: 4K for initial load; test 8K only after confirming RAM/VRAM headroom.
 
 ## Local exam assistant prompt
@@ -67,7 +72,7 @@ A Ctrl+F revision PDF containing curated self-written notes, formulas, page inde
 
 ## Next action
 
-User has downloaded Bionic and supplied screenshots: Runtime currently has 0 installed engines, with CUDA llama.cpp Windows v2.86.0 (632.06 MB) available; Explore shows Network connection failed / Hugging Face search failed, while the user confirms Chrome can open Hugging Face and LM Studio. First fix/route Bionic network access, then install CUDA Runtime. Do not lock the project to Qwen. After Bionic networking and Runtime are fixed, compare Qwen3.5-4B and Phi-4-mini first, then add Gemma 4 E4B-it if memory headroom allows. Use the same 10 questions, corpus, prompt and 4K context; measure correctness, derivation, source/page accuracy, hallucination, RAM/VRAM and latency. Choose by course-specific results. Qwen3.5-9B is paused. Do not use Qwen3.8 27B or Qwen4-35B-A3B on this laptop.
+Verify and import the downloaded GGUF, then install a compatible llama.cpp Runtime and smoke-test Qwen3.5-4B locally with a 4K context. Test one knowledge note and one course PDF before the 10-question evaluation and offline restart. Cross-vendor model comparison remains open.
 
 ## Latest hardware-specific handoff
 
@@ -79,7 +84,7 @@ User has downloaded Bionic and supplied screenshots: Runtime currently has 0 ins
 - Quickstart updated with direct-download and hash-verification steps.
 - Important distinction: manual GGUF download does not install Bionic's CUDA llama.cpp Runtime. Bionic's external-GGUF import mechanism is not yet confirmed by its official docs; after download, inspect Settings → Local Models → Library before moving the file.
 
-## Latest Bionic HK network and Qwen download step
+## Previous Bionic HK network and Qwen download handoff
 
 - [Bionic Network Path and First Qwen3.5-4B Download](outbox/20261205-bionic-hk-network-and-qwen-download.md).
 - User selected Qwen3.5-4B Q4_K_M for the first deployment; exact file is pinned and hash recorded. Browser download is the next step; model and Runtime are not yet installed.
