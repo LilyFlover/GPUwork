@@ -1,6 +1,6 @@
 # 原始资料清单与缺口
 
-本清单记录本轮可见的 9 份 PDF。原件目前是当前 ChatGPT Project 对话附件；**本轮尚未将 PDF 二进制文件提交到 GitHub**。GitHub 中的文档只保存清单、知识地图和任务交接，不能据此声称原始 PDF 已归档进仓库。
+本清单记录本轮可见的 10 份 PDF 附件，其中 9 份与 GPU 课程直接相关，1 份主题不匹配。原始 PDF 未提交到 GitHub；9 份课程讲义已复制并处理为本地离线语料包 `GPU_Exam_Knowledge_Base_2026-12-09.zip`（SHA256：`9027d7f75a4d702f660abb3812ee9ac03cfa47556976bdd7383dd990c09916fa`）。GitHub 只登记清单与构建报告，不保存教师 PDF 二进制。
 
 ## 一、已取得文件
 
@@ -13,10 +13,10 @@
 | 周07.pdf | 155 | 第六课：CUDA 编程（四） | 纳入 |
 | 周08.pdf | 117 | 第七课：大模型的 GPU 编程 | 纳入 |
 | 9-10周.pdf | 191 | 第八、九课：GPU 架构简介（二） | 纳入 |
-| 11周2.pdf | 346 | 第十、十一课：GPU 架构简介（三） | 纳入 |
-| 01-背景介绍.pdf | 34 | 具身智能背景及趋势 | 与 GPU 课程大纲无直接关系，隔离，不进入题库 |
+| 11周2.pdf | 347 | 第十、十一课：GPU 架构简介（三） | 纳入；按当前原件 PDF 元数据修正页数 |
+| 13、14周.pdf | 99 | 第十三、十四课：GPU 架构简介（四）；一级存储结构、Scratchpad/L1、片上互连、Memory Partition、L2 | 纳入；本次新增，不能等同于 NVIDIA 大模型 GPU 编程讲义 |\n| 01-背景介绍.pdf | 34 | 具身智能背景及趋势 | 与 GPU 课程大纲无直接关系，隔离，不进入语料 |
 
-共取得 8 份 GPU 课程相关讲义；另有 1 份主题不匹配文件。文件页数以当前附件读取结果为准。
+共取得 9 份 GPU 课程相关讲义，合计 1,308 个 PDF 物理页；另有 1 份主题不匹配文件。逐页文本、SQLite 全文索引与原始 PDF 副本已在本地离线包中建立。
 
 ## 二、重要页码索引
 
@@ -34,7 +34,7 @@
 | 周07.pdf | 148–154 | PMPP 参考书与课程总结目录 |
 | 周08.pdf | 2–4 | Triton、TileLang、cuTile 及参考资料 |
 | 9-10周.pdf | 2 | One/Two/Three-Loop、SIMT Stack、Warp Scheduling、Scoreboard、Operand Collector、Instruction Replay |
-| 11周2.pdf | 2 | Branch Divergence、Warp Compaction、Scalarization、Register File Architecture |
+| 11周2.pdf | 2 | Branch Divergence、Warp Compaction、Scalarization、Register File Architecture |\n| 13、14周.pdf | 2–99 | First-Level Memory Structures、Scratchpad/L1、Texture Cache、On-Chip Interconnection Network、Memory Partition、L2 Cache |
 
 ## 三、尚未取得的课程材料
 
@@ -49,11 +49,11 @@
 
 ## 四、原始 PDF 入库说明
 
-建议原始文件放在本目录下的 source_pdfs/，文件名保持不变。上传前先确认 GPUwork 仓库的可见性与课程讲义的分享权限；未经许可，不要把教师内部材料公开到 Public 仓库。
+原始 PDF 当前以用户 Project 上传件及本地离线包为准；本次没有将教师 PDF 二进制提交到 GitHub。离线包内的 `source_pdfs/` 保留原始文件名，`bionic_import/` 保留逐页文本，`index/` 保存 1,308 条页面记录、SQLite 搜索索引和 SHA256 manifest。分享权限未确认前，不把教师讲义上传到仓库。
 
-上传入口和文件列表见 [source_pdfs/README.md](source_pdfs/README.md)。
+本地包构建报告：[2026-12-09 local corpus build](../coordination/outbox/20261209-gpu-exam-local-corpus-build.md)。
 
-## 五、题库来源标记
+## 四-A、本地离线语料包 v0.1.0（2026-12-09）\n\n- 纳入 9 份 GPU 课程 PDF，共 1,308 页；逐页文本与 PDF 原件 SHA256 已核验。\n- 搜索数据库：SQLite FTS5 trigram；附 Python 标准库搜索工具和 JSONL fallback。\n- Bionic 导入候选：每份 PDF 对应一个带 PDF 物理页码标记的 TXT；尚未在用户本机验证导入与页码保留。\n- 文本提取不包含所有图像、公式截图和版面；搜索后须回看原始 PDF。\n- 不含题库评测题、answer_key_private 或 evaluation 文件。\n- `13、14周.pdf` 的封面/正文是 GPU 架构简介（四）与一级存储结构，不是大模型 GPU 编程原版讲义。\n\n## 五、题库来源标记
 
 每道题至少标记以下来源类型之一：
 
