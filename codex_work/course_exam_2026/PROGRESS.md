@@ -2,23 +2,23 @@
 
 - Task ID：GPU-EXAM-KB-2026
 - Owner：用户
-- 最近更新：2026-12-06（Asia/Shanghai）
+- 最近更新：2026-12-09（Asia/Shanghai）
 - 当前目标：完成课程复习知识库、独立题库和可断网使用的本地 AI。
 - 进度口径：只记录有文件或测试证据的完成项；未在用户笔记本运行的内容不标记为实测。
 
 ## 当前总览
 
-**状态：课程知识库与 10 题 GENERATED 样板已建立；公开历年考试资料首轮检索完成（未找到可核验完整原卷），确认教师明确提示 4-Lane SIMT 手算题，并找到 2025 学生项目 GPU-Tutor 作为非官方题库候选。Bionic Library 已识别 Qwen3.5-4B Q4_K_M，GGUF 已选 CUDA llama.cpp (Windows) 2.86.0；SHA256 输出、模型加载、首次推理及离线运行尚待实机证据。**
+**状态：已有 10 份知识笔记、10 道 GENERATED 样板题与独立评分资料；公开历年原卷首轮检索未找到可核验完整原卷。2026-12-09 已建立本地教师 PDF 语料包 v0.1.0：9 份课程 PDF、1,308 页，含逐页文本、SQLite/JSONL 离线搜索和页码主索引。Bionic Library 已识别 Qwen3.5-4B Q4_K_M，CUDA llama.cpp 2.86.0 已选；首次 Local 推理、Bionic 文档导入、断网重启仍待用户本机验证。**
 
 | 阶段 | 状态 | 当前证据 / 下一步 |
 |---|---|---|
-| Phase 0 课程范围与材料盘点 | 已完成初版 | SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md；仍有讲义/教师习题缺口 |
+| Phase 0 课程范围与材料盘点 | 当前上传批次完成 | 10 份上传 PDF：9 份课程讲义（1,308 页）+1 份无关文件；清单已更新 |
 | Phase 1 外部参考资料登记 | 持续补充 | SOURCE_REGISTER.md；教材、NVIDIA/Huawei 官方文档、Triton/TileLang/cuTile、FlashAttention 已登记 |
 | Phase 1A 教师 Gitee / 课堂页码映射 | 首轮完成并归档 | TEACHER_NOTES_EXAM_MAP.md v0.8；仅用于定位考试相关知识，不继续审查教师代码实现 |
-| Phase 2 知识笔记 | 进行中 | 共 10 份：GPU 架构、SIMT、Coalescing、Shared Bank、Scheduler、CUDA Indexing/Sync、并行模型、Triton/TileLang/cuTile、CANN/Ascend C、LLM/FlashAttention |
+| Phase 2 知识笔记与原始资料库 | 进行中 | 10 份 GitHub 知识笔记已建立；本地教师 PDF 语料 v0.1.0 已建（9 PDFs / 1,308 页 / SQLite + JSONL）；知识笔记和精选 Gitee 规格仍待合并到本地包 |
 | Phase 3 10 道测试题与独立答案 | 样板已建立 | 10 道 GENERATED 题、独立评分答案、三轮评测表；教师原题/标准答案尚未取得 |
 | Phase 3A 公开考试资料检索 | 首轮完成 | 未找到可核验完整历年原卷；确认教师 4-Lane SIMT 手算提示；登记 GPU-Tutor 2025 学生项目题库，标记 STUDENT_PROJECT，待筛选 |
-| Phase 4 Bionic 本地模型样板 | 进行中：模型已识别，引擎已选择 | Library 识别 1 个模型，Runtime 选中 CUDA llama.cpp 2.86.0；下一步 Local 首测。 |
+| Phase 4 Bionic 本地模型样板 | 进行中：模型已识别，引擎已选择 | 下一步先做 Qwen Local 首次推理，再只导入 `bionic_import/周05.txt` 测试页码保留；若失败则用本地 `search_kb.py` 作为检索入口。 |
 | Phase 5 断网重启验收 | 未开始 | 模型、Runtime、Embedding、资料索引准备好后再断网重启 |
 
 ## 本机模型文件与 Bionic Library（2026-12-06）
@@ -191,3 +191,4 @@
 - GPU-Tutor 的 test_dataset 与 test_ground_truth 同名文件题干不重合，评测脚本会用选定文件内的 output 作为参考答案并计算 ROUGE-L；这些是学生自建评测数据，不是教师原题。docs 目录主要是 2025 大作业二材料，不是期末卷。
 - 详细报告：[PUBLIC_EXAM_RESOURCE_REVIEW.md](PUBLIC_EXAM_RESOURCE_REVIEW.md)。来源登记：[SOURCE_REGISTER.md](SOURCE_REGISTER.md)。
 - 下一步：优先把 4-Lane SIMT 手算做成多种 GENERATED 练习；再人工筛选 GPU-Tutor 学生题库，来源标记 STUDENT_PROJECT，答案隔离保存。
+\n## 本地教师 PDF 语料包 v0.1.0（2026-12-09）\n\n- 纳入 9 份 GPU 课程讲义，共 1,308 页；排除 1 份具身智能背景文件。\n- 原始 PDF 副本与当前 Project 上传件 SHA256 逐一核对，9/9 一致。\n- 每份 PDF 提取为带物理页码标记的 TXT；同时建立 `pages.jsonl` 与 SQLite FTS5 trigram 索引。\n- 离线搜索测试：`访存合并`、`SIMT Stack`、`OpenCL`、`Active Mask`、`Triton` 均命中；JSONL fallback 也通过。\n- ZIP 完整性 PASS，30 个文件；压缩包 SHA256：`9027d7f75a4d702f660abb3812ee9ac03cfa47556976bdd7383dd990c09916fa`。\n- `11周2.pdf` 实际 347 页（旧清单 346 页已修正）。新增 `13、14周.pdf` 99 页，内容为 GPU 架构简介（四）/一级存储结构，不能替代仍缺的 NVIDIA 大模型 GPU 编程原版讲义。\n- 限制：文本提取不能替代原 PDF 的图、表、公式截图；Bionic 文档导入和页码保留尚未本机实测。\n- 本地包不含 answer_key_private、evaluation 或 GENERATED 测试题；现有 10 份 GitHub 知识笔记和教师 Gitee 规格仍未合并到 ZIP。\n- 交接：[构建报告](../coordination/outbox/20261209-gpu-exam-local-corpus-build.md)。\n
