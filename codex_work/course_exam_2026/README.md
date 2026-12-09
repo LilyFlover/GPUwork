@@ -1,6 +1,6 @@
 # GPU 期末考试离线 AI 与速查知识库（2026 秋）
 
-**状态：资料盘点完成初版；已建立 10 份知识笔记和 10 道 GENERATED 样板题，独立答案与三轮评测表已建立；本地模型尚待 Windows 笔记本安装与实测。**
+**状态：已建立 10 份知识笔记、10 道 GENERATED 样板题和独立评分资料；2026-12-09 完成本地教师 PDF 语料包 v0.1.0（9 份课程讲义、1,308 页、逐页文本与 SQLite/JSONL 离线搜索）。Bionic 文档导入、Qwen 首次推理和断网验收仍待本机测试。**
 
 本目录是《GPU 架构与编程》期末复习的独立工作流。它不属于 GPUwork 的 MNIST CUDA CNN 性能实验，不改变该项目的代码、模型、数据、实验记录或默认配置。
 
@@ -51,11 +51,13 @@
 
 ## 当前资料覆盖
 
-- 已取得 8 份 GPU 课程相关 PDF。
-- 另有 1 份《01-背景介绍.pdf》内容为具身智能，与本课程 GPU 主题无直接关系，已隔离。
-- 缺少 CUDA 编程第 5 课、CANN 课程讲义、大模型 GPU 编程（教师原版）讲义和总复习资料。
+- 当前共检查 10 份上传 PDF：9 份 GPU 课程相关讲义（1,308 页），另有 1 份《01-背景介绍.pdf》为具身智能主题，已隔离。
+- 新增《13、14周.pdf》实际为“第十三、十四课：GPU架构简介（四）”，内容涉及一级存储结构、Scratchpad/L1、片上互连、Memory Partition 与 L2；不能把它误认成 NVIDIA 大模型 GPU 编程原版讲义。
+- `11周2.pdf` 当前原件实际 347 页（此前清单记为 346 页，已修正）。
+- 仍缺 CUDA 编程第 5 课、CANN 课程讲义、NVIDIA 大模型 GPU 编程原版讲义和总复习资料。
 - 尚未取得独立的教师习题集或标准答案。
 - 现有材料的详细清单见 [MATERIALS_INVENTORY.md](MATERIALS_INVENTORY.md)。
+- 本地原始讲义语料包构建报告：[2026-12-09 local corpus build](../coordination/outbox/20261209-gpu-exam-local-corpus-build.md)。
 - 大纲与知识点映射见 [SYLLABUS_MATRIX.md](SYLLABUS_MATRIX.md)。
 - 外部教材和官方资料见 [SOURCE_REGISTER.md](SOURCE_REGISTER.md)。
 - 第一份知识样板见 [knowledge/README.md](knowledge/README.md)。
@@ -72,7 +74,7 @@
 
 ## 下一步
 
-按 [TASKBOOK.md](TASKBOOK.md) 推进。当前第一步是启动已下载的 LM Studio Bionic，在 Local Models → Explore 下载 Qwen3.5-4B Q4_K_M，并验证基础推理；随后测试文档 RAG 和三轮 10 题评测。教师 RTL/模拟器代码审查已停止，不属于当前考试交付目标。
+按 [TASKBOOK.md](TASKBOOK.md) 推进。当前先在 Windows 解压本地语料包，运行 `python tools\\search_kb.py \"访存合并\"` 验证离线页码检索；随后在 Bionic 中仅测试导入 `bionic_import/周05.txt` 是否保留页码。Bionic 文档导入和 Qwen 首次 Local 推理均尚未实测。教师 RTL/模拟器代码审查已停止，不属于当前考试交付目标。
 
 ## 教师 Gitee 项目与后续扩展
 
