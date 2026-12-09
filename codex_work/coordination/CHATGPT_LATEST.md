@@ -1,3 +1,12 @@
+## 2026-12-09 — 本地教师 PDF 语料包 v0.1.0 已构建
+
+- [构建报告](outbox/20261209-gpu-exam-local-corpus-build.md) · [任务书](../course_exam_2026/TASKBOOK.md) · [进度](../course_exam_2026/PROGRESS.md) · [资料清单](../course_exam_2026/MATERIALS_INVENTORY.md)。
+- 当前上传 10 份 PDF：9 份 GPU 课程讲义、1,308 页；1 份具身智能背景文件排除。
+- 本地 ZIP：`GPU_Exam_Knowledge_Base_2026-12-09.zip`，36,188,714 bytes，SHA256 `9027d7f75a4d702f660abb3812ee9ac03cfa47556976bdd7383dd990c09916fa`。含 9 份原始 PDF 副本、逐页 TXT、1,308 页 JSONL、SQLite FTS5/JSONL 离线搜索工具、主索引、manifest 与 System Prompt。PDF 原件 9/9 SHA256 与 Project 附件一致。
+- ZIP integrity PASS（30 files）；中文/英文检索冒烟测试通过。
+- 纯文本提取不能代替图表/公式图片；Bionic TXT 导入、Qwen 首次推理与断网验收尚未本机验证。GitHub 知识笔记与教师 Gitee 规格尚未并入本地 ZIP；答案和评测资料未进入语料。
+- 下一步：先测试本地 `search_kb.py`，再仅向 Bionic 导入 `周05.txt` 验证页码。
+
 # Latest ChatGPT message
 
 ## 2026-12-06 — Bionic 本地 GGUF 已下载，Library 待识别
