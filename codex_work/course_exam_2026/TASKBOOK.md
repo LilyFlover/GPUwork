@@ -5,7 +5,7 @@
 - Owner：用户
 - Orchestrator / 资料研究：ChatGPT
 - Engineering / 可复现工具：Codex（仅在用户要求后执行）
-- 状态：资料初版、10 份知识笔记、10 道 GENERATED 样板及三轮评测表已建立；教师原题/标准答案仍缺。Bionic Library 已识别 Qwen3.5-4B Q4_K_M，GGUF 已选 CUDA llama.cpp 2.86.0，首次加载及推理待测。
+- 状态：10 份知识笔记、10 道 GENERATED 样板及三轮评测表已建立；2026-12-09 完成本地教师 PDF 语料包 v0.1.0（9 份课程 PDF、1,308 页、逐页文本、SQLite/JSONL 搜索）。教师原题/标准答案仍缺。Bionic Library 已识别 Qwen3.5-4B Q4_K_M，CUDA llama.cpp 2.86.0 已选；首次加载、推理与文档导入待本机测试。
 
 ## 1. 目标
 
@@ -72,14 +72,15 @@
 
 ### Phase 0 — 课程范围与资料盘点
 
-状态：**已完成初版**。
+状态：**当前上传批次已完成；后续有新材料时增量更新**。
 
 - 读取课程大纲，确认周次、考试形式和知识域。
-- 盘点当前 9 份 PDF。
-- 识别 8 份 GPU 课程相关讲义和 1 份不相关文件。
+- 盘点当前 10 份 PDF 附件：9 份 GPU 课程相关讲义、1 份不相关文件。
+- 识别 9 份课程相关讲义，共 1,308 个 PDF 物理页。
+- 建立本地原始讲义语料包 v0.1.0：逐页文本、SQLite/JSONL 搜索和页码主索引。
 - 列出缺失讲义与教师习题。
 
-验收：SYLLABUS_MATRIX.md 和 MATERIALS_INVENTORY.md 可供用户复核。
+验收：SYLLABUS_MATRIX.md、MATERIALS_INVENTORY.md 和本地离线语料包可供用户复核；教师 PDF 二进制未提交 GitHub。
 
 ### Phase 1 — 外部参考资料登记
 
@@ -174,11 +175,12 @@
 
 ## 8. 当前下一步
 
-1. **本机部署：**Bionic Library 已识别 GGUF，Runtime 已选 CUDA llama.cpp 2.86.0。新会话选择 Local → Qwen3.5 4B，首轮 Context 设为 4K（若可配置）。
-2. **基础推理验收：**跨厂商测试 Qwen3.5-4B 与 Phi-4-mini；若内存允许加入 Gemma 4 E4B-it。验证中文解释、数学计算、CUDA 代码阅读和资料引用，记录 RAM、加载时间、首 Token 与生成速度。
-3. **文档检索验收：**用一份知识笔记和一份课程 PDF 先测试 Bionic Work Project 的本地文档工作流；若页码引用不足，再评估传统 LM Studio Chat with Documents；重点核对文件名、页码与答案依据。若页码不可靠，再开发本地全文索引/RAG，不提前过度开发。
-4. **三轮 10 题评测：**Bare、Manual-page、Auto-RAG 使用同一题干和相同模型参数，按 evaluation/SAMPLE_10Q_SCORECARD_v0.1.md 记录。
-5. **持续补资料：**取得 CUDA 第五课、CANN/大模型教师讲义、第15周总复习和教师习题后增量整理；当前缺口不阻塞首轮模型测试。
+1. **本机模型首测：**Bionic Library 已识别 GGUF，Runtime 已选 CUDA llama.cpp 2.86.0。新会话选择 Local → Qwen3.5 4B，首轮 Context 设为 4K（若可配置），记录完整加载/推理结果。
+2. **资料检索首测：**先在 Windows 解压本地语料包，运行 `python tools\\search_kb.py "访存合并"`；再尝试仅向 Bionic 导入 `bionic_import/周05.txt`，核验是否能保留 `PDF PAGE` 页码标记。Bionic 导入尚未验证，不能预先宣称成功。
+3. **确定主检索入口：**若 Bionic 能稳定引用页码，再导入其余 TXT；若不稳定，考试时使用随包提供的离线搜索工具定位 PDF 页，再把相关片段交给 Local Qwen。
+4. **增量补充知识来源：**将 GitHub 现有 10 份知识笔记与精选教师公开 Gitee 规格/指导文档纳入本地包，严格排除 `answer_key_private/`、`evaluation/` 和评测题集。
+5. **机器评测与断网验收：**模型和语料链路稳定后再跑既有 10 题作为机器回归测试，最后断网重启验证；这不是要求用户先进行课程刷题。
+6. **持续补资料：**取得缺失教师讲义、教师习题和总复习资料后增量整理。
 
 教师 RTL/模拟器代码审查仅作为历史资料留档，不再列为当前工作；考试复习不修复教师工程代码。
 
@@ -254,3 +256,13 @@
 - 用户的浏览器可以打开 Hugging Face 与 LM Studio，当前没有证据证明香港 IP 被 Bionic 地区封锁。
 - Hugging Face 模型文件会重定向到独立 Xet/CDN 域名；主页可打开不等于模型大文件下载链路可达。
 - 首轮先浏览器直下固定 revision 的 Qwen3.5-4B GGUF，再校验文件哈希、检查 Bionic Library；Runtime 仍单独安装。
+
+
+## 2026-12-09 执行更新：本地教师 PDF 语料包 v0.1.0
+
+- 本地交付包：`GPU_Exam_Knowledge_Base_2026-12-09.zip`，36,188,714 bytes，SHA256 `9027d7f75a4d702f660abb3812ee9ac03cfa47556976bdd7383dd990c09916fa`。
+- 纳入 9 份 GPU 课程讲义、1,308 页；排除 1 份具身智能背景文件。PDF 原件副本 9/9 与当前 Project 上传件 SHA256 一致。
+- 逐页文本、JSONL、SQLite FTS5 trigram 索引、离线搜索工具和主索引已建立；中文/英文关键词与 JSONL fallback 冒烟测试通过。
+- `11周2.pdf` 原件为 347 页；新增 `13、14周.pdf` 是 GPU 架构简介（四）/一级存储结构，不是 NVIDIA 大模型 GPU 编程讲义。
+- 纯文本不能覆盖图表/公式截图；Bionic 文档导入、Qwen 首次 Local 推理和断网验收仍待用户本机验证。
+- 构建报告：[2026-12-09 local corpus build](../coordination/outbox/20261209-gpu-exam-local-corpus-build.md)。
